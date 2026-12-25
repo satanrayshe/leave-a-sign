@@ -104,7 +104,7 @@ async function append(c: Ctx, deskId: string, ...events: ThreadEvent[]): Promise
     });
     return fresh.length ? { ...doc, events: [...doc.events, ...fresh] } : null;
   });
-  if (!done) throw new HttpError(404, "This desk does not exist.");
+  if (!done) throw new HttpError(404, c.store.degraded?.() ? STORAGE_OFF : "This desk does not exist.");
 }
 
 /* ---------- sample threads that every new desk starts with ---------- */
