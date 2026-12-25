@@ -18,21 +18,24 @@ export function createFsStore(root: string): Store {
       return null;
     }
   };
-  // One process writes here, so a queue per path is enough to make check-then-write safe.
+  // One process uses this store, so taking turns per path is enough: a read never sees a
+  // half-written file, and check-then-write cannot be interleaved.
   const queue = new Map<string, Promise<unknown>>();
+  const turn = <T>(p: string, run: () => Promise<T>): Promise<T> => {
+    const next = (queue.get(p) ?? Promise.resolve()).catch(() => {}).then(run);
+    queue.set(p, next);
+    return next;
+  };
   return {
     kind: "fs",
-    async read<T>(p: string): Promise<Doc<T> | null> {
-      const text = await current(p);
-      if (text === null) return null;
-      try {
-        return { value: JSON.parse(text) as T, tag: tagOf(text) };
-      } catch {
-        return null;
-      }
+    read<T>(p: string): Promise<Doc<T> | null> {
+      return turn(p, async () => {
+        const text = await current(p);
+        return text === null ? null : { value: JSON.parse(text) as T, tag: tagOf(text) };
+      });
     },
     write(p, value, tag) {
-      const run = (queue.get(p) ?? Promise.resolve()).catch(() => {}).then(async () => {
+      return turn(p, async () => {
         const text = await current(p);
         if ((text === null ? null : tagOf(text)) !== tag) throw new Conflict();
         const next = JSON.stringify(value);
@@ -40,8 +43,6 @@ export function createFsStore(root: string): Store {
         await fs.writeFile(abs(p), next);
         return tagOf(next);
       });
-      queue.set(p, run);
-      return run;
     },
     async remove(paths) {
       await Promise.all(paths.map((p) => fs.rm(abs(p), { force: true })));
