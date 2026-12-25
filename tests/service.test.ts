@@ -799,7 +799,9 @@ describe("a page is never shown a step back", () => {
     expect((await svc.loadThread(b(), desk, threadId)).sent).toBeUndefined(); // the other server now holds the unsent state
     const sender: svc.Ctx = { ...a };
     await svc.sendThread(sender, desk, threadId, { text: t.translation!.text });
-    expect(sender.rev).toBeGreaterThan(0);
+    const stored = (await getDeskDoc(real, desk.deskId))!;
+    expect(sender.rev).toBe(stored.rev);
+    expect(stored.rev).toBe(stored.events.length);
     // Without the revision the old copy would answer. With it, the store is read again.
     expect((await svc.loadThread(b(), desk, threadId)).sent).toBeUndefined();
     expect((await svc.loadThread(b(sender.rev), desk, threadId)).sent).toBeDefined();
