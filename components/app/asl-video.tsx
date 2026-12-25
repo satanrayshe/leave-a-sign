@@ -45,7 +45,7 @@ export function AslVideo({ genId, className, autoPlay = false, label = "Reply in
     <figure className={cn("w-full max-w-[21rem]", className)}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted ring-1 ring-teal/50">
         {ready ? (
-          <video key={state.url} src={state.url ?? undefined} controls playsInline muted loop autoPlay={autoPlay} className="pop h-full w-full object-cover" aria-label={label} />
+          <video key={state.url} src={state.url ?? undefined} controls playsInline muted loop autoPlay={autoPlay} className="pop h-full w-full object-contain bg-foreground" aria-label={label} />
         ) : failed ? (
           <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">{state.error ?? "The ASL video could not be made. The text reply was still sent."}</div>
         ) : (

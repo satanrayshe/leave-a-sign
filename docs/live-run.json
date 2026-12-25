@@ -1,0 +1,184 @@
+{
+ "what": "One message handled end to end on https://leave-a-sign.vercel.app on 25 Dec 2026, as stored by the app. The camera was fed a clip of the Sign-Speak avatar signing: \"Hello. I need to move my appointment from Tuesday to Friday at 3 PM. Thank you.\" IRIS 5 Gaze read Friday as Wednesday; the signer fixed the word before sending. The desk replied; the ASL reply was read back by IRIS 5 Glance, which did not find \"Friday\" in it.",
+ "thread": {
+  "id": "6srkrdrh829v2pbx",
+  "lineId": "(line id removed)",
+  "createdAt": 1798183004656,
+  "updatedAt": 1798183085873,
+  "from": {
+   "name": "Dana R.",
+   "contact": ""
+  },
+  "source": "camera",
+  "media": {
+   "path": "desks/(desk id removed)/media/6srkrdrh829v2pbx.webm",
+   "mime": "video/webm",
+   "bytes": 830372
+  },
+  "live": false,
+  "attempts": [
+   {
+    "jobId": "slrtx_060f161f920b43df8a979b08758e97a6",
+    "model": "iris.5.gaze",
+    "outcome": "ok",
+    "hint": false,
+    "recorded": false,
+    "requestedAt": 1798183007436,
+    "finishedAt": 1798183030452,
+    "text": "Hello, I need to move my appointment from Tuesday to Wednesday at 3 PM. Thank you!",
+    "confidence": 0.7943851735944236,
+    "segments": [
+     {
+      "end": 4.767,
+      "id": "seg_367246bad8254d7b9e9a29d16a39cccb",
+      "start": 1.2,
+      "text": "Hello, I need to move my appointment from Tuesday to Wednesday at 3 PM."
+     },
+     {
+      "end": 5.033,
+      "id": "seg_eb14f4fd8d464440adbb36e918524b36",
+      "start": 4.933,
+      "text": "Thank you!"
+     }
+    ],
+    "inputSeconds": 6.3
+   }
+  ],
+  "stage": "sent",
+  "corrections": {},
+  "message": "Hello, I need to move my appointment from Tuesday to Friday at 3 PM. Thank you!",
+  "triage": {
+   "topic": "appointment",
+   "urgency": "routine",
+   "department": "Front desk",
+   "because": [],
+   "details": [
+    {
+     "kind": "date",
+     "text": "Tuesday",
+     "index": 42
+    },
+    {
+     "kind": "date",
+     "text": "Friday",
+     "index": 53
+    },
+    {
+     "kind": "time",
+     "text": "3 PM",
+     "index": 63
+    }
+   ],
+   "needsLiveHelp": false,
+   "manual": false
+  },
+  "status": "replied",
+  "notes": [],
+  "replies": [
+   {
+    "id": "t5tnaurd75",
+    "at": 1798183055605,
+    "text": "Your appointment is moved to Friday at 2 PM.",
+    "genId": "slggen_a6a5913ea1284b3482e1bdabbfef9a2c",
+    "readback": {
+     "state": "done",
+     "jobId": "slrtx_be25766d401e42df96d94fbccef19986",
+     "model": "iris.5.glance",
+     "text": "Your appointment has been moved to Monday at 2 PM.",
+     "confidence": 0.994075136548388,
+     "missing": [
+      "Friday"
+     ]
+    },
+    "readAt": 1798183085873
+   }
+  ],
+  "timeline": [
+   {
+    "at": 1798183004656,
+    "who": "signer",
+    "label": "Video recorded"
+   },
+   {
+    "at": 1798183007436,
+    "who": "system",
+    "label": "Sent to iris.5.gaze"
+   },
+   {
+    "at": 1798183030452,
+    "who": "system",
+    "label": "iris.5.gaze translated it",
+    "detail": "confidence 79%"
+   },
+   {
+    "at": 1798183040794,
+    "who": "signer",
+    "label": "Signer fixed the words and sent"
+   },
+   {
+    "at": 1798183046777,
+    "who": "desk",
+    "label": "Marked open"
+   },
+   {
+    "at": 1798183055605,
+    "who": "desk",
+    "label": "Reply sent with ASL video"
+   },
+   {
+    "at": 1798183077912,
+    "who": "system",
+    "label": "Read-back of the ASL reply is missing details",
+    "detail": "Friday"
+   },
+   {
+    "at": 1798183085873,
+    "who": "signer",
+    "label": "Signer opened the reply"
+   }
+  ],
+  "deleted": false,
+  "sent": {
+   "at": 1798183040794,
+   "text": "Hello, I need to move my appointment from Tuesday to Friday at 3 PM. Thank you!",
+   "edited": true,
+   "note": ""
+  },
+  "translation": {
+   "model": "iris.5.gaze",
+   "confidence": 0.7943851735944236,
+   "inputSeconds": 6.3,
+   "sentences": [
+    {
+     "ids": [
+      "seg_367246bad8254d7b9e9a29d16a39cccb"
+     ],
+     "start": 1.2,
+     "end": 4.767,
+     "text": "Hello, I need to move my appointment from Tuesday to Wednesday at 3 PM."
+    },
+    {
+     "ids": [
+      "seg_eb14f4fd8d464440adbb36e918524b36"
+     ],
+     "start": 4.933,
+     "end": 5.033,
+     "text": "Thank you!"
+    }
+   ],
+   "text": "Hello, I need to move my appointment from Tuesday to Wednesday at 3 PM. Thank you!",
+   "rawText": "Hello, I need to move my appointment from Tuesday to Wednesday at 3 PM. Thank you!",
+   "recorded": false
+  },
+  "gate": {
+   "verdict": "check",
+   "reasons": [
+    {
+     "code": "medium_confidence",
+     "message": "The model is less sure than usual. Some details may be wrong."
+    }
+   ],
+   "coverage": 0.6084126984126984
+  }
+ }
+}

@@ -1,10 +1,10 @@
 import { body, contextFor, respond } from "@/lib/http";
 import { isId } from "@/lib/ids";
-import { advanceThread, HttpError, loadThread, markRead, mediaUrl, requireLine, sendThread, signBack, signerView } from "@/lib/service";
+import { advanceReplies, advanceThread, discardThread, HttpError, loadThread, markRead, mediaUrl, requireLine, sendThread, signBack, signerView } from "@/lib/service";
 
 type Params = { params: Promise<{ lineId: string; threadId: string }> };
 
-type Action = { action: "send"; text: string; note?: string; name?: string } | { action: "signback"; text: string } | { action: "read" };
+type Action = { action: "send"; text: string; note?: string; name?: string } | { action: "signback"; text: string } | { action: "read" } | { action: "discard" };
 
 /** The signer's view of their message. Polling this is what moves the translation along. */
 export async function GET(req: Request, { params }: Params) {
@@ -13,7 +13,9 @@ export async function GET(req: Request, { params }: Params) {
     if (!isId(lineId) || !isId(threadId)) throw new HttpError(404, "This message does not exist.");
     const c = contextFor(req);
     const desk = await requireLine(c, lineId);
-    const thread = await advanceThread(c, desk, threadId);
+    let thread = await advanceThread(c, desk, threadId);
+    // Replies are checked by IRIS 5 before the signer is shown the ASL video.
+    if (thread.sent && thread.replies.length) thread = await advanceReplies(c, desk, thread);
     return { desk: desk.name, thread: signerView(thread, await mediaUrl(c, thread)) };
   });
 }
@@ -28,6 +30,10 @@ export async function POST(req: Request, { params }: Params) {
     if (a.action === "send") await sendThread(c, desk, threadId, { text: String(a.text ?? ""), note: typeof a.note === "string" ? a.note : "", name: typeof a.name === "string" ? a.name : "" });
     else if (a.action === "signback") await signBack(c, desk, threadId, String(a.text ?? ""));
     else if (a.action === "read") await markRead(c, desk, threadId);
+    else if (a.action === "discard") {
+      await discardThread(c, desk, threadId);
+      return { desk: desk.name, thread: null };
+    }
     else throw new HttpError(400, "Unknown action.");
     const thread = await loadThread(c, desk, threadId);
     return { desk: desk.name, thread: signerView(thread, await mediaUrl(c, thread)) };

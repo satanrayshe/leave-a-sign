@@ -253,6 +253,7 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
     t.gate = gate({ status: last.outcome === "failed" ? "failed" : "completed", text: "", confidence: null, segments: [] });
     // Replay mode has its own, more useful explanation than "the job failed".
     if (last.error?.code === "replay_mode") t.gate.reasons = [{ code: "job_failed", message: last.error.message }];
+    if (last.error?.code === "media_too_long") t.gate.reasons = [{ code: "job_failed", message: `${last.error.message} Please send a shorter message, or split it in two.` }];
     if (last.error?.code === "unsupported_media") t.gate.reasons = [{ code: "job_failed", message: "This video file could not be opened. Record it again here, or upload an MP4 file." }];
   }
 

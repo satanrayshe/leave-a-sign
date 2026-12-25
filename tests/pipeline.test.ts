@@ -138,6 +138,23 @@ describe("triage", () => {
     expect(triage("I'm in pain and I feel dizzy. I need help now.")).toMatchObject({ urgency: "emergency", needsLiveHelp: true });
   });
 
+  it.each([
+    "I think I am having a heart attack",
+    "My chest hurts and I feel dizzy",
+    "I am having trouble breathing",
+    "I took too many pills",
+    "My son passed out and is not responding",
+    "There is smoke in the hallway",
+    "I smell gas in my apartment",
+    "She is having an allergic reaction",
+  ])("treats %j as an emergency", (text) => {
+    expect(triage(text)).toMatchObject({ urgency: "emergency", needsLiveHelp: true });
+  });
+
+  it.each(["This is not an emergency, I just need a new appointment.", "I have no chest pain today, only a cough.", "The fireplace in the lobby looks nice.", "Can I get a refill?"])("does not raise an emergency for %j", (text) => {
+    expect(triage(text).urgency).not.toBe("emergency");
+  });
+
   it("finds the details staff should verify, without overlaps", () => {
     const text = "Live chat is available from 10 to 4, Monday through Friday. Call 1-888-674-6854 by 3:30 PM. It costs $25.50 and takes two hours at 160 degrees.";
     const found = findDetails(text);

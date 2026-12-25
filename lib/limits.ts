@@ -13,11 +13,11 @@ const num = (v: string | undefined, fallback: number) => (v && Number.isFinite(N
 
 export const LIMITS = {
   /** Largest recording accepted, in bytes. */
-  maxUploadBytes: num(process.env.MAX_UPLOAD_MB, 25) * 1024 * 1024,
+  maxUploadBytes: num(process.env.MAX_UPLOAD_MB, 20) * 1024 * 1024,
   /** The recorder stops by itself after this many seconds. */
   maxRecordSeconds: 45,
-  perVisitorPerDay: { translate: num(process.env.VISITOR_TRANSLATIONS_PER_DAY, 8), generate: num(process.env.VISITOR_GENERATIONS_PER_DAY, 8), desk: 10 },
-  everyonePerDay: { translate: num(process.env.TOTAL_TRANSLATIONS_PER_DAY, 40), generate: num(process.env.TOTAL_GENERATIONS_PER_DAY, 40), desk: 300 },
+  perVisitorPerDay: { translate: num(process.env.VISITOR_TRANSLATIONS_PER_DAY, 8), generate: num(process.env.VISITOR_GENERATIONS_PER_DAY, 8), desk: 40 },
+  everyonePerDay: { translate: num(process.env.TOTAL_TRANSLATIONS_PER_DAY, 40), generate: num(process.env.TOTAL_GENERATIONS_PER_DAY, 40), desk: 1000 },
 } as const;
 
 export class LimitError extends Error {
@@ -25,11 +25,8 @@ export class LimitError extends Error {
   kind: Billable;
   constructor(kind: Billable, scope: "visitor" | "everyone") {
     const what = kind === "translate" ? "translations" : kind === "generate" ? "ASL reply videos" : "new desks";
-    super(
-      scope === "visitor"
-        ? `You have used today's allowance of ${what} on this demo. The sample messages still work, and the allowance resets at midnight UTC.`
-        : `This demo has used today's shared allowance of ${what}. The sample messages still work, and the allowance resets at midnight UTC.`,
-    );
+    const still = kind === "desk" ? "A desk you opened earlier still works: use Return to your desk." : "The sample messages still work, and the allowance resets at midnight UTC.";
+    super(scope === "visitor" ? `You have used today's allowance of ${what} on this demo. ${still}` : `This demo has used today's shared allowance of ${what}. ${still}`);
     this.name = "LimitError";
     this.scope = scope;
     this.kind = kind;

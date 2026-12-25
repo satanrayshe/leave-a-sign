@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Check, ChevronLeft, Copy, Download, ExternalLink, Gauge, Hand, QrCode, Search, Settings2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -79,6 +79,12 @@ export function Desk({ deskId }: { deskId: string }) {
 
   const current = data?.threads.find((t) => t.id === selected) ?? null;
   const counts = useMemo(() => ({ attention: (data?.threads ?? []).filter(needsAttention).length, all: data?.threads.length ?? 0, closed: (data?.threads ?? []).filter((t) => t.status === "closed").length }), [data]);
+
+  // A newly opened message starts at its top, where any warning is.
+  const paneRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    paneRef.current?.scrollTo({ top: 0 });
+  }, [selected]);
 
   const replaceThread = (t: DeskThread) => setData((d) => (d ? { ...d, threads: d.threads.map((x) => (x.id === t.id ? t : x)) } : d));
   const removeThread = (id: string) => {
@@ -215,7 +221,7 @@ export function Desk({ deskId }: { deskId: string }) {
         </aside>
 
         {/* ---- one message ---- */}
-        <main id="main" className={cn("min-w-0 flex-1 overflow-y-auto", !current && "max-md:hidden")}>
+        <main id="main" ref={paneRef} className={cn("min-w-0 flex-1 overflow-y-auto", !current && "max-md:hidden")}>
           {current && data ? (
             <>
               <button type="button" onClick={() => setSelected(null)} className="flex h-11 w-full items-center gap-1 border-b bg-card px-3 text-sm font-medium md:hidden">

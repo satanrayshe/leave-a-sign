@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDesk, updateDesk, getDesk } from "@/lib/desk";
-import { BUDGET } from "@/lib/budget";
+import { BUDGET, dailyAllowance } from "@/lib/budget";
 import { LIMITS, LimitError, spend, usageToday } from "@/lib/limits";
 import { createReplay } from "@/lib/replay";
 import * as svc from "@/lib/service";
@@ -215,6 +215,56 @@ describe("the whole job, against the file store and a scripted API", () => {
     await expect(svc.startThread(c, desk, { source: "sample", sampleId: "nope" })).rejects.toMatchObject({ status: 400 });
   });
 
+  it("refuses a video longer than the limit before any paid call", async () => {
+    const f = fakeApi([GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId, upload } = await svc.startThread(c, desk, { source: "upload", mime: "video/webm", bytes: 4000 });
+    expect(upload).not.toBeNull();
+    // A WebM header that declares ten minutes.
+    const ten = Buffer.alloc(8);
+    ten.writeDoubleBE(600_000);
+    const file = path.join(dir, `desks/${desk.deskId}/media/${threadId}.webm`);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x80, 0x44, 0x89, 0x88]), ten]));
+    const t = await svc.advanceThread(c, desk, threadId);
+    expect(f.created).toHaveLength(0);
+    expect(t.gate).toMatchObject({ verdict: "resign" });
+    expect(t.gate?.reasons[0].message).toMatch(/600 seconds long/);
+    // Polling again does not try another model.
+    await svc.advanceThread(c, desk, threadId);
+    expect(f.created).toHaveLength(0);
+  });
+
+  it("deletes a recording the signer discards, and one left unsent for a day", async () => {
+    const f = fakeApi([GOOD, GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const media = (id: string) => `desks/${desk.deskId}/media/${id}.webm`;
+    const one = await svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 });
+    await land(media(one.threadId));
+    await svc.discardThread(c, desk, one.threadId);
+    expect(await c.store.size(media(one.threadId))).toBeNull();
+    await expect(svc.loadThread(c, desk, one.threadId)).rejects.toThrow(/does not exist/);
+
+    const two = await svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 });
+    await land(media(two.threadId));
+    expect((await svc.listThreads(c, desk)).some((t) => t.id === two.threadId)).toBe(true);
+    clock += svc.UNSENT_KEPT_MS + 1000;
+    expect((await svc.listThreads(c, desk)).some((t) => t.id === two.threadId)).toBe(false);
+    expect(await c.store.size(media(two.threadId))).toBeNull();
+  });
+
+  it("does not let the signer's page delete a message that was sent", async () => {
+    const c = context(fakeApi([GOOD]).api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "e10");
+    await svc.advanceThread(c, desk, threadId);
+    await svc.advanceThread(c, desk, threadId);
+    await svc.sendThread(c, desk, threadId, { text: GOOD.text });
+    await expect(svc.discardThread(c, desk, threadId)).rejects.toThrow(/already sent/);
+  });
+
   it("gives a new desk sample messages and lets staff remove one", async () => {
     const c = context(createReplay());
     const desk = await createDesk(c.store, tick());
@@ -279,6 +329,25 @@ describe("read-back of an ASL reply", () => {
     expect(t.replies[0].readback).toMatchObject({ state: "done", missing: [] });
   });
 
+  it("holds the ASL video back from the signer until it has been read back, then names what is unclear", async () => {
+    const s = await replied([GOOD, { status: "completed", text: "Your appointment has been moved to Monday at 2 PM.", confidence: 0.99 }], "Your appointment is moved to Friday at 2 PM.");
+    const seen = async () => svc.signerView(await svc.advanceReplies(s.c, s.desk, await svc.loadThread(s.c, s.desk, s.threadId)), "").replies[0];
+    // The text is there at once. The video is not.
+    expect(svc.signerView(await svc.loadThread(s.c, s.desk, s.threadId), "").replies[0]).toMatchObject({ text: "Your appointment is moved to Friday at 2 PM.", asl: "checking", genId: null });
+    // The signer's own polling moves the check along, with no desk open.
+    expect(await seen()).toMatchObject({ asl: "checking", genId: null });
+    expect(await seen()).toMatchObject({ asl: "ready", genId: "slggen_1", unclear: ["Friday"], checked: true });
+  });
+
+  it("releases the video unchecked, and says so, when the allowance for the check is used up", async () => {
+    const s = await replied([GOOD], "See you on Friday at 2 PM.");
+    for (let i = 0; i < LIMITS.perVisitorPerDay.translate; i++) await spend(s.c.store, "translate", "visitor1", tick()).catch(() => {});
+    const t = await svc.advanceReplies(s.c, s.desk, await svc.loadThread(s.c, s.desk, s.threadId));
+    expect(t.replies[0].readback?.state).toBe("failed");
+    expect(svc.signerView(t, "").replies[0]).toMatchObject({ asl: "ready", checked: false, unclear: [] });
+    expect(s.f.created).toHaveLength(1);
+  });
+
   it("says so when the avatar video cannot be read back", async () => {
     const s = await replied([GOOD, { status: "completed", text: "", confidence: null }], "See you on Friday.");
     await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
@@ -307,6 +376,18 @@ describe("spending cap", () => {
     const { threadId } = await startLive(c, desk, "e10");
     await expect(svc.advanceThread(c, desk, threadId)).rejects.toMatchObject({ name: "BudgetError", scope: "day" });
     expect(f.created).toHaveLength(0);
+  });
+
+  it("shares the credit that is left over the days until the demo ends", () => {
+    const day = 86_400_000;
+    // 30 credits left, 10 days to go: 3 a day, below the 4-a-day cap.
+    expect(dailyAllowance({ total: BUDGET.totalCredits - 30, today: 0 }, BUDGET.until - 10 * day)).toBeCloseTo(3, 5);
+    // Today's own spending does not shrink today's allowance.
+    expect(dailyAllowance({ total: BUDGET.totalCredits - 28, today: 2 }, BUDGET.until - 10 * day)).toBeCloseTo(3, 5);
+    // Plenty left: the cap applies.
+    expect(dailyAllowance({ total: 0, today: 0 }, BUDGET.until - 2 * day)).toBe(BUDGET.dailyCredits);
+    // Nothing left: nothing allowed.
+    expect(dailyAllowance({ total: BUDGET.totalCredits, today: 0 }, BUDGET.until - 2 * day)).toBe(0);
   });
 
   it("refuses live work once the overall credit is spent", async () => {

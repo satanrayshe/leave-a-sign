@@ -11,9 +11,21 @@ const num = (v: string | undefined, fallback: number) => (v && Number.isFinite(N
 export const BUDGET = {
   /** Credits the account may spend in any 30 days, across evaluation runs and the demo. */
   totalCredits: num(process.env.BUDGET_TOTAL_CREDITS, 96),
-  /** Credits the demo may spend per UTC day. */
+  /** The most the demo may spend per UTC day. */
   dailyCredits: num(process.env.BUDGET_DAILY_CREDITS, 4),
+  /** The demo has to last until this day (UTC). What is left is spread over the days that remain. */
+  until: Date.parse(process.env.BUDGET_UNTIL ?? "2027-01-06T00:00:00Z"),
 };
+
+/**
+ * Today's allowance: the daily cap, or less when the credit left has to be shared over
+ * the days remaining, so a busy day cannot use up the days after it.
+ */
+export function dailyAllowance(spent: Spent, now: number): number {
+  const leftAtMidnight = Math.max(0, BUDGET.totalCredits - (spent.total - spent.today));
+  const daysLeft = Math.max(1, Math.ceil((BUDGET.until - now) / 86_400_000));
+  return Math.min(BUDGET.dailyCredits, leftAtMidnight / daysLeft);
+}
 
 export class BudgetError extends Error {
   scope: "day" | "total";
@@ -57,5 +69,5 @@ export async function spentCredits(api: SignSpeak, now: number): Promise<Spent> 
 export async function assertBudget(api: SignSpeak, now: number): Promise<void> {
   const spent = await spentCredits(api, now);
   if (spent.total >= BUDGET.totalCredits) throw new BudgetError("total");
-  if (spent.today >= BUDGET.dailyCredits) throw new BudgetError("day");
+  if (spent.today >= dailyAllowance(spent, now)) throw new BudgetError("day");
 }

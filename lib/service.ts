@@ -4,11 +4,12 @@
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { DEFAULT_MODEL, getDesk, getDeskByLine, READBACK_MODEL, type Desk } from "./desk";
+import { videoSeconds } from "./duration";
 import { randomId } from "./ids";
-import { assertBudget } from "./budget";
-import { LIMITS, spend, type Billable } from "./limits";
+import { assertBudget, BudgetError } from "./budget";
+import { LIMITS, LimitError, spend, type Billable } from "./limits";
 import { nextModel } from "./pipeline/ladder";
 import { createReplay } from "./replay";
 import { sampleById, SAMPLES } from "./samples";
@@ -83,12 +84,14 @@ export function seededEvents(desk: Desk): ThreadEvent[] {
     const r = table[s.id]?.[DEFAULT_MODEL] ?? table[s.id]?.["iris.5.glance"];
     if (!r || r.status !== "completed") return;
     const threadId = `sample-${s.id}`;
+    // Where the script and the translation differ, the sample shows the signer fixing it.
+    const sentText = s.fix ? (r.text ?? "").replace(s.fix[0], s.fix[1]) : (r.text ?? "");
     const at = desk.createdAt - (i + 1) * 47 * 60_000;
     out.push(
       { type: "thread.created", at, threadId, lineId: desk.lineId, from: { name: `Sample: ${s.title}`, contact: "" }, source: "sample", media: { path: `/samples/${s.id}.mp4`, bundled: true, mime: "video/mp4" }, sample: s },
       { type: "translation.requested", at: at + 1000, threadId, jobId: `seed-${s.id}`, model: r.model, hint: false, recorded: true },
       { type: "translation.completed", at: at + 28_000, threadId, jobId: `seed-${s.id}`, model: r.model, text: r.text ?? "", confidence: r.confidence, segments: r.segments, inputSeconds: r.usage?.input_seconds ?? null },
-      { type: "signer.sent", at: at + 55_000, threadId, text: r.text ?? "", edited: false, note: "" },
+      { type: "signer.sent", at: at + 55_000, threadId, text: sentText, edited: sentText !== (r.text ?? ""), note: "" },
     );
   });
   return out;
@@ -102,9 +105,16 @@ async function storedEvents(c: Ctx, deskId: string, threadId?: string): Promise<
   return docs.filter((d): d is ThreadEvent => Boolean(d));
 }
 
+/** A recording that was never sent is removed after this long. */
+export const UNSENT_KEPT_MS = 24 * 60 * 60 * 1000;
+
 export async function listThreads(c: Ctx, desk: Desk): Promise<Thread[]> {
   const events = [...seededEvents(desk), ...(await storedEvents(c, desk.deskId))];
-  return buildThreads(events, desk.departments);
+  const threads = buildThreads(events, desk.departments);
+  // Recordings the signer never sent are not the desk's to keep.
+  const stale = threads.filter((t) => !t.sent && !t.media.bundled && c.now() - t.createdAt > UNSENT_KEPT_MS);
+  await Promise.all(stale.map((t) => removeThread(c, desk, t)));
+  return stale.length ? threads.filter((t) => !stale.includes(t)) : threads;
 }
 
 export async function loadThread(c: Ctx, desk: Desk, threadId: string): Promise<Thread> {
@@ -159,7 +169,7 @@ export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promis
   const ext = MIME_EXT[mime];
   if (!ext) throw new HttpError(415, "Please use a WebM, MP4 or MOV video.");
   if (!input.bytes || input.bytes <= 0) throw new HttpError(400, "The video is empty.");
-  if (input.bytes > LIMITS.maxUploadBytes) throw new HttpError(413, `The video is too large. The limit is ${Math.round(LIMITS.maxUploadBytes / 1024 / 1024)} MB, about one minute of signing.`);
+  if (input.bytes > LIMITS.maxUploadBytes) throw new HttpError(413, `The video is too large. The limit is ${Math.round(LIMITS.maxUploadBytes / 1024 / 1024)} MB.`);
 
   const mediaPath = `desks/${desk.deskId}/media/${threadId}.${ext}`;
   const upload = await c.store.uploadTarget(mediaPath, { contentType: mime, maxBytes: LIMITS.maxUploadBytes });
@@ -228,6 +238,15 @@ export async function advanceThread(c: Ctx, desk: Desk, threadId: string): Promi
       const size = await c.store.size(thread.media.path);
       if (size === null) return thread; // upload still in flight
       if (size > LIMITS.maxUploadBytes) throw new HttpError(413, "The video is too large.");
+      // The length is read from the file itself, so the limit holds for uploads too.
+      const bytes = await c.store.readBytes(thread.media.path);
+      const seconds = bytes ? videoSeconds(bytes) : null;
+      if (seconds !== null && seconds > LIMITS.maxRecordSeconds + 3) {
+        const at = c.now();
+        await append(c, desk.deskId, { type: "translation.requested", at, threadId, jobId: "not-sent", model, hint: false });
+        await append(c, desk.deskId, { type: "translation.failed", at: at + 1, threadId, jobId: "not-sent", model, code: "media_too_long", message: `This video is ${Math.round(seconds)} seconds long. The limit is ${LIMITS.maxRecordSeconds} seconds.` });
+        return loadThread(c, desk, threadId);
+      }
     }
     await requestTranslation(c, desk, thread, model);
     thread = await loadThread(c, desk, threadId);
@@ -260,7 +279,8 @@ export async function signBack(c: Ctx, desk: Desk, threadId: string, text: strin
   const clean = text.trim();
   if (!clean) throw new HttpError(400, "There is no text to sign back.");
   if (thread.signback?.text === clean) return thread;
-  const genId = await generate(c, desk, clean, `signback-${threadId}-${randomUUID()}`);
+  // The key is derived from the text, so asking twice for the same words cannot bill twice.
+  const genId = await generate(c, desk, clean, `signback-${threadId}-${createHash("sha256").update(clean).digest("hex").slice(0, 16)}`);
   await append(c, desk.deskId, { type: "signback.requested", at: c.now(), threadId, genId, text: clean });
   return loadThread(c, desk, threadId);
 }
@@ -352,10 +372,47 @@ export async function readBack(c: Ctx, desk: Desk, threadId: string, replyId: st
 
   const video = await c.api.getGeneration(r.genId);
   if (video.status !== "completed" || !video.output?.url) return thread;
-  await charge(c, "translate");
+  try {
+    await charge(c, "translate");
+  } catch (e) {
+    if (!(e instanceof LimitError) && !(e instanceof BudgetError)) throw e;
+    // No allowance left for the check. The video is released unchecked and both sides are told.
+    await append(c, desk.deskId, { type: "readback.requested", at: c.now(), threadId, replyId, jobId: "", model: READBACK_MODEL });
+    await append(c, desk.deskId, { type: "readback.finished", at: c.now() + 1, threadId, replyId, text: null, confidence: null });
+    return loadThread(c, desk, threadId);
+  }
   const job = await c.api.createTranslation({ model: READBACK_MODEL, input: { url: video.output.url }, idempotencyKey: `readback-${replyId}` });
   await append(c, desk.deskId, { type: "readback.requested", at: c.now(), threadId, replyId, jobId: job.id, model: READBACK_MODEL });
   return loadThread(c, desk, threadId);
+}
+
+/**
+ * Moves every unsettled read-back along. Both the desk page and the signer's page call
+ * this while they poll, so the check finishes whichever side is watching.
+ */
+export async function advanceReplies(c: Ctx, desk: Desk, thread: Thread): Promise<Thread> {
+  let current = thread;
+  for (const r of thread.replies) {
+    if (!r.genId || r.readback?.state === "done" || r.readback?.state === "failed") continue;
+    try {
+      current = await readBack(c, desk, thread.id, r.id);
+    } catch (e) {
+      if (!(e instanceof SignSpeakError)) throw e;
+    }
+  }
+  return current;
+}
+
+async function removeThread(c: Ctx, desk: Desk, thread: Thread): Promise<void> {
+  await c.store.deletePrefix(threadPrefix(desk.deskId, thread.id));
+  if (!thread.media.bundled) await c.store.deletePrefix(thread.media.path);
+}
+
+/** The signer throws away a recording they have not sent: the video and its translation are deleted. */
+export async function discardThread(c: Ctx, desk: Desk, threadId: string): Promise<void> {
+  const thread = await loadThread(c, desk, threadId);
+  if (thread.sent) throw new HttpError(409, "This message was already sent. Ask the desk to delete it.");
+  await removeThread(c, desk, thread);
 }
 
 export async function deleteThread(c: Ctx, desk: Desk, threadId: string): Promise<void> {
@@ -398,7 +455,27 @@ export function signerView(thread: Thread, media: string) {
     needsLiveHelp: thread.triage.needsLiveHelp,
     sent: thread.sent ?? null,
     signback: thread.signback ?? null,
-    replies: thread.replies,
+    replies: thread.replies.map(signerReply),
+  };
+}
+
+/**
+ * A reply as the signer sees it. The text is shown at once. The ASL video is held back
+ * until IRIS 5 has read it back, and comes with the details that did not survive.
+ */
+function signerReply(r: Thread["replies"][number]) {
+  const settled = r.readback?.state === "done" || r.readback?.state === "failed";
+  const asl: "none" | "checking" | "ready" = !r.genId ? "none" : settled ? "ready" : "checking";
+  return {
+    id: r.id,
+    at: r.at,
+    text: r.text,
+    readAt: r.readAt,
+    asl,
+    genId: asl === "ready" ? r.genId : null,
+    /** Days, times and numbers in the text that the signed video may not show. */
+    unclear: r.readback?.state === "done" ? (r.readback.missing ?? []) : [],
+    checked: r.readback?.state === "done",
   };
 }
 export type SignerThread = ReturnType<typeof signerView>;

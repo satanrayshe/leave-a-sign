@@ -10,7 +10,7 @@ const MIME_CHOICES = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/w
  * canvas and re-recorded. It takes as long as the video itself. Videos that are already
  * large enough are returned untouched.
  */
-export async function enlargeIfSmall(file: Blob, onProgress: (fraction: number) => void): Promise<{ blob: Blob; mime: string; enlarged: boolean }> {
+export async function enlargeIfSmall(file: Blob, onProgress: (fraction: number) => void, maxSeconds = Infinity): Promise<{ blob: Blob; mime: string; enlarged: boolean }> {
   const same = { blob: file, mime: file.type.split(";")[0], enlarged: false };
   const url = URL.createObjectURL(file);
   try {
@@ -22,12 +22,15 @@ export async function enlargeIfSmall(file: Blob, onProgress: (fraction: number) 
       v.onloadedmetadata = () => resolve();
       v.onerror = () => reject(new Error("This video could not be opened."));
     });
-    if (!v.videoHeight || v.videoHeight >= 600 || typeof MediaRecorder === "undefined") return same;
+    if (Number.isFinite(v.duration) && v.duration > maxSeconds + 1) throw new Error(`That video is ${Math.round(v.duration)} seconds long. The limit is ${maxSeconds} seconds. Please send a shorter message.`);
+    // The short side decides: a 360x640 phone video is as small as a 640x360 one.
+    const shortSide = Math.min(v.videoWidth, v.videoHeight);
+    if (!shortSide || shortSide >= 600 || typeof MediaRecorder === "undefined") return same;
 
-    const scale = MIN_HEIGHT / v.videoHeight;
+    const scale = MIN_HEIGHT / shortSide;
     const canvas = document.createElement("canvas");
     canvas.width = Math.round((v.videoWidth * scale) / 2) * 2;
-    canvas.height = MIN_HEIGHT;
+    canvas.height = Math.round((v.videoHeight * scale) / 2) * 2;
     const g = canvas.getContext("2d");
     if (!g) return same;
     g.imageSmoothingQuality = "high";

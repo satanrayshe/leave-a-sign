@@ -111,7 +111,8 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
         const { thread: t } = await api<{ thread: SignerThread }>(`/api/lines/${lineId}/threads/${threadId}`);
         if (stop) return;
         setThread(t);
-        timer = setTimeout(tick, t.stage === "translating" ? 2500 : t.stage === "sent" ? 12_000 : 60_000);
+        const waitingForAsl = t.replies.some((r) => r.asl === "checking");
+        timer = setTimeout(tick, t.stage === "translating" ? 2500 : waitingForAsl ? 4000 : t.stage === "sent" ? 12_000 : 60_000);
       } catch (e) {
         if (stop) return;
         if (e instanceof ApiProblem && e.status === 404) {
@@ -155,13 +156,19 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
     }
   };
 
+  // Leaving a message that was never sent deletes its video from storage.
+  const leave = () => {
+    if (threadId && thread && !thread.sent) api(`/api/lines/${lineId}/threads/${threadId}`, { body: { action: "discard" } }).catch(() => {});
+    openThread(null);
+  };
+
   const onFile = (file: File | undefined) => {
     if (!file || !line) return;
     if (!/^video\/(webm|mp4|quicktime)/.test(file.type)) return toast.error("Please choose a WebM, MP4 or MOV video.");
-    if (file.size > line.maxBytes) return toast.error(`That video is too large. The limit is ${Math.round(line.maxBytes / 1024 / 1024)} MB, about one minute of signing.`);
+    if (file.size > line.maxBytes) return toast.error(`That video is too large. The limit is ${Math.round(line.maxBytes / 1024 / 1024)} MB.`);
     setBusy(true);
     setEnlarging(0);
-    enlargeIfSmall(file, setEnlarging)
+    enlargeIfSmall(file, setEnlarging, line.maxSeconds)
       .then((r) => start("upload", { blob: r.blob, mime: r.mime }))
       .catch((e) => {
         setBusy(false);
@@ -185,13 +192,29 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
   }
 
   return (
-    <Shell title={line?.name ?? ""} onBack={view === "home" ? undefined : () => (view === "preview" ? setView("camera") : openThread(null))}>
+    <Shell title={line?.name ?? ""} onBack={view === "home" ? undefined : () => (view === "preview" ? setView("camera") : leave())}>
       {view === "home" && (
         <div className="enter">
           <h1 className="text-balance text-3xl font-bold leading-tight sm:text-4xl">
             Sign your message{line ? <> to {line.name}</> : null}.
           </h1>
-          <p className="mt-3 text-lg text-muted-foreground">Record it in ASL. You will see the English before anything is sent, and the reply comes back to you in ASL.</p>
+          <ol className="mt-4 grid gap-2 text-lg">
+            {[
+              [Video, "Sign your message."],
+              [Check, "Check the English. Nothing is sent before you say yes."],
+              [Hand, "The reply comes back in ASL and in text."],
+            ].map(([Icon, line], i) => {
+              const I = Icon as typeof Video;
+              return (
+                <li key={i} className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-teal-wash text-teal-ink">
+                    <I aria-hidden className="size-5" />
+                  </span>
+                  {line as string}
+                </li>
+              );
+            })}
+          </ol>
 
           <div className="mt-7 grid gap-3">
             <button
@@ -204,7 +227,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
               </span>
               <span>
                 <span className="block text-xl font-semibold">Open the camera</span>
-                <span className="block text-primary-foreground/75">Up to {line?.maxSeconds ?? 60} seconds. No sound is recorded.</span>
+                <span className="block text-primary-foreground/75">Up to {line?.maxSeconds ?? 45} seconds. No sound is recorded.</span>
               </span>
             </button>
 
@@ -214,6 +237,13 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
               {enlarging !== null && enlarging > 0 ? `Enlarging a small video so it can be read: ${Math.round(enlarging * 100)}%` : "Upload a video you already recorded"}
             </Button>
           </div>
+
+          <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-stop/40 bg-card px-4 py-3 text-base">
+            <PhoneCall aria-hidden className="mt-1 size-4 shrink-0 text-stop" />
+            <span>
+              <strong>Not for emergencies.</strong> Nobody watches this line all the time. Text 911 or call through your video relay service.
+            </span>
+          </p>
 
           {line && (
             <section className="mt-9" aria-labelledby="samples-h">
@@ -288,7 +318,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       {view === "preview" && recording && previewUrl && (
         <div className="enter">
           <h1 className="text-2xl font-bold">Is this the video you want to send?</h1>
-          <video src={previewUrl} controls playsInline muted className="mt-4 aspect-[4/3] w-full max-w-md rounded-2xl bg-foreground object-cover" />
+          <video src={previewUrl} controls playsInline muted className="mt-4 aspect-[4/3] w-full max-w-md rounded-2xl bg-foreground object-contain" />
           {(recording.tooDark || recording.littleMovement || recording.seconds < 2) && (
             <Notice tone="flag" className="mt-4" title="This video may be hard to read">
               <ul className="list-disc pl-5">
@@ -310,7 +340,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       )}
 
       {view === "thread" && (
-        <ThreadView lineId={lineId} thread={thread} upload={upload} onThread={setThread} onAgain={() => openThread(null)} deskName={line?.name ?? "the desk"} replay={line?.replay ?? false} />
+        <ThreadView lineId={lineId} thread={thread} upload={upload} onThread={setThread} onAgain={leave} deskName={line?.name ?? "the desk"} replay={line?.replay ?? false} />
       )}
     </Shell>
   );
@@ -440,7 +470,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         </p>
         <h1 className="mt-3 text-2xl font-bold">Your message</h1>
         <div className="mt-3 grid gap-4 sm:grid-cols-[11rem_1fr]">
-          <video src={thread.media} controls playsInline muted className="aspect-[4/3] w-full rounded-xl bg-foreground object-cover" />
+          <video src={thread.media} controls playsInline muted className="aspect-[4/3] w-full rounded-xl bg-foreground object-contain" />
           <div>
             <p className="text-lg leading-relaxed">{thread.sent.text || <span className="text-muted-foreground">(video only)</span>}</p>
             {thread.sent.note && <p className="mt-2 text-muted-foreground">Typed note: {thread.sent.note}</p>}
@@ -463,8 +493,33 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
                   {deskName} · {clock(r.at)}
                 </p>
                 <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,21rem)_1fr]">
-                  {r.genId && <AslVideo genId={r.genId} autoPlay />}
-                  <p className="text-lg leading-relaxed">{r.text}</p>
+                  {r.asl === "ready" && r.genId && <AslVideo genId={r.genId} autoPlay />}
+                  {r.asl === "checking" && (
+                    <div className="w-full max-w-[21rem]" role="status">
+                      <div className="shimmer flex aspect-[4/3] items-end rounded-lg p-3 ring-1 ring-teal/50">
+                        <span className="rounded bg-card/90 px-2 py-1 text-sm font-medium text-teal-ink">ASL video coming. We are checking it first.</span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-lg leading-relaxed">{r.text}</p>
+                    {r.asl === "ready" && r.unclear.length > 0 && (
+                      <div className="pop mt-3 rounded-lg border border-flag bg-flag-wash p-3">
+                        <p className="flex items-center gap-2 font-semibold text-flag-ink">
+                          <TriangleAlert aria-hidden className="size-4 shrink-0" /> The video may not show this clearly
+                        </p>
+                        <ul className="mt-2 flex flex-wrap gap-2">
+                          {r.unclear.map((d) => (
+                            <li key={d} className="tabular rounded-md border border-flag bg-card px-2.5 py-1 text-lg font-semibold">
+                              {d}
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-2 text-sm text-flag-ink">The written reply is the correct one.</p>
+                      </div>
+                    )}
+                    {r.asl === "ready" && !r.checked && <p className="mt-2 text-sm text-muted-foreground">This video was not checked. The written reply is the correct one.</p>}
+                  </div>
                 </div>
               </li>
             ))}
@@ -488,7 +543,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         <p className="mt-2 text-lg text-muted-foreground">
           {thread.gate?.reasons[0]?.message ?? "No signing was recognized."} Nothing was sent.
         </p>
-        <video src={thread.media} controls playsInline muted className="mt-4 aspect-[4/3] w-full max-w-xs rounded-xl bg-foreground object-cover" />
+        <video src={thread.media} controls playsInline muted className="mt-4 aspect-[4/3] w-full max-w-xs rounded-xl bg-foreground object-contain" />
         <Notice tone="teal" title="What usually helps" className="mt-5">
           <ul className="list-disc space-y-0.5 pl-5">
             {TIPS.map((t) => (
@@ -534,7 +589,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
       <h1 className="text-2xl font-bold">This is what we understood</h1>
       <p className="mt-1 text-muted-foreground">Nothing has been sent yet. Check it first.</p>
 
-      <video src={thread.media} controls playsInline muted className="mt-4 aspect-[16/9] w-full max-w-sm rounded-xl bg-foreground object-cover" aria-label="Your recording" />
+      <video src={thread.media} controls playsInline muted className="mt-4 aspect-[16/9] w-full max-w-sm rounded-xl bg-foreground object-contain" aria-label="Your recording" />
       {thread.sample && <SampleCredit sample={thread.sample} />}
 
       <div className={cn("mt-4 rounded-2xl border-2 bg-card p-5", check ? "border-flag" : "border-teal")}>
@@ -548,14 +603,17 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         ) : (
           <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{translation.text}</p>
         )}
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-sm text-muted-foreground">
-          <Confidence value={translation.confidence} className="text-foreground" />
-          <span>
-            {modelName(translation.model)}
-            {translation.recorded && ", recorded response"}
-          </span>
-          {thread.attempts.length > 1 && <span>second attempt</span>}
-        </div>
+        {/* Model and score are shown for the demo's sample clips only. A signer needs the words, not the numbers. */}
+        {thread.sample && (
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-sm text-muted-foreground">
+            <Confidence value={translation.confidence} className="text-foreground" />
+            <span>
+              {modelName(translation.model)}
+              {translation.recorded && ", recorded response"}
+            </span>
+            {thread.attempts.length > 1 && <span>second attempt</span>}
+          </div>
+        )}
       </div>
 
       {check && (
@@ -565,7 +623,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
               <li key={r.code}>{r.message}</li>
             ))}
           </ul>
-          <p className="mt-1.5">If it is wrong, sign again or fix the words. If you send it as it is, the desk is told to check it against your video.</p>
+          <p className="mt-1.5">If it is wrong, sign again or fix the words. If you send it, the desk is told to check your video.</p>
         </Notice>
       )}
 
@@ -580,7 +638,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
 
       {thread.details.length > 0 && !editing && (
         <div className="mt-4">
-          <p className="text-sm font-semibold">Numbers, dates and times are easy to get wrong. Are these right?</p>
+          <p className="text-base font-semibold">Are these right?</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {thread.details.map((d, i) => (
               <li key={`${d.index}-${i}`} className="tabular rounded-md border border-flag bg-flag-wash px-2.5 py-1 text-base font-semibold text-flag-ink">
@@ -594,6 +652,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
       {thread.signback && (
         <div className="pop mt-5">
           <AslVideo genId={thread.signback.genId} autoPlay label="Your message, signed back" />
+          <p className="mt-2 max-w-[21rem] text-sm text-muted-foreground">An avatar signs the English above. It can sign a day or a number unclearly. The desk gets the English and your own video.</p>
         </div>
       )}
 

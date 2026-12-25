@@ -29,6 +29,7 @@ export default function About() {
             <li>The recording goes straight from the browser to private storage. It has no public address.</li>
             <li>Sign-Speak receives a link that expires after 15 minutes, translates the video, and returns English text. Sign-Speak keeps job results for 30 days under its own terms.</li>
             <li>Nothing reaches the desk until the signer presses send.</li>
+            <li>If the signer chooses to sign again or goes back without sending, that video and its translation are deleted at once. A recording that is left unsent is deleted after 24 hours.</li>
             <li>Staff can delete a message. That removes the video, the text and the history from our storage at once.</li>
             <li>There are no accounts and no tracking. A desk is reached by its private link, and the address of the visitor is stored only as a one-way hash to count the daily allowance.</li>
           </ul>
@@ -56,7 +57,7 @@ export default function About() {
           <ul className="mt-3 list-disc space-y-2 pl-6">
             <li>Recordings can be up to {LIMITS.maxRecordSeconds} seconds and {Math.round(LIMITS.maxUploadBytes / 1024 / 1024)} MB.</li>
             <li>
-              Each visitor gets {LIMITS.perVisitorPerDay.translate} live translations and {LIMITS.perVisitorPerDay.generate} ASL videos a day, and the demo as a whole stops making paid Sign-Speak calls after {BUDGET.dailyCredits} credits a day. The sample messages use recorded IRIS 5 responses, so they always work.
+              Each visitor gets {LIMITS.perVisitorPerDay.translate} live translations and {LIMITS.perVisitorPerDay.generate} ASL videos a day, and the demo as a whole stops making paid Sign-Speak calls after at most {BUDGET.dailyCredits} credits a day. The credit that is left is shared over the days until judging ends, so the daily amount can be lower. The sample messages use recorded IRIS 5 responses, so they always work.
             </li>
             <li>Demo desks use a private link instead of staff sign-in. Anyone with the link can read that desk.</li>
             <li>Demo data is deleted after the judging period.</li>

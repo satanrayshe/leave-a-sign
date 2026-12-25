@@ -41,6 +41,8 @@ export function Recorder({ maxSeconds, onDone, onCancel }: { maxSeconds: number;
   const prevFrame = useRef<Uint8ClampedArray | null>(null);
   const drawLoop = useRef(0);
 
+  // The preview box takes the shape of the camera picture, so what is shown is what is sent.
+  const [shape, setShape] = useState("3 / 4");
   const [phase, setPhase] = useState<Phase>("starting");
   const [count, setCount] = useState(3);
   const [elapsed, setElapsed] = useState(0);
@@ -197,9 +199,9 @@ export function Recorder({ maxSeconds, onDone, onCancel }: { maxSeconds: number;
 
   return (
     <div className="enter">
-      <div className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-2xl bg-foreground shadow-[0_2.8px_2.2px_rgba(0,_0,_0,_0.034),_0_6.7px_5.3px_rgba(0,_0,_0,_0.048),_0_12.5px_10px_rgba(0,_0,_0,_0.06),_0_22.3px_17.9px_rgba(0,_0,_0,_0.072),_0_41.8px_33.4px_rgba(0,_0,_0,_0.086),_0_100px_80px_rgba(0,_0,_0,_0.12)] sm:aspect-[4/3]">
+      <div style={{ aspectRatio: shape }} className="relative mx-auto max-h-[70vh] w-full max-w-md overflow-hidden rounded-2xl bg-foreground shadow-[0_2.8px_2.2px_rgba(0,_0,_0,_0.034),_0_6.7px_5.3px_rgba(0,_0,_0,_0.048),_0_12.5px_10px_rgba(0,_0,_0,_0.06),_0_22.3px_17.9px_rgba(0,_0,_0,_0.072),_0_41.8px_33.4px_rgba(0,_0,_0,_0.086),_0_100px_80px_rgba(0,_0,_0,_0.12)] sm:aspect-[4/3]">
         {/* Mirrored like a mirror, which is how people expect to see themselves sign. */}
-        <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-cover" aria-label="Camera preview" />
+        <video ref={videoRef} muted playsInline onLoadedMetadata={(e) => e.currentTarget.videoWidth && setShape(`${e.currentTarget.videoWidth} / ${e.currentTarget.videoHeight}`)} className="h-full w-full -scale-x-100 object-contain" aria-label="Camera preview" />
 
         {phase === "starting" && <div className="shimmer absolute inset-0" role="status" aria-label="Starting the camera" />}
 

@@ -58,7 +58,62 @@ const TOPIC_WORDS: Array<[Topic, RegExp]> = [
   ["question", /\?|\b(what|when|where|how|why|who|can you|could you|do you)\b/i],
 ];
 
-const EMERGENCY = /\b(emergency|can(?:no|')t breathe|not breathing|chest pain|unconscious|overdos\w*|suicid\w*|kill myself|heavy bleeding|bleeding (?:a lot|badly)|gas leak|smell(?:s|ing)? gas|fire|stroke|seizure|911|help (?:me )?(?:right )?now)\b/i;
+/**
+ * Words that mean "do not answer this by message". The list is deliberately wide: a false
+ * alarm costs staff one look, a miss could cost much more. It is still a word list, and
+ * the signer page says plainly that this line is not for emergencies.
+ */
+const EMERGENCY = new RegExp(
+  "\\b(" +
+    [
+      "emergenc(?:y|ies)",
+      "911",
+      "ambulance",
+      "heart attack",
+      "chest (?:pain|hurts?|is hurting|tight\\w*|pressure)",
+      "(?:pain|pressure|tightness) in (?:my|the|his|her) chest",
+      "can(?:no|')t breathe",
+      "can ?not breathe",
+      "not breathing",
+      "(?:trouble|difficulty|hard time|problems?) breathing",
+      "hard to breathe",
+      "short(?:ness)? of breath",
+      "chok(?:e|es|ed|ing)",
+      "unconscious",
+      "passed out",
+      "faint(?:ed|ing)",
+      "collapsed?",
+      "not responding",
+      "unresponsive",
+      "overdos\\w*",
+      "too many (?:pills|tablets)",
+      "poison\\w*",
+      "suicid\\w*",
+      "kill (?:myself|himself|herself|me)",
+      "end my life",
+      "hurt myself",
+      "(?:heavy|severe|a lot of) bleeding",
+      "bleeding (?:a lot|badly|heavily)",
+      "won't stop bleeding",
+      "gas leak",
+      "smell(?:s|ing)? (?:of )?gas",
+      "(?:on|a|there is a|house|kitchen) fire",
+      "smoke",
+      "stroke",
+      "seizure",
+      "allergic reaction",
+      "anaphyla\\w*",
+      "someone (?:is )?(?:breaking in|attacking|hurting)",
+      "being (?:attacked|followed|threatened)",
+      "in danger",
+      "help (?:me )?(?:right )?now",
+      "need help (?:right away|immediately|fast|quick(?:ly)?)",
+    ].join("|") +
+    ")\\b",
+  "i",
+);
+/** "This is not an emergency", "no chest pain": the phrase is there, the meaning is the opposite. */
+const NEGATED = /\b(?:not|no|isn't|is not|wasn't|without|don't have|do not have|never)\s+(?:an?\s+|any\s+|having\s+(?:an?\s+)?)?$/i;
 const TODAY = /\b(urgent\w*|asap|as soon as possible|right away|right now|immediately|today|tonight|this morning|this afternoon|ran out|run out|out of (?:my )?(?:medication|medicine|pills|insulin)|locked out|no heat|no water|getting worse|severe)\b/i;
 
 const DETAIL_PATTERNS: Array<[Detail["kind"], RegExp]> = [
@@ -93,7 +148,7 @@ export function triage(text: string, departments: Partial<Record<Topic, string>>
   const topic = TOPIC_WORDS.find(([, re]) => re.test(text))?.[0] ?? "other";
   const because: string[] = [];
   let urgency: Urgency = "routine";
-  const emergency = text.match(EMERGENCY);
+  const emergency = [...text.matchAll(new RegExp(EMERGENCY.source, "gi"))].find((m) => !NEGATED.test(text.slice(0, m.index)));
   const today = text.match(TODAY);
   if (emergency) {
     urgency = "emergency";
