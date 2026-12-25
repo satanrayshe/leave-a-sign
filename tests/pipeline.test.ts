@@ -147,6 +147,9 @@ describe("triage", () => {
     "There is smoke in the hallway",
     "I smell gas in my apartment",
     "She is having an allergic reaction",
+    "I can\u2019t breathe",
+    "I cant breathe",
+    "It won\u2019t stop bleeding",
   ])("treats %j as an emergency", (text) => {
     expect(triage(text)).toMatchObject({ urgency: "emergency", needsLiveHelp: true });
   });

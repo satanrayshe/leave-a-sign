@@ -41,9 +41,13 @@ export async function usageToday(store: Store, kind: Billable, visitor: string, 
 }
 
 /** Throws LimitError when the allowance is used up, otherwise records one use. */
-export async function spend(store: Store, kind: Billable, visitor: string, now = Date.now()): Promise<void> {
+export async function spend(store: Store, kind: Billable, visitor: string, now = Date.now(), job?: string): Promise<void> {
+  // A use that names its job is written to one fixed place, so two pages polling the same
+  // job, or a retry after a failed call, count it once.
+  const marker = job ? `ledger/${day(now)}/${kind}/job-${job}-${visitor}-once.json` : null;
+  if (marker && (await store.getJson(marker)) !== null) return;
   const used = await usageToday(store, kind, visitor, now);
   if (used.visitor >= LIMITS.perVisitorPerDay[kind]) throw new LimitError(kind, "visitor");
   if (used.everyone >= LIMITS.everyonePerDay[kind]) throw new LimitError(kind, "everyone");
-  await store.putJson(`ledger/${day(now)}/${kind}/${now}-${visitor}-${randomId(6)}.json`, 1);
+  await store.putJson(marker ?? `ledger/${day(now)}/${kind}/${now}-${visitor}-${randomId(6)}.json`, 1);
 }

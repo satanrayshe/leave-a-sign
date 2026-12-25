@@ -386,6 +386,7 @@ export function ThreadPane({ deskId, desk, thread, replay, onChange, onDeleted }
                   {r.genId && <AslVideo genId={r.genId} />}
                   <div className="min-w-0">
                     <p className="text-base leading-relaxed">{r.text}</p>
+                    {r.videoFailed && <p className="mt-1.5 text-sm text-muted-foreground">Sign-Speak could not make the ASL video, so this reply went as text only.</p>}
                     {r.genId && <ReadBack deskId={deskId} threadId={thread.id} reply={r} onChange={onChange} />}
                   </div>
                 </div>

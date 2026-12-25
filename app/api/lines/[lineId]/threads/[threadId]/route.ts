@@ -4,13 +4,16 @@ import { advanceReplies, advanceThread, discardThread, HttpError, loadThread, ma
 
 type Params = { params: Promise<{ lineId: string; threadId: string }> };
 
+/** The sample messages every desk starts with belong to the desk, not to a visitor of its public link. */
+const ownThread = (id: unknown): id is string => isId(id) && !id.startsWith("sample-");
+
 type Action = { action: "send"; text: string; note?: string; name?: string } | { action: "signback"; text: string } | { action: "read" } | { action: "discard" };
 
 /** The signer's view of their message. Polling this is what moves the translation along. */
 export async function GET(req: Request, { params }: Params) {
   return respond(async () => {
     const { lineId, threadId } = await params;
-    if (!isId(lineId) || !isId(threadId)) throw new HttpError(404, "This message does not exist.");
+    if (!isId(lineId) || !ownThread(threadId)) throw new HttpError(404, "This message does not exist.");
     const c = contextFor(req);
     const desk = await requireLine(c, lineId);
     let thread = await advanceThread(c, desk, threadId);
@@ -23,7 +26,7 @@ export async function GET(req: Request, { params }: Params) {
 export async function POST(req: Request, { params }: Params) {
   return respond(async () => {
     const { lineId, threadId } = await params;
-    if (!isId(lineId) || !isId(threadId)) throw new HttpError(404, "This message does not exist.");
+    if (!isId(lineId) || !ownThread(threadId)) throw new HttpError(404, "This message does not exist.");
     const c = contextFor(req);
     const desk = await requireLine(c, lineId);
     const a = await body<Action>(req);

@@ -49,6 +49,7 @@ export type ThreadEvent =
   | (Base & { type: "desk.status"; status: DeskStatus })
   | (Base & { type: "desk.note"; text: string })
   | (Base & { type: "desk.replied"; replyId: string; text: string; genId: string | null })
+  | (Base & { type: "reply.video_failed"; replyId: string })
   | (Base & { type: "readback.requested"; replyId: string; jobId: string; model: string })
   | (Base & { type: "readback.finished"; replyId: string; text: string | null; confidence: number | null })
   | (Base & { type: "signer.read"; replyId: string })
@@ -79,6 +80,8 @@ export interface Reply {
   /** Sign-Speak generation id for the signing-avatar video, if one was requested. */
   genId: string | null;
   readAt?: number;
+  /** The avatar video was asked for and Sign-Speak could not make it. The reply stands as text. */
+  videoFailed?: boolean;
   /** IRIS 5's translation of the ASL reply video, to check that the signed version carries the details. */
   readback?: { state: "running" | "done" | "failed"; jobId: string; model: string; text?: string; confidence?: number | null; missing?: string[] };
 }
@@ -212,6 +215,15 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
           t.timeline.push({ at: e.at, who: "desk", label: e.genId ? "Reply sent with ASL video" : "Reply sent as text" });
         }
         break;
+      case "reply.video_failed": {
+        const r = t.replies.find((x) => x.id === e.replyId);
+        if (r?.genId) {
+          r.genId = null;
+          r.videoFailed = true;
+          t.timeline.push({ at: e.at, who: "system", label: "The ASL video could not be made. The reply was sent as text." });
+        }
+        break;
+      }
       case "readback.requested": {
         const r = t.replies.find((x) => x.id === e.replyId);
         if (r && !r.readback) r.readback = { state: "running", jobId: e.jobId, model: e.model };
@@ -254,6 +266,7 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
     // Replay mode has its own, more useful explanation than "the job failed".
     if (last.error?.code === "replay_mode") t.gate.reasons = [{ code: "job_failed", message: last.error.message }];
     if (last.error?.code === "media_too_long") t.gate.reasons = [{ code: "job_failed", message: `${last.error.message} Please send a shorter message, or split it in two.` }];
+    if (last.error?.code === "media_unreadable") t.gate.reasons = [{ code: "job_failed", message: `${last.error.message} Record it again here, or upload an MP4 or WebM file.` }];
     if (last.error?.code === "unsupported_media") t.gate.reasons = [{ code: "job_failed", message: "This video file could not be opened. Record it again here, or upload an MP4 file." }];
   }
 

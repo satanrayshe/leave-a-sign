@@ -29,7 +29,7 @@ export default function About() {
             <li>The recording goes straight from the browser to private storage. It has no public address.</li>
             <li>Sign-Speak receives a link that expires after 15 minutes, translates the video, and returns English text. Sign-Speak keeps job results for 30 days under its own terms.</li>
             <li>Nothing reaches the desk until the signer presses send.</li>
-            <li>If the signer chooses to sign again or goes back without sending, that video and its translation are deleted at once. A recording that is left unsent is deleted after 24 hours.</li>
+            <li>If the signer chooses to sign again or goes back without sending, that video and its translation are deleted at once. A recording left unsent for 24 hours is deleted the next time the desk or its link is used.</li>
             <li>Staff can delete a message. That removes the video, the text and the history from our storage at once.</li>
             <li>There are no accounts and no tracking. A desk is reached by its private link, and the address of the visitor is stored only as a one-way hash to count the daily allowance.</li>
           </ul>

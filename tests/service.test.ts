@@ -7,7 +7,7 @@ import { BUDGET, dailyAllowance } from "@/lib/budget";
 import { LIMITS, LimitError, spend, usageToday } from "@/lib/limits";
 import { createReplay } from "@/lib/replay";
 import * as svc from "@/lib/service";
-import type { SignGeneration, SignSpeak, SignTranslation } from "@/lib/signspeak";
+import { SignSpeakError, type SignGeneration, type SignSpeak, type SignTranslation } from "@/lib/signspeak";
 import { createFsStore } from "@/lib/store/fs";
 
 let dir = "";
@@ -25,7 +25,10 @@ afterEach(async () => {
 /** Stands in for the browser's direct upload. */
 async function land(p: string) {
   await mkdir(path.dirname(path.join(dir, p)), { recursive: true });
-  await writeFile(path.join(dir, p), "fake video bytes");
+  // A WebM header that declares five seconds.
+  const five = Buffer.alloc(8);
+  five.writeDoubleBE(5000);
+  await writeFile(path.join(dir, p), Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x80, 0x44, 0x89, 0x88]), five]));
 }
 
 function context(api: SignSpeak, visitor = "visitor1"): svc.Ctx {
@@ -91,7 +94,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     expect((await svc.advanceThread(c, d, threadId)).attempts).toEqual([]);
     expect(f.created).toHaveLength(0);
 
-    await land(`desks/${d.deskId}/media/${threadId}.webm`);
+    await land(`media/${d.lineId}/${threadId}.webm`);
     let t = await svc.advanceThread(c, d, threadId);
     expect(t.stage).toBe("translating");
     expect(f.created).toEqual([{ model: "iris.5.gaze", hint: "Maple Street Clinic. Dr. Okafor, physiotherapy", key: `${threadId}-iris.5.gaze` }]);
@@ -141,7 +144,7 @@ describe("the whole job, against the file store and a scripted API", () => {
 
     await svc.deleteThread(c, d, threadId);
     await expect(svc.loadThread(c, d, threadId)).rejects.toMatchObject({ status: 404 });
-    expect(await c.store.size(`desks/${d.deskId}/media/${threadId}.webm`)).toBeNull();
+    expect(await c.store.size(`media/${d.lineId}/${threadId}.webm`)).toBeNull();
   });
 
   it("asks the signer to record again when nothing is recognized, without trying another model", async () => {
@@ -224,7 +227,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     // A WebM header that declares ten minutes.
     const ten = Buffer.alloc(8);
     ten.writeDoubleBE(600_000);
-    const file = path.join(dir, `desks/${desk.deskId}/media/${threadId}.webm`);
+    const file = path.join(dir, `media/${desk.lineId}/${threadId}.webm`);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x80, 0x44, 0x89, 0x88]), ten]));
     const t = await svc.advanceThread(c, desk, threadId);
@@ -236,11 +239,69 @@ describe("the whole job, against the file store and a scripted API", () => {
     expect(f.created).toHaveLength(0);
   });
 
+  it("refuses a video whose length cannot be read, before any paid call", async () => {
+    const f = fakeApi([GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await svc.startThread(c, desk, { source: "upload", mime: "video/mp4", bytes: 4000 });
+    const file = path.join(dir, `media/${desk.lineId}/${threadId}.mp4`);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, "no header in here");
+    const t = await svc.advanceThread(c, desk, threadId);
+    await svc.advanceThread(c, desk, threadId);
+    expect(f.created).toHaveLength(0);
+    expect(t.gate?.reasons[0].message).toMatch(/could not read this video's length/);
+    expect(await usageToday(c.store, "translate", "visitor1", clock)).toEqual({ everyone: 0, visitor: 0 });
+  });
+
+  it("keeps the desk's private id out of everything the signer's browser is given", async () => {
+    const f = fakeApi([GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId, upload } = await svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 });
+    await land(`media/${desk.lineId}/${threadId}.webm`);
+    await svc.advanceThread(c, desk, threadId);
+    const t = await svc.advanceThread(c, desk, threadId);
+    const seen = JSON.stringify([upload, svc.signerView(t, await svc.mediaUrl(c, t))]);
+    expect(seen).not.toContain(desk.deskId);
+  });
+
+  it("counts a translation once, however often the page asks while Sign-Speak is failing", async () => {
+    const f = fakeApi([GOOD]);
+    let calls = 0;
+    f.api.createTranslation = async () => {
+      calls++;
+      throw new SignSpeakError(503, "unavailable", "Try later");
+    };
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "e10");
+    for (let i = 0; i < 5; i++) await expect(svc.advanceThread(c, desk, threadId)).rejects.toBeInstanceOf(SignSpeakError);
+    expect(calls).toBe(5);
+    expect(await usageToday(c.store, "translate", "visitor1", clock)).toEqual({ everyone: 1, visitor: 1 });
+  });
+
+  it("stops asking when Sign-Speak refuses the request itself", async () => {
+    const f = fakeApi([GOOD]);
+    let calls = 0;
+    f.api.createTranslation = async () => {
+      calls++;
+      throw new SignSpeakError(400, "invalid_media", "The file is not a video");
+    };
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "e10");
+    for (let i = 0; i < 4; i++) await svc.advanceThread(c, desk, threadId);
+    const t = await svc.loadThread(c, desk, threadId);
+    expect(calls).toBe(1);
+    expect(t.gate?.verdict).toBe("resign");
+  });
+
   it("deletes a recording the signer discards, and one left unsent for a day", async () => {
     const f = fakeApi([GOOD, GOOD]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const media = (id: string) => `desks/${desk.deskId}/media/${id}.webm`;
+    const media = (id: string) => `media/${desk.lineId}/${id}.webm`;
     const one = await svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 });
     await land(media(one.threadId));
     await svc.discardThread(c, desk, one.threadId);
@@ -348,6 +409,23 @@ describe("read-back of an ASL reply", () => {
     expect(s.f.created).toHaveLength(1);
   });
 
+  it("tells both sides when the avatar video cannot be made, and stops waiting for it", async () => {
+    const s = await replied([GOOD], "See you on Friday at 2 PM.");
+    s.f.api.getGeneration = async (id) => ({ id, object: "sign.generation", model: "slg.3.md", status: "failed" }) as SignGeneration;
+    const t = await svc.advanceReplies(s.c, s.desk, await svc.loadThread(s.c, s.desk, s.threadId));
+    expect(t.replies[0]).toMatchObject({ genId: null, videoFailed: true });
+    expect(svc.signerView(t, "").replies[0]).toMatchObject({ asl: "none", videoFailed: true, text: "See you on Friday at 2 PM." });
+    expect(s.f.created).toHaveLength(1);
+  });
+
+  it("counts one read-back once when the desk and the signer both ask for it", async () => {
+    const s = await replied([GOOD, { status: "completed", text: "See you on Friday at 2 PM.", confidence: 0.9 }], "See you on Friday at 2 PM.");
+    const before = await usageToday(s.c.store, "translate", "visitor1", clock);
+    await Promise.all([svc.readBack(s.c, s.desk, s.threadId, s.replyId), svc.readBack(s.c, s.desk, s.threadId, s.replyId)]);
+    const after = await usageToday(s.c.store, "translate", "visitor1", clock);
+    expect(after.visitor - before.visitor).toBe(1);
+  });
+
   it("says so when the avatar video cannot be read back", async () => {
     const s = await replied([GOOD, { status: "completed", text: "", confidence: null }], "See you on Friday.");
     await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
@@ -433,7 +511,7 @@ describe("replay mode (no key)", () => {
     const c = context(createReplay());
     const desk = await createDesk(c.store, tick());
     const { threadId } = await svc.startThread(c, desk, { source: "upload", mime: "video/mp4", bytes: 100 });
-    await land(`desks/${desk.deskId}/media/${threadId}.mp4`);
+    await land(`media/${desk.lineId}/${threadId}.mp4`);
     for (let i = 0; i < 4; i++) await svc.advanceThread(c, desk, threadId);
     const t = await svc.loadThread(c, desk, threadId);
     expect(t.gate?.verdict).toBe("resign");

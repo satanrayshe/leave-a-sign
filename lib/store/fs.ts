@@ -47,7 +47,7 @@ export function createFsStore(root: string): Store {
     },
     async uploadTarget(p, opts): Promise<UploadTarget> {
       return {
-        url: `/api/local-media?path=${encodeURIComponent(p)}&max=${opts.maxBytes}`,
+        url: `/api/local-media?path=${encodeURIComponent(p)}`,
         method: "PUT",
         headers: { "Content-Type": opts.contentType },
       };

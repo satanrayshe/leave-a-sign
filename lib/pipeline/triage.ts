@@ -72,7 +72,7 @@ const EMERGENCY = new RegExp(
       "heart attack",
       "chest (?:pain|hurts?|is hurting|tight\\w*|pressure)",
       "(?:pain|pressure|tightness) in (?:my|the|his|her) chest",
-      "can(?:no|')t breathe",
+      "can(?:no|'|)t breathe",
       "can ?not breathe",
       "not breathing",
       "(?:trouble|difficulty|hard time|problems?) breathing",
@@ -94,7 +94,7 @@ const EMERGENCY = new RegExp(
       "hurt myself",
       "(?:heavy|severe|a lot of) bleeding",
       "bleeding (?:a lot|badly|heavily)",
-      "won't stop bleeding",
+      "won'?t stop bleeding",
       "gas leak",
       "smell(?:s|ing)? (?:of )?gas",
       "(?:on|a|there is a|house|kitchen) fire",
@@ -145,6 +145,8 @@ export function findDetails(text: string): Detail[] {
 }
 
 export function triage(text: string, departments: Partial<Record<Topic, string>> = {}): Triage {
+  // Phone keyboards type a curly apostrophe. The word lists use the plain one.
+  text = text.replace(/[\u2018\u2019\u02bc]/g, "'");
   const topic = TOPIC_WORDS.find(([, re]) => re.test(text))?.[0] ?? "other";
   const because: string[] = [];
   let urgency: Urgency = "routine";

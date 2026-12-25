@@ -73,6 +73,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
   const [enlarging, setEnlarging] = useState<number | null>(null);
   const [liveSamples, setLiveSamples] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const uploading = useRef<AbortController | null>(null);
   const { mine, add } = useMine(lineId);
 
   useEffect(() => {
@@ -133,15 +134,18 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
 
   const start = async (source: "camera" | "upload" | "sample", payload: { blob?: Blob; mime?: string; sampleId?: string }) => {
     setBusy(true);
+    let started: string | null = null;
     try {
       const res = await api<{ threadId: string; upload: { url: string; headers: Record<string, string> } | null }>(`/api/lines/${lineId}/threads`, {
         body: { source, mime: payload.mime, bytes: payload.blob?.size, sampleId: payload.sampleId, live: source === "sample" && liveSamples },
       });
       add(res.threadId);
+      started = res.threadId;
       if (res.upload && payload.blob) {
         setUpload(0);
         openThread(res.threadId);
-        await putWithProgress(res.upload.url, res.upload.headers, payload.blob, setUpload);
+        uploading.current = new AbortController();
+        await putWithProgress(res.upload.url, res.upload.headers, payload.blob, setUpload, uploading.current.signal);
         setUpload(null);
       } else {
         openThread(res.threadId);
@@ -149,8 +153,14 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       setRecording(null);
     } catch (e) {
       setUpload(null);
+      // Going back during the upload stops it on purpose: nothing to report.
+      if (e instanceof DOMException && e.name === "AbortError") return;
       toast.error(e instanceof Error ? e.message : "That did not work. Please try again.");
-      if (view === "thread") openThread(null);
+      if (started) {
+        // The video never arrived, so the half-made message is removed and the signer can try again.
+        api(`/api/lines/${lineId}/threads/${started}`, { body: { action: "discard" } }).catch(() => {});
+        openThread(null);
+      }
     } finally {
       setBusy(false);
     }
@@ -158,7 +168,10 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
 
   // Leaving a message that was never sent deletes its video from storage.
   const leave = () => {
-    if (threadId && thread && !thread.sent) api(`/api/lines/${lineId}/threads/${threadId}`, { body: { action: "discard" } }).catch(() => {});
+    uploading.current?.abort();
+    uploading.current = null;
+    // Asked for by id even when the page has not loaded the message yet. The server refuses if it was already sent.
+    if (threadId && !thread?.sent) api(`/api/lines/${lineId}/threads/${threadId}`, { body: { action: "discard" } }).catch(() => {});
     openThread(null);
   };
 
@@ -402,9 +415,11 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
     return () => clearInterval(id);
   }, [translating]);
 
+  // The box starts from IRIS 5's words. After that it belongs to the signer: closing the editor keeps their fix.
+  const translated = thread?.translation?.text;
   useEffect(() => {
-    if (thread?.translation && !editing) setText(thread.translation.text);
-  }, [thread?.translation, editing]);
+    if (translated !== undefined) setText(translated);
+  }, [translated]);
 
   // Opening the page counts as reading the replies.
   const unread = thread?.replies.some((r) => !r.readAt) ?? false;
@@ -518,6 +533,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
                         <p className="mt-2 text-sm text-flag-ink">The written reply is the correct one.</p>
                       </div>
                     )}
+                    {r.videoFailed && <p className="mt-2 text-sm text-muted-foreground">The ASL video could not be made. This reply is in writing only.</p>}
                     {r.asl === "ready" && !r.checked && <p className="mt-2 text-sm text-muted-foreground">This video was not checked. The written reply is the correct one.</p>}
                   </div>
                 </div>
@@ -601,7 +617,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
             <Textarea id="fix" autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={5} className="bg-card text-lg leading-relaxed" />
           </>
         ) : (
-          <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{translation.text}</p>
+          <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{text.trim() || translation.text}</p>
         )}
         {/* Model and score are shown for the demo's sample clips only. A signer needs the words, not the numbers. */}
         {thread.sample && (

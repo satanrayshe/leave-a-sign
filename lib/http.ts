@@ -7,7 +7,8 @@ import { SignSpeakError } from "./signspeak";
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export function contextFor(req: Request): Ctx {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
+  // Vercel sets x-vercel-forwarded-for itself, so a visitor cannot pick their own address to dodge the daily count.
+  const ip = (req.headers.get("x-vercel-forwarded-for") ?? req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
   return ctx(hashIp(ip), new URL(req.url).origin);
 }
 

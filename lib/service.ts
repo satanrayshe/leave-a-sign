@@ -56,9 +56,9 @@ export function ctx(visitor: string, origin: string): Ctx {
 const replay = createReplay();
 
 /** Every live, billable call passes here first: the spending cap, then the visitor's daily count. */
-async function charge(c: Ctx, kind: Billable): Promise<void> {
+async function charge(c: Ctx, kind: Billable, job?: string): Promise<void> {
   await assertBudget(c.api, c.now());
-  await spend(c.store, kind, c.visitor, c.now());
+  await spend(c.store, kind, c.visitor, c.now(), job);
 }
 
 const MIME_EXT: Record<string, string> = { "video/webm": "webm", "video/mp4": "mp4", "video/quicktime": "mov" };
@@ -171,7 +171,10 @@ export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promis
   if (!input.bytes || input.bytes <= 0) throw new HttpError(400, "The video is empty.");
   if (input.bytes > LIMITS.maxUploadBytes) throw new HttpError(413, `The video is too large. The limit is ${Math.round(LIMITS.maxUploadBytes / 1024 / 1024)} MB.`);
 
-  const mediaPath = `desks/${desk.deskId}/media/${threadId}.${ext}`;
+  // The signer's browser sees this path, so it is built from the public line id, never the desk's private id.
+  // Each new recording is also a chance to clear out ones that were never sent.
+  await listThreads(c, desk).catch(() => {});
+  const mediaPath = `media/${desk.lineId}/${threadId}.${ext}`;
   const upload = await c.store.uploadTarget(mediaPath, { contentType: mime, maxBytes: LIMITS.maxUploadBytes });
   await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: input.source, media: { path: mediaPath, mime, bytes: input.bytes } });
   return { threadId, upload };
@@ -192,6 +195,13 @@ async function signSpeakInput(c: Ctx, thread: Thread): Promise<MediaInput> {
 /** Bundled samples answer with their recorded IRIS 5 response unless the visitor asked for a live run. */
 const usesRecording = (thread: Thread) => Boolean(thread.sample?.id) && !thread.live;
 
+/** Records an attempt that never reached a paid job, with the reason the signer is shown. */
+async function notSent(c: Ctx, desk: Desk, threadId: string, model: string, code: string, message: string): Promise<void> {
+  const at = c.now();
+  await append(c, desk.deskId, { type: "translation.requested", at, threadId, jobId: "not-sent", model, hint: false });
+  await append(c, desk.deskId, { type: "translation.failed", at: at + 1, threadId, jobId: "not-sent", model, code, message });
+}
+
 async function requestTranslation(c: Ctx, desk: Desk, thread: Thread, model: string): Promise<void> {
   const recorded = usesRecording(thread);
   if (recorded) {
@@ -199,15 +209,24 @@ async function requestTranslation(c: Ctx, desk: Desk, thread: Thread, model: str
     await append(c, desk.deskId, { type: "translation.requested", at: c.now(), threadId: thread.id, jobId: job.id, model: job.model, hint: false, recorded: true });
     return;
   }
-  await charge(c, "translate");
+  await charge(c, "translate", `${thread.id}-${model}`);
   const hint = desk.vocabulary ? `${desk.name}. ${desk.vocabulary}` : "";
-  const job = await c.api.createTranslation({
-    model,
-    input: await signSpeakInput(c, thread),
-    hint: hint || undefined,
-    metadata: thread.sample?.id ? { sample: thread.sample.id } : undefined,
-    idempotencyKey: `${thread.id}-${model}`,
-  });
+  let job;
+  try {
+    job = await c.api.createTranslation({
+      model,
+      input: await signSpeakInput(c, thread),
+      hint: hint || undefined,
+      metadata: thread.sample?.id ? { sample: thread.sample.id } : undefined,
+      idempotencyKey: `${thread.id}-${model}`,
+    });
+  } catch (e) {
+    // A request Sign-Speak refuses outright will be refused again: record it, so the page stops asking.
+    const refused = e instanceof SignSpeakError && e.status >= 400 && e.status < 500 && e.status !== 429 && e.status !== 401 && e.status !== 403 && e.code !== "insufficient_credits" && e.code !== "quota_exceeded";
+    if (!refused) throw e;
+    await notSent(c, desk, thread.id, model, e.code, e.message);
+    return;
+  }
   await append(c, desk.deskId, { type: "translation.requested", at: c.now(), threadId: thread.id, jobId: job.id, model, hint: Boolean(hint) });
 }
 
@@ -241,10 +260,10 @@ export async function advanceThread(c: Ctx, desk: Desk, threadId: string): Promi
       // The length is read from the file itself, so the limit holds for uploads too.
       const bytes = await c.store.readBytes(thread.media.path);
       const seconds = bytes ? videoSeconds(bytes) : null;
-      if (seconds !== null && seconds > LIMITS.maxRecordSeconds + 3) {
-        const at = c.now();
-        await append(c, desk.deskId, { type: "translation.requested", at, threadId, jobId: "not-sent", model, hint: false });
-        await append(c, desk.deskId, { type: "translation.failed", at: at + 1, threadId, jobId: "not-sent", model, code: "media_too_long", message: `This video is ${Math.round(seconds)} seconds long. The limit is ${LIMITS.maxRecordSeconds} seconds.` });
+      if (seconds === null || seconds > LIMITS.maxRecordSeconds + 3) {
+        // Stopped here, before any paid call. The retry on another model would fail the same way.
+        const message = seconds === null ? "We could not read this video's length, so it was not translated." : `This video is ${Math.round(seconds)} seconds long. The limit is ${LIMITS.maxRecordSeconds} seconds.`;
+        await notSent(c, desk, threadId, model, seconds === null ? "media_unreadable" : "media_too_long", message);
         return loadThread(c, desk, threadId);
       }
     }
@@ -371,9 +390,14 @@ export async function readBack(c: Ctx, desk: Desk, threadId: string, replyId: st
   }
 
   const video = await c.api.getGeneration(r.genId);
+  if (video.status === "failed" || video.status === "canceled") {
+    // No video will come. Say so, so neither page waits for one.
+    await append(c, desk.deskId, { type: "reply.video_failed", at: c.now(), threadId, replyId });
+    return loadThread(c, desk, threadId);
+  }
   if (video.status !== "completed" || !video.output?.url) return thread;
   try {
-    await charge(c, "translate");
+    await charge(c, "translate", `readback-${replyId}`);
   } catch (e) {
     if (!(e instanceof LimitError) && !(e instanceof BudgetError)) throw e;
     // No allowance left for the check. The video is released unchecked and both sides are told.
@@ -476,6 +500,8 @@ function signerReply(r: Thread["replies"][number]) {
     /** Days, times and numbers in the text that the signed video may not show. */
     unclear: r.readback?.state === "done" ? (r.readback.missing ?? []) : [],
     checked: r.readback?.state === "done",
+    /** An ASL video was asked for and could not be made. */
+    videoFailed: Boolean(r.videoFailed),
   };
 }
 export type SignerThread = ReturnType<typeof signerView>;

@@ -16,7 +16,7 @@ export const MAX_ATTEMPTS = 2;
 export type AttemptOutcome = "running" | "ok" | "empty" | "failed";
 
 /** Failures that say something about the file itself. Another model would fail the same way. */
-const ABOUT_THE_FILE = new Set(["unsupported_media", "invalid_media", "media_too_long", "media_too_large", "invalid_parameter", "replay_mode"]);
+const ABOUT_THE_FILE = new Set(["unsupported_media", "invalid_media", "media_too_long", "media_unreadable", "media_too_large", "invalid_parameter", "replay_mode"]);
 
 /** The model to try next, or null when there is nothing more to try. */
 export function nextModel(preferred: string, attempts: Array<{ model: string; outcome: AttemptOutcome; error?: { code: string } }>): string | null {
