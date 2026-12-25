@@ -11,7 +11,8 @@ export async function GET(req: Request, { params }: Params) {
   return respond(async () => {
     const { lineId } = await params;
     if (!isId(lineId)) throw new HttpError(404, "This link does not lead to a desk.");
-    const desk = await requireLine(contextFor(req), lineId);
-    return { name: desk.name, replay: isReplay(), maxSeconds: LIMITS.maxRecordSeconds, maxBytes: LIMITS.maxUploadBytes, samples: SAMPLES };
+    const c = contextFor(req);
+    const desk = await requireLine(c, lineId);
+    return { name: desk.name, replay: isReplay(), storage: c.store.degraded?.() ? "temporary" : "ok", maxSeconds: LIMITS.maxRecordSeconds, maxBytes: LIMITS.maxUploadBytes, samples: SAMPLES };
   });
 }

@@ -63,3 +63,16 @@ export function download(filename: string, content: string, type = "text/plain")
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+const links = new Map<string, { url: string; at: number }>();
+/**
+ * A video link is signed afresh in every response. Handing a new one to the player each
+ * time the page asks for news makes it load the video again, so the link already in use
+ * is kept while it is still valid (links last 30 minutes).
+ */
+export function steadyLink(id: string, url: string, now = Date.now()): string {
+  const had = links.get(id);
+  if (had && url && now - had.at < 20 * 60_000) return had.url;
+  links.set(id, { url, at: now });
+  return url;
+}

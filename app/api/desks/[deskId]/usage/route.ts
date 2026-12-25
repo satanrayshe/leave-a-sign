@@ -14,8 +14,8 @@ export async function GET(req: Request, { params }: Params) {
     const c = contextFor(req);
     await requireDesk(c, deskId);
     const [translate, generate, usage] = await Promise.all([
-      usageToday(c.store, "translate", c.visitor, c.now()),
-      usageToday(c.store, "generate", c.visitor, c.now()),
+      usageToday(c.store, "translate", c.visitor, c.now(), 30_000),
+      usageToday(c.store, "generate", c.visitor, c.now(), 30_000),
       c.api.getUsage(c.now() / 1000 - 30 * 86400).catch(() => null),
     ]);
     const spent = isReplay() ? null : await spentCredits(c.api, c.now()).catch(() => null);

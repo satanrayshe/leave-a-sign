@@ -24,7 +24,7 @@ Leave a Sign takes over one whole job from the front desk: **receive a signed me
 | 4 | Desk | The message arrives with its video, sorted by topic and urgency, sent to a department. The line does not take emergencies: a message that mentions one is put at the top with a warning not to handle it by message, staff see the contact the signer left, and the signer is told to text 911 or use relay. Doubtful translations are held for a check. |
 | 5 | Staff | Read it, correct a sentence if the video says otherwise (the correction goes to Sign-Speak as feedback), add notes, reply. |
 | 6 | IRIS 5 | Reads the ASL reply video back before the customer is shown it. If a day or a number did not survive, staff and the customer are both told which one. |
-| 7 | Customer | Gets the written reply within a few seconds on the open page (it asks every 6 seconds), and the ASL video once it has been checked. |
+| 7 | Customer | Gets the written reply within a few seconds on the open page, and the ASL video once it has been checked. The page asks every 6 seconds for the first minute, then less often, and after ten minutes it stops and shows a "Check for a reply" button. |
 | 8 | Desk | History for every message, export (text, captions, CSV, JSON), hold-to-delete, usage and spend. |
 
 ## What we measured
@@ -67,7 +67,7 @@ Every billable `POST` (translations and generations) carries an idempotency key,
 | Criterion | Evidence | Where |
 |---|---|---|
 | Impact on the Deaf community (30%) | The signer approves the English before anything is sent, can sign again, gets replies in ASL that were checked first, and their video always travels with the text. An unsent recording is deleted. Need cited above. | `components/app/signer.tsx`, `lib/pipeline/triage.ts`, `/about` on the live site |
-| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log; 100 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
+| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log with versioned writes; 110 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
 | Innovation (20%) | Read-back of ASL replies through IRIS 5; enlarging small videos; a confidence gate whose limits are measured instead of assumed. | `lib/pipeline/readback.ts`, `lib/enlarge.ts`, `lib/pipeline/gate.ts`, `eval/RESULTS.md` |
 | Accessibility and UX (15%) | No sound anywhere; videos shown whole, never cropped; Atkinson Hyperlegible; large targets; keyboard operable including hold-to-delete; animations off and no autoplay under reduced motion; phone and desktop layouts. | `app/globals.css`, `components/app/hold-button.tsx`, `components/app/recorder.tsx`, `components/app/quiet-video.tsx` |
 | Demonstration (10%) | A full live run on the deployed site, recorded as the message's own history; video linked from the submission. | `docs/live-run.json` |
@@ -93,7 +93,7 @@ npm run dev
 Checks:
 
 ```bash
-npm test             # 100 tests: pipeline, exports, API client, the whole job against a scripted API
+npm test             # 110 tests: pipeline, exports, API client, the whole job against a scripted API
 npm run lint
 npm run typecheck
 npm run eval:score   # rebuilds eval/RESULTS.md from eval/runs
@@ -105,7 +105,7 @@ Requires Node 20.9 or newer (CI runs on 22).
 ## How it is built
 
 - **Next.js App Router** on Vercel. Server routes hold the key and do all Sign-Speak calls.
-- **Storage** is an append-only event log per desk in private Vercel Blob storage (`lib/store/blob.ts`), or on disk for development and tests (`lib/store/fs.ts`). A message's state is rebuilt from its events by a pure reducer (`lib/threads.ts`), which is what the History panel shows.
+- **Storage** is one JSON document per desk, holding its settings and an append-only event log, in private Vercel Blob storage (`lib/store/blob.ts`), or on disk for development and tests (`lib/store/fs.ts`). A write names the version it was based on and is refused if the document has changed since, so two people writing at once cannot lose each other's change. Nothing lists the store, and an open page asks less and less often and then stops: the free storage plan counts operations, and `tests/service.test.ts` holds a whole visitor journey to at most 13 writes. If the store refuses requests, the site says so, turns recording off, and keeps the sample messages working from the recordings in the repository (`lib/store/standby.ts`). A message's state is rebuilt from its events by a pure reducer (`lib/threads.ts`), which is what the History panel shows.
 - **Videos** go from the browser straight to private storage through a short-lived upload link, and are read through short-lived links.
 - **Pipeline** (`lib/pipeline/`): sentence building, gate, retry rule, sorting, details to verify, plain-language check for replies, read-back.
 - **Design**: navy on warm paper, the turquoise and yellow of the Deaf flag for "signed" and "check", red only for recording and deleting. Components from shadcn/ui.

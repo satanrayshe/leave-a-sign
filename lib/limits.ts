@@ -1,11 +1,10 @@
 /**
  * Per-visitor fairness. Every billable call is counted first, so one visitor cannot use
  * the whole day's allowance. The spending cap itself is in budget.ts.
- * Counts live in the store as empty marker files whose names carry the facts, so a
- * check is one listing and no reads.
+ * Counts live in one small document per UTC day, changed with a versioned write, so two
+ * calls at the same moment are both counted.
  */
-import { randomId } from "./ids";
-import type { Store } from "./store/types";
+import { mutate, type Store } from "./store/types";
 
 export type Billable = "translate" | "generate" | "desk";
 
@@ -35,19 +34,27 @@ export class LimitError extends Error {
 
 const day = (now: number) => new Date(now).toISOString().slice(0, 10);
 
-export async function usageToday(store: Store, kind: Billable, visitor: string, now = Date.now()) {
-  const paths = await store.list(`ledger/${day(now)}/${kind}/`);
-  return { everyone: paths.length, visitor: paths.filter((p) => p.includes(`-${visitor}-`)).length };
+/** One document per UTC day: how often each kind of paid call was used, by whom, and for which jobs. */
+type Ledger = Partial<Record<Billable, { all: number; by: Record<string, number>; jobs?: Record<string, 1> }>>;
+const ledgerPath = (now: number) => `ledger/${day(now)}.json`;
+
+export async function usageToday(store: Store, kind: Billable, visitor: string, now = Date.now(), maxAgeMs = 0) {
+  const used = (await store.read<Ledger>(ledgerPath(now), maxAgeMs))?.value[kind];
+  return { everyone: used?.all ?? 0, visitor: used?.by[visitor] ?? 0 };
 }
 
 /** Throws LimitError when the allowance is used up, otherwise records one use. */
 export async function spend(store: Store, kind: Billable, visitor: string, now = Date.now(), job?: string): Promise<void> {
-  // A use that names its job is written to one fixed place, so two pages polling the same
-  // job, or a retry after a failed call, count it once.
-  const marker = job ? `ledger/${day(now)}/${kind}/job-${job}-${visitor}-once.json` : null;
-  if (marker && (await store.getJson(marker)) !== null) return;
-  const used = await usageToday(store, kind, visitor, now);
-  if (used.visitor >= LIMITS.perVisitorPerDay[kind]) throw new LimitError(kind, "visitor");
-  if (used.everyone >= LIMITS.everyonePerDay[kind]) throw new LimitError(kind, "everyone");
-  await store.putJson(marker ?? `ledger/${day(now)}/${kind}/${now}-${visitor}-${randomId(6)}.json`, 1);
+  await mutate<Ledger>(store, ledgerPath(now), (ledger) => {
+    const all = ledger ?? {};
+    const used = (all[kind] ??= { all: 0, by: {} });
+    // A use that names its job is counted once, however many pages poll that job or retry it.
+    if (job && used.jobs?.[job]) return null;
+    if ((used.by[visitor] ?? 0) >= LIMITS.perVisitorPerDay[kind]) throw new LimitError(kind, "visitor");
+    if (used.all >= LIMITS.everyonePerDay[kind]) throw new LimitError(kind, "everyone");
+    used.all += 1;
+    used.by[visitor] = (used.by[visitor] ?? 0) + 1;
+    if (job) (used.jobs ??= {})[job] = 1;
+    return all;
+  });
 }

@@ -5,7 +5,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { DEFAULT_MODEL, getDesk, getDeskByLine, READBACK_MODEL, type Desk } from "./desk";
+import { DEFAULT_MODEL, deskPath, getDesk, getDeskByLine, getDeskDoc, READBACK_MODEL, type Desk, type DeskDoc } from "./desk";
 import { videoSeconds } from "./duration";
 import { randomId } from "./ids";
 import { assertBudget, BudgetError } from "./budget";
@@ -15,7 +15,7 @@ import { createReplay } from "./replay";
 import { sampleById, SAMPLES } from "./samples";
 import { createSignSpeak, SignSpeakError, type MediaInput, type Segment, type SignSpeak } from "./signspeak";
 import { getStore } from "./store";
-import type { Store, UploadTarget } from "./store/types";
+import { mutate, StorageDown, type Store, type UploadTarget } from "./store/types";
 import { buildThread, buildThreads, type DeskStatus, type Thread, type ThreadEvent } from "./threads";
 import { NOT_AGREED } from "./terms";
 import recorded from "./fixtures/recorded.json";
@@ -48,7 +48,12 @@ export interface Ctx {
   /** Public origin of this deployment, so Sign-Speak can fetch bundled sample clips. */
   origin: string;
   now: () => number;
+  /** How old a copy of a document this request accepts. A page that polls can take one a few seconds old. */
+  maxAgeMs?: number;
 }
+
+/** Said in place of "does not exist" while storage is refusing requests and nothing saved can be read. */
+const STORAGE_OFF = "This demo's storage is not available right now, so saved desks and messages cannot be opened. You can open a temporary desk from the home page: the sample messages still work.";
 
 export function ctx(visitor: string, origin: string): Ctx {
   return { store: getStore(), api: getApi(), visitor, origin, now: Date.now };
@@ -63,10 +68,43 @@ async function charge(c: Ctx, kind: Billable, job?: string): Promise<void> {
 }
 
 const MIME_EXT: Record<string, string> = { "video/webm": "webm", "video/mp4": "mp4", "video/quicktime": "mov" };
-const threadPrefix = (deskId: string, threadId?: string) => `desks/${deskId}/threads/${threadId ? `${threadId}/` : ""}`;
+/**
+ * Events that record what happened to one job. Two requests can both see the same job
+ * finish (a page asks every few seconds, and may be answered by different servers), so
+ * these are written once.
+ */
+function onceKey(e: ThreadEvent): string | null {
+  switch (e.type) {
+    case "translation.requested":
+    case "translation.completed":
+    case "translation.failed":
+      return `${e.type}:${e.threadId}:${e.jobId}:${e.model}`;
+    case "readback.requested":
+    case "readback.finished":
+    case "reply.video_failed":
+      return `${e.type}:${e.threadId}:${e.replyId}`;
+    default:
+      return null;
+  }
+}
 
-async function append(c: Ctx, deskId: string, event: ThreadEvent): Promise<void> {
-  await c.store.putJson(`${threadPrefix(deskId, event.threadId)}${event.at}-${randomId(5)}-${event.type}.json`, event);
+/**
+ * Adds events to the desk's document in one write. The write is refused if the document
+ * changed since it was read, and is then worked out again from the newer copy, so what is
+ * checked here is checked against what is really stored.
+ */
+async function append(c: Ctx, deskId: string, ...events: ThreadEvent[]): Promise<void> {
+  if (events.length === 0) return;
+  const done = await mutate<DeskDoc>(c.store, deskPath(deskId), (doc) => {
+    if (!doc) return null;
+    const have = new Set(doc.events.map(onceKey));
+    const fresh = events.filter((e) => {
+      const key = onceKey(e);
+      return key === null || !have.has(key);
+    });
+    return fresh.length ? { ...doc, events: [...doc.events, ...fresh] } : null;
+  });
+  if (!done) throw new HttpError(404, "This desk does not exist.");
 }
 
 /* ---------- sample threads that every new desk starts with ---------- */
@@ -101,9 +139,8 @@ export function seededEvents(desk: Desk): ThreadEvent[] {
 /* ---------- reading ---------- */
 
 async function storedEvents(c: Ctx, deskId: string, threadId?: string): Promise<ThreadEvent[]> {
-  const paths = await c.store.list(threadPrefix(deskId, threadId));
-  const docs = await Promise.all(paths.map((p) => c.store.getJson<ThreadEvent>(p)));
-  return docs.filter((d): d is ThreadEvent => Boolean(d));
+  const events = (await getDeskDoc(c.store, deskId, c.maxAgeMs))?.events ?? [];
+  return threadId ? events.filter((e) => e.threadId === threadId) : events;
 }
 
 /** A recording that was never sent is removed after this long. */
@@ -126,19 +163,25 @@ export async function loadThread(c: Ctx, desk: Desk, threadId: string): Promise<
 }
 
 export async function requireDesk(c: Ctx, deskId: string): Promise<Desk> {
-  const desk = await getDesk(c.store, deskId);
-  if (!desk) throw new HttpError(404, "This desk does not exist.");
+  const desk = await getDesk(c.store, deskId, c.maxAgeMs);
+  if (!desk) throw new HttpError(404, c.store.degraded?.() ? STORAGE_OFF : "This desk does not exist.");
   return desk;
 }
 
 export async function requireLine(c: Ctx, lineId: string): Promise<Desk> {
-  const desk = await getDeskByLine(c.store, lineId);
-  if (!desk) throw new HttpError(404, "This link does not lead to a desk.");
+  const desk = await getDeskByLine(c.store, lineId, c.maxAgeMs);
+  if (!desk) throw new HttpError(404, c.store.degraded?.() ? STORAGE_OFF : "This link does not lead to a desk.");
   return desk;
 }
 
 export async function mediaUrl(c: Ctx, thread: Thread): Promise<string> {
-  return thread.media.bundled ? thread.media.path : c.store.readUrl(thread.media.path, 30 * 60);
+  if (thread.media.bundled) return thread.media.path;
+  try {
+    return await c.store.readUrl(thread.media.path, 30 * 60);
+  } catch (e) {
+    if (e instanceof StorageDown) return "";
+    throw e;
+  }
 }
 
 /* ---------- the signer's side ---------- */
@@ -202,8 +245,7 @@ const usesRecording = (thread: Thread) => Boolean(thread.sample?.id) && !thread.
 /** Records an attempt that never reached a paid job, with the reason the signer is shown. */
 async function notSent(c: Ctx, desk: Desk, threadId: string, model: string, code: string, message: string): Promise<void> {
   const at = c.now();
-  await append(c, desk.deskId, { type: "translation.requested", at, threadId, jobId: "not-sent", model, hint: false });
-  await append(c, desk.deskId, { type: "translation.failed", at: at + 1, threadId, jobId: "not-sent", model, code, message });
+  await append(c, desk.deskId, { type: "translation.requested", at, threadId, jobId: "not-sent", model, hint: false }, { type: "translation.failed", at: at + 1, threadId, jobId: "not-sent", model, code, message });
 }
 
 async function requestTranslation(c: Ctx, desk: Desk, thread: Thread, model: string): Promise<void> {
@@ -314,7 +356,7 @@ export async function signBack(c: Ctx, desk: Desk, threadId: string, text: strin
 
 export async function markRead(c: Ctx, desk: Desk, threadId: string): Promise<void> {
   const thread = await loadThread(c, desk, threadId);
-  await Promise.all(thread.replies.filter((r) => !r.readAt).map((r) => append(c, desk.deskId, { type: "signer.read", at: c.now(), threadId, replyId: r.id })));
+  await append(c, desk.deskId, ...thread.replies.filter((r) => !r.readAt).map((r): ThreadEvent => ({ type: "signer.read", at: c.now(), threadId, replyId: r.id })));
 }
 
 /* ---------- the desk's side ---------- */
@@ -409,8 +451,8 @@ export async function readBack(c: Ctx, desk: Desk, threadId: string, replyId: st
   } catch (e) {
     if (!(e instanceof LimitError) && !(e instanceof BudgetError)) throw e;
     // No allowance left for the check. The video is released unchecked and both sides are told.
-    await append(c, desk.deskId, { type: "readback.requested", at: c.now(), threadId, replyId, jobId: "", model: READBACK_MODEL });
-    await append(c, desk.deskId, { type: "readback.finished", at: c.now() + 1, threadId, replyId, text: null, confidence: null });
+    const at = c.now();
+    await append(c, desk.deskId, { type: "readback.requested", at, threadId, replyId, jobId: "", model: READBACK_MODEL }, { type: "readback.finished", at: at + 1, threadId, replyId, text: null, confidence: null });
     return loadThread(c, desk, threadId);
   }
   const job = await c.api.createTranslation({ model: READBACK_MODEL, input: { url: video.output.url }, idempotencyKey: `readback-${replyId}` });
@@ -436,8 +478,8 @@ export async function advanceReplies(c: Ctx, desk: Desk, thread: Thread): Promis
 }
 
 async function removeThread(c: Ctx, desk: Desk, thread: Thread): Promise<void> {
-  await c.store.deletePrefix(threadPrefix(desk.deskId, thread.id));
-  if (!thread.media.bundled) await c.store.deletePrefix(thread.media.path);
+  await mutate<DeskDoc>(c.store, deskPath(desk.deskId), (doc) => (doc ? { ...doc, events: doc.events.filter((e) => e.threadId !== thread.id) } : null));
+  if (!thread.media.bundled) await c.store.remove([thread.media.path]);
 }
 
 /** The signer throws away a recording they have not sent: the video and its translation are deleted. */
@@ -454,8 +496,7 @@ export async function deleteThread(c: Ctx, desk: Desk, threadId: string): Promis
     await append(c, desk.deskId, { type: "thread.deleted", at: c.now(), threadId });
     return;
   }
-  await c.store.deletePrefix(threadPrefix(desk.deskId, threadId));
-  if (!thread.media.bundled) await c.store.deletePrefix(thread.media.path);
+  await removeThread(c, desk, thread);
 }
 
 /** Status of an avatar video, with a fresh short-lived link when it is ready. */

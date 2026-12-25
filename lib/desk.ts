@@ -1,6 +1,7 @@
 import { randomId } from "./ids";
 import type { Topic } from "./pipeline/triage";
-import type { Store } from "./store/types";
+import { mutate, type Store } from "./store/types";
+import type { ThreadEvent } from "./threads";
 
 export interface Desk {
   /** Secret: whoever has it can read the inbox. */
@@ -38,7 +39,14 @@ export const READBACK_MODEL = "iris.5.glance";
 
 type DeskPatch = Partial<Pick<Desk, "name" | "vocabulary" | "model" | "avatar" | "departments">>;
 
-const deskPrefix = (deskId: string) => `desks/${deskId}/desk/`;
+/** Everything a desk owns, in one document: its settings and the event log of its messages. */
+export interface DeskDoc {
+  desk: Desk;
+  events: ThreadEvent[];
+}
+
+export const deskPath = (deskId: string) => `d/${deskId}.json`;
+const linePath = (lineId: string) => `lines/${lineId}.json`;
 
 export async function createDesk(store: Store, now = Date.now()): Promise<Desk> {
   const desk: Desk = {
@@ -52,39 +60,25 @@ export async function createDesk(store: Store, now = Date.now()): Promise<Desk> 
     createdAt: now,
     agreedAt: now,
   };
-  await Promise.all([
-    store.putJson(`${deskPrefix(desk.deskId)}${now}-created.json`, desk),
-    store.putJson(`lines/${desk.lineId}.json`, { deskId: desk.deskId }),
-  ]);
+  await Promise.all([store.write(deskPath(desk.deskId), { desk, events: [] } satisfies DeskDoc, null), store.write(linePath(desk.lineId), { deskId: desk.deskId }, null)]);
   return desk;
 }
 
-export async function getDesk(store: Store, deskId: string): Promise<Desk | null> {
-  const paths = await store.list(deskPrefix(deskId));
-  if (paths.length === 0) return null;
-  const docs = await Promise.all(paths.map((p) => store.getJson<Desk | DeskPatch>(p)));
-  // The first document is the desk; later ones are settings changes, applied in order.
-  return docs.reduce<Desk | null>((desk, doc) => (doc ? ({ ...(desk ?? {}), ...doc } as Desk) : desk), null);
+export async function getDeskDoc(store: Store, deskId: string, maxAgeMs = 0): Promise<DeskDoc | null> {
+  return (await store.read<DeskDoc>(deskPath(deskId), maxAgeMs))?.value ?? null;
 }
 
-/** The signer's page asks for its desk on every poll. A desk's settings rarely change, so the answer is kept for a few seconds. */
-const byLine = new WeakMap<Store, Map<string, { at: number; desk: Desk }>>();
-const LINE_KEPT_MS = 15_000;
-
-export async function getDeskByLine(store: Store, lineId: string): Promise<Desk | null> {
-  const kept = byLine.get(store)?.get(lineId);
-  if (kept && Date.now() - kept.at < LINE_KEPT_MS) return kept.desk;
-  const line = await store.getJson<{ deskId: string }>(`lines/${lineId}.json`);
-  const desk = line ? await getDesk(store, line.deskId) : null;
-  if (desk) {
-    if (!byLine.has(store)) byLine.set(store, new Map());
-    byLine.get(store)!.set(lineId, { at: Date.now(), desk });
-  }
-  return desk;
+export async function getDesk(store: Store, deskId: string, maxAgeMs = 0): Promise<Desk | null> {
+  return (await getDeskDoc(store, deskId, maxAgeMs))?.desk ?? null;
 }
 
-export async function updateDesk(store: Store, deskId: string, patch: DeskPatch, now = Date.now()): Promise<void> {
-  byLine.get(store)?.clear();
+export async function getDeskByLine(store: Store, lineId: string, maxAgeMs = 0): Promise<Desk | null> {
+  // Which desk a line belongs to never changes, so that answer is kept for good.
+  const line = await store.read<{ deskId: string }>(linePath(lineId), Infinity);
+  return line ? getDesk(store, line.value.deskId, maxAgeMs) : null;
+}
+
+export async function updateDesk(store: Store, deskId: string, patch: DeskPatch): Promise<void> {
   const clean: DeskPatch = {};
   if (typeof patch.name === "string") clean.name = patch.name.trim().slice(0, 60) || "Our desk";
   if (typeof patch.vocabulary === "string") clean.vocabulary = patch.vocabulary.trim().slice(0, 400);
@@ -93,5 +87,5 @@ export async function updateDesk(store: Store, deskId: string, patch: DeskPatch,
   if (patch.departments && typeof patch.departments === "object") {
     clean.departments = Object.fromEntries(Object.entries(patch.departments).filter(([, v]) => typeof v === "string").map(([k, v]) => [k, String(v).trim().slice(0, 40)])) as Desk["departments"];
   }
-  await store.putJson(`${deskPrefix(deskId)}${now}-${randomId(5)}-settings.json`, clean);
+  await mutate<DeskDoc>(store, deskPath(deskId), (doc) => (doc ? { ...doc, desk: { ...doc.desk, ...clean } } : null));
 }

@@ -1,8 +1,13 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createDesk, updateDesk, getDesk } from "@/lib/desk";
+import { createDesk, deskPath, getDeskDoc, updateDesk, getDesk, type DeskDoc } from "@/lib/desk";
+import { steadyLink } from "@/lib/client";
+import { delayAfter, nextCheck } from "@/lib/watch";
+import { createMemoryStore } from "@/lib/store/memory";
+import { withStandby } from "@/lib/store/standby";
+import { mutate, StorageDown, type Store } from "@/lib/store/types";
 import { BUDGET, dailyAllowance } from "@/lib/budget";
 import { LIMITS, LimitError, spend, usageToday } from "@/lib/limits";
 import { createReplay } from "@/lib/replay";
@@ -45,6 +50,9 @@ function fakeApi(script: Array<Partial<SignTranslation>>) {
   const jobs = new Map<string, SignTranslation>();
   const api: SignSpeak = {
     async createTranslation(a) {
+      // As the real API does, the same idempotency key gives back the same job.
+      const again = created.findIndex((x) => x.key && x.key === a.idempotencyKey);
+      if (again >= 0) return tx({ id: `slrtx_${again + 1}`, model: a.model, status: "queued" });
       const id = `slrtx_${created.length + 1}`;
       created.push({ model: a.model, hint: a.hint, key: a.idempotencyKey });
       jobs.set(id, tx({ id, model: a.model, ...script[created.length - 1] }));
@@ -84,7 +92,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     const f = fakeApi([GOOD]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    await updateDesk(c.store, desk.deskId, { vocabulary: "Dr. Okafor, physiotherapy" }, tick());
+    await updateDesk(c.store, desk.deskId, { vocabulary: "Dr. Okafor, physiotherapy" });
     const d = (await getDesk(c.store, desk.deskId))!;
 
     const { threadId, upload } = await svc.startThread(c, d, { agreed: true, source: "camera", mime: "video/webm;codecs=vp9", bytes: 5000 });
@@ -245,7 +253,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     const desk = await createDesk(c.store, tick());
     await expect(svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 })).rejects.toMatchObject({ status: 400, message: expect.stringMatching(/agree/) });
     await expect(svc.startThread(c, desk, { source: "sample", sampleId: "e10", live: true })).rejects.toMatchObject({ status: 400 });
-    expect(await c.store.list("media/")).toHaveLength(0);
+    expect((await svc.listThreads(c, desk)).filter((t) => !t.id.startsWith("sample-"))).toHaveLength(0);
   });
 
   it("sends nothing to Sign-Speak for a message that carries no agreement", async () => {
@@ -254,7 +262,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     const desk = await createDesk(c.store, tick());
     // A message stored before the agreement step existed.
     const at = tick();
-    await c.store.putJson(`desks/${desk.deskId}/threads/oldthread000000aa/${at}-aaaaa-thread.created.json`, { type: "thread.created", at, threadId: "oldthread000000aa", lineId: desk.lineId, from: { name: "", contact: "" }, source: "camera", media: { path: `media/${desk.lineId}/oldthread000000aa.webm`, mime: "video/webm", bytes: 16 } });
+    await mutate<DeskDoc>(c.store, deskPath(desk.deskId), (doc) => ({ ...doc!, events: [{ type: "thread.created", at, threadId: "oldthread000000aa", lineId: desk.lineId, from: { name: "", contact: "" }, source: "camera", media: { path: `media/${desk.lineId}/oldthread000000aa.webm`, mime: "video/webm", bytes: 16 } }] }));
     await land(`media/${desk.lineId}/oldthread000000aa.webm`);
     await expect(svc.advanceThread(c, desk, "oldthread000000aa")).rejects.toMatchObject({ status: 403 });
     expect(f.created).toHaveLength(0);
@@ -580,5 +588,194 @@ describe("daily allowance", () => {
     const { threadId } = await startLive(c, desk, "e10");
     await expect(svc.advanceThread(c, desk, threadId)).rejects.toBeInstanceOf(LimitError);
     expect(f.created).toHaveLength(0);
+  });
+});
+
+/**
+ * Counts what a store would be charged for on Vercel Blob's free plan: a write or an
+ * upload is an "advanced" operation (2,000 a month), a read that is not answered from the
+ * copy in memory is a "simple" one (10,000 a month). Time is moved by hand, as a page polling would.
+ */
+function counting(inner: Store) {
+  const ops = { reads: 0, writes: 0, media: 0 };
+  let t = 0;
+  const seen = new Map<string, number>();
+  const store: Store = {
+    ...inner,
+    async read<T>(p: string, maxAgeMs = 0) {
+      if (!seen.has(p) || t - seen.get(p)! > maxAgeMs) {
+        ops.reads++;
+        seen.set(p, t);
+      }
+      return inner.read<T>(p);
+    },
+    async write(p, value, tag) {
+      ops.writes++;
+      seen.set(p, t);
+      return inner.write(p, value, tag);
+    },
+    async size(p) {
+      ops.media++;
+      return inner.size(p);
+    },
+    async readBytes(p) {
+      ops.media++;
+      return inner.readBytes(p);
+    },
+  };
+  return { store, ops, wait: (ms: number) => (t += ms), take: () => { const was = { ...ops }; ops.reads = ops.writes = ops.media = 0; return was; } };
+}
+
+describe("what the store is asked to do", () => {
+  it("stays within a known number of operations for a visitor's whole journey", async () => {
+    const f = fakeApi([GOOD, { status: "completed", text: "Your appointment is moved to Friday at 3 PM.", confidence: 0.95 }]);
+    const k = counting(createFsStore(dir));
+    const get = (): svc.Ctx => ({ store: k.store, api: f.api, visitor: "visitor1", origin: "http://localhost", now: tick, maxAgeMs: 5000 });
+    const post = (): svc.Ctx => ({ ...get(), maxAgeMs: 1000 });
+
+    // A visitor opens a desk and its page loads.
+    const desk = await createDesk(k.store, tick());
+    await svc.listThreads(get(), await svc.requireDesk(get(), desk.deskId));
+    // The customer opens the link, records, and the page polls every 2.5 s while IRIS 5 works (12 polls here).
+    await svc.requireLine(get(), desk.lineId);
+    const { threadId } = await svc.startThread(post(), desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 });
+    await land(`media/${desk.lineId}/${threadId}.webm`);
+    for (let i = 0; i < 12; i++) {
+      k.wait(2500);
+      await svc.advanceThread(get(), await svc.requireLine(get(), desk.lineId), threadId);
+    }
+    // They send it. The desk page asks again, staff reply with ASL, both pages poll every 4 s until the read-back is in (10 polls each).
+    k.wait(8000);
+    await svc.sendThread(post(), await svc.requireLine(post(), desk.lineId), threadId, { text: GOOD.text });
+    k.wait(6000);
+    await svc.listThreads(get(), await svc.requireDesk(get(), desk.deskId));
+    k.wait(20_000);
+    const r = await svc.reply(post(), await svc.requireDesk(post(), desk.deskId), threadId, "Your appointment is moved to Friday at 3 PM.", true);
+    for (let i = 0; i < 10; i++) {
+      k.wait(4000);
+      const d = await svc.requireLine(get(), desk.lineId);
+      await svc.advanceReplies(get(), d, await svc.advanceThread(get(), d, threadId));
+      await svc.readBack(post(), await svc.requireDesk(post(), desk.deskId), threadId, r.thread.replies[0].id);
+    }
+    await svc.markRead(post(), await svc.requireLine(post(), desk.lineId), threadId);
+    const done = await svc.loadThread(get(), desk, threadId);
+    expect(done.replies[0].readback?.state).toBe("done");
+    expect(done.replies[0].readAt).toBeDefined();
+
+    const used = k.take();
+    // Advanced: 2 to open the desk, then one per change (start, request, result, send, reply, read-back asked, read-back in, read) and 3 for the allowance ledger. The browser's upload adds 1.
+    expect(used.writes).toBeLessThanOrEqual(13);
+    // Simple: reads not answered from memory, plus the size and length check of the upload.
+    expect(used.reads + used.media).toBeLessThanOrEqual(40);
+
+    // Afterwards both pages sit open. A poll inside five seconds of the last one costs nothing; one after costs a single read.
+    k.wait(6000);
+    await svc.advanceThread(get(), await svc.requireLine(get(), desk.lineId), threadId);
+    expect(k.take()).toMatchObject({ reads: 1, writes: 0 });
+  });
+
+  it("keeps both changes when two requests write to the same desk at once", async () => {
+    const f = fakeApi([GOOD]);
+    for (const store of [createFsStore(dir), createMemoryStore()]) {
+      const c: svc.Ctx = { store, api: f.api, visitor: "visitor1", origin: "http://localhost", now: tick };
+      const desk = await createDesk(store, tick());
+      const made = await Promise.all(Array.from({ length: 12 }, () => svc.startThread(c, desk, { agreed: true, source: "sample", sampleId: "v01" })));
+      const all = await svc.listThreads(c, desk);
+      for (const m of made) expect(all.some((t) => t.id === m.threadId)).toBe(true);
+    }
+  });
+
+  it("records a finished job once when two requests see it finish together", async () => {
+    const f = fakeApi([GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await svc.startThread(c, desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 });
+    await land(`media/${desk.lineId}/${threadId}.webm`);
+    await Promise.all([svc.advanceThread(c, desk, threadId), svc.advanceThread(c, desk, threadId)]);
+    await Promise.all([svc.advanceThread(c, desk, threadId), svc.advanceThread(c, desk, threadId), svc.advanceThread(c, desk, threadId)]);
+    const events = (await getDeskDoc(c.store, desk.deskId))!.events.filter((e) => e.threadId === threadId);
+    expect(events.filter((e) => e.type === "translation.requested")).toHaveLength(1);
+    expect(events.filter((e) => e.type === "translation.completed")).toHaveLength(1);
+    expect(f.created).toHaveLength(1);
+  });
+
+  it("has no way to list the store", async () => {
+    for (const f of ["blob.ts", "fs.ts", "memory.ts", "types.ts"]) expect(await readFile(path.join(process.cwd(), "lib/store", f), "utf8")).not.toMatch(/\blist\(/);
+  });
+});
+
+describe("when storage refuses requests", () => {
+  const refusing = (): Store => {
+    const no = async (): Promise<never> => {
+      throw new StorageDown();
+    };
+    return { kind: "blob", read: no, write: no, remove: no, uploadTarget: no, readUrl: no, readBytes: no, size: no };
+  };
+
+  it("still opens a temporary desk and plays the sample messages from the bundled recordings", async () => {
+    const store = withStandby(refusing());
+    const c: svc.Ctx = { store, api: createReplay(), visitor: "v", origin: "http://localhost", now: tick };
+    const desk = await createDesk(store, tick());
+    expect(store.degraded?.()).toBe(true);
+    const inbox = await svc.listThreads(c, await svc.requireDesk(c, desk.deskId));
+    expect(inbox.filter((t) => t.id.startsWith("sample-")).length).toBeGreaterThan(3);
+    const { threadId } = await svc.startThread(c, await svc.requireLine(c, desk.lineId), { agreed: true, source: "sample", sampleId: "v01" });
+    await svc.advanceThread(c, desk, threadId);
+    const t = await svc.advanceThread(c, desk, threadId);
+    expect(t.translation?.text).toContain("Wednesday");
+    const sent = await svc.sendThread(c, desk, threadId, { text: t.translation!.text });
+    expect(await svc.mediaUrl(c, sent)).toBe("/samples/v01.mp4");
+    expect((await svc.reply(c, desk, threadId, "See you then.", false)).thread.replies).toHaveLength(1);
+  });
+
+  it("says plainly that recordings cannot be saved and that saved desks cannot be opened", async () => {
+    const store = withStandby(refusing());
+    const c: svc.Ctx = { store, api: createReplay(), visitor: "v", origin: "http://localhost", now: tick };
+    const desk = await createDesk(store, tick());
+    await expect(svc.startThread(c, desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 })).rejects.toBeInstanceOf(StorageDown);
+    await expect(svc.requireDesk(c, "adeskfrombefore00000")).rejects.toMatchObject({ status: 404, message: expect.stringMatching(/storage is not available/) });
+    await expect(svc.requireLine(c, "oldline1")).rejects.toMatchObject({ status: 404, message: expect.stringMatching(/sample messages still work/) });
+  });
+
+  it("goes back to the real store once it answers again", async () => {
+    let down = true;
+    let now = 1000;
+    const real = createMemoryStore();
+    const flaky: Store = { ...real, read: async (p, a) => (down ? Promise.reject(new StorageDown()) : real.read(p, a)), write: async (p, v, t) => (down ? Promise.reject(new StorageDown()) : real.write(p, v, t)) };
+    const store = withStandby(flaky, () => now);
+    await store.write("a.json", 1, null);
+    expect(store.degraded?.()).toBe(true);
+    down = false;
+    now += 11 * 60_000;
+    await store.write("b.json", 2, null);
+    expect(store.degraded?.()).toBe(false);
+    expect((await real.read("b.json"))?.value).toBe(2);
+  });
+});
+
+describe("how often an open page asks again", () => {
+  it("keeps the video link in use, so asking for news does not load the video again", () => {
+    expect(steadyLink("t1", "https://store/v?sig=a", 0)).toBe("https://store/v?sig=a");
+    expect(steadyLink("t1", "https://store/v?sig=b", 60_000)).toBe("https://store/v?sig=a");
+    expect(steadyLink("t1", "https://store/v?sig=c", 21 * 60_000)).toBe("https://store/v?sig=c");
+  });
+
+  it("asks every 6 seconds for a minute, then slower, and stops after ten minutes", () => {
+    let idle = 0;
+    const asked: number[] = [];
+    for (let ms = nextCheck(idle); ms !== null; ms = nextCheck(idle)) {
+      asked.push(ms);
+      idle += ms;
+    }
+    expect(asked.length).toBe(27);
+    expect(Math.max(...asked.slice(0, 18))).toBeLessThanOrEqual(15_000);
+    expect(idle).toBe(10 * 60_000);
+  });
+
+  it("asks about a running job quickly, but not for ever", () => {
+    expect(delayAfter(2500, 20_000)).toBe(2500);
+    expect(delayAfter(2500, 4 * 60_000)).toBe(30_000);
+    expect(delayAfter(4000, 11 * 60_000)).toBeNull();
+    expect(delayAfter(null, 0)).toBeNull();
   });
 });

@@ -13,8 +13,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { AslVideo } from "@/components/app/asl-video";
 import { Confidence } from "@/components/app/confidence";
 import { Recorder, type Recording } from "@/components/app/recorder";
-import { api, ApiProblem, clock, putWithProgress } from "@/lib/client";
+import { api, ApiProblem, clock, putWithProgress, steadyLink } from "@/lib/client";
 import { enlargeIfSmall } from "@/lib/enlarge";
+import { useWatch } from "@/lib/watch";
 import { SampleCredit } from "@/components/app/sample-credit";
 import type { Sample } from "@/lib/samples";
 import type { SignerThread } from "@/lib/service";
@@ -23,6 +24,8 @@ import { cn } from "@/lib/utils";
 interface LineInfo {
   name: string;
   replay: boolean;
+  /** "temporary" while the store is refusing requests and nothing can be saved. */
+  storage?: "ok" | "temporary";
   maxSeconds: number;
   maxBytes: number;
   samples: Sample[];
@@ -78,6 +81,8 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
   const uploading = useRef<AbortController | null>(null);
   const [agreed, setAgreed] = useAgreed();
   const { mine, add } = useMine(lineId);
+  const showThread = useCallback((t: SignerThread) => setThread({ ...t, media: steadyLink(t.id, t.media) }), []);
+  const storageOff = line?.storage === "temporary";
 
   useEffect(() => {
     api<LineInfo>(`/api/lines/${lineId}`)
@@ -105,45 +110,30 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
     [],
   );
 
-  const sent = Boolean(thread?.sent);
-  // Polling moves the translation along on the server, then watches for replies.
-  useEffect(() => {
-    if (view !== "thread" || !threadId || upload !== null) return;
-    let stop = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = async () => {
-      try {
-        const { thread: t } = await api<{ thread: SignerThread }>(`/api/lines/${lineId}/threads/${threadId}`);
-        if (stop) return;
-        setThread(t);
-        const waitingForAsl = t.replies.some((r) => r.asl === "checking");
-        // A sent message is watched closely for its reply. A page nobody is looking at waits; coming back to it asks at once.
-        timer = setTimeout(tick, t.stage === "translating" ? 2500 : document.hidden ? 60_000 : waitingForAsl ? 4000 : t.stage === "sent" ? 6000 : 60_000);
-      } catch (e) {
-        if (stop) return;
-        if (e instanceof ApiProblem && e.status === 404) {
-          toast.error(e.message);
-          openThread(null);
-        } else {
-          if (e instanceof ApiProblem && e.status === 429) toast.error(e.message);
-          timer = setTimeout(tick, 6000);
-        }
+  // Asking again moves the translation along on the server, then watches for replies. What is awaited decides how often.
+  const phase = !thread ? "new" : thread.stage === "translating" ? "translating" : thread.sent ? "sent" : "review";
+  const { paused, checkNow } = useWatch(view === "thread" && threadId && upload === null ? `${threadId}:${phase}` : null, async (live) => {
+    try {
+      const { thread: t } = await api<{ thread: SignerThread }>(`/api/lines/${lineId}/threads/${threadId}`);
+      if (!live()) return { sig: "", wait: null };
+      showThread(t);
+      const waitingForAsl = t.replies.some((r) => r.asl === "checking");
+      return {
+        sig: JSON.stringify([t.stage, t.translation?.text, t.replies.map((r) => [r.id, r.asl])]),
+        // The review screen waits for the signer, not the server. A sent message waits for a person at the desk.
+        wait: t.stage === "translating" ? 2500 : waitingForAsl ? 4000 : t.sent ? "slow" : null,
+      };
+    } catch (e) {
+      if (!live()) return { sig: "", wait: null };
+      if (e instanceof ApiProblem && e.status === 404) {
+        toast.error(e.message);
+        openThread(null);
+        return { sig: "", wait: null };
       }
-    };
-    tick();
-    const onShow = () => {
-      if (document.hidden) return;
-      clearTimeout(timer);
-      tick();
-    };
-    document.addEventListener("visibilitychange", onShow);
-    return () => {
-      stop = true;
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onShow);
-    };
-    // Sending changes how often to ask, so the watch starts again at that moment.
-  }, [view, threadId, lineId, upload, openThread, sent]);
+      if (e instanceof ApiProblem && e.status === 429) toast.error(e.message);
+      throw e;
+    }
+  });
 
   const start = async (source: "camera" | "upload" | "sample", payload: { blob?: Blob; mime?: string; sampleId?: string }) => {
     setBusy(true);
@@ -242,14 +232,23 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
             })}
           </ol>
 
+          {storageOff && (
+            <p className="mt-6 flex items-start gap-2 rounded-xl border border-flag bg-flag-wash px-4 py-3 text-flag-ink" role="status">
+              <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
+              <span>
+                <strong>Recording is switched off for now.</strong> This demo&apos;s storage is not available, so a new video cannot be saved. The sample messages below still work: they play from recordings that ship with the site. Nothing here is kept.
+              </span>
+            </p>
+          )}
+
           <Agree agreed={agreed} onChange={setAgreed} what="Your video is sent to Sign-Speak to be translated." className="mt-6" />
 
           <div className="mt-3 grid gap-3">
             <button
               type="button"
-              disabled={!agreed}
+              disabled={!agreed || storageOff}
               onClick={() => setView("camera")}
-              className="group flex items-center gap-4 rounded-2xl bg-primary p-4 pr-6 text-left text-primary-foreground transition-transform duration-[var(--t-press)] hover:brightness-110 active:scale-[0.985]"
+              className="group flex items-center gap-4 rounded-2xl bg-primary p-4 pr-6 text-left text-primary-foreground transition-transform duration-[var(--t-press)] hover:brightness-110 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50"
             >
               <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-teal text-foreground">
                 <Video aria-hidden className="size-7" />
@@ -261,7 +260,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
             </button>
 
             <input ref={fileRef} type="file" accept="video/webm,video/mp4,video/quicktime" className="sr-only" tabIndex={-1} onChange={(e) => onFile(e.target.files?.[0])} />
-            <Button variant="outline" disabled={busy || !agreed} className="h-14 justify-start gap-3 rounded-2xl bg-card px-4 text-base" onClick={() => fileRef.current?.click()}>
+            <Button variant="outline" disabled={busy || !agreed || storageOff} className="h-14 justify-start gap-3 rounded-2xl bg-card px-4 text-base" onClick={() => fileRef.current?.click()}>
               <Upload aria-hidden className="size-5" />
               {enlarging !== null && enlarging > 0 ? `Enlarging a small video so it can be read: ${Math.round(enlarging * 100)}%` : "Upload a video you already recorded"}
             </Button>
@@ -369,7 +368,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       )}
 
       {view === "thread" && (
-        <ThreadView lineId={lineId} thread={thread} upload={upload} onThread={setThread} onAgain={leave} deskName={line?.name ?? "the desk"} replay={line?.replay ?? false} />
+        <ThreadView lineId={lineId} thread={thread} upload={upload} onThread={showThread} onAgain={leave} deskName={line?.name ?? "the desk"} replay={line?.replay ?? false} paused={paused} onCheck={checkNow} />
       )}
     </Shell>
   );
@@ -416,7 +415,7 @@ function Notice({ tone, title, children, className }: { tone: "flag" | "stop" | 
   );
 }
 
-function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, replay }: { lineId: string; thread: SignerThread | null; upload: number | null; onThread: (t: SignerThread) => void; onAgain: () => void; deskName: string; replay: boolean }) {
+function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, replay, paused, onCheck }: { lineId: string; thread: SignerThread | null; upload: number | null; onThread: (t: SignerThread) => void; onAgain: () => void; deskName: string; replay: boolean; paused: boolean; onCheck: () => void }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
   const [name, setName] = useState("");
@@ -524,6 +523,14 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         </div>
 
         <h2 className="mt-9 text-xl font-bold">Replies</h2>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-muted-foreground" role="status">
+            {paused ? "This page has stopped looking for a reply by itself." : "This page looks for a reply by itself for ten minutes."}
+          </p>
+          <Button variant={paused ? "default" : "outline"} className={cn("h-11 px-4 text-base", !paused && "bg-card")} onClick={onCheck}>
+            <RotateCcw aria-hidden /> Check for a reply
+          </Button>
+        </div>
         {thread.replies.length === 0 ? (
           <div className="mt-3 rounded-xl border border-dashed bg-card p-5">
             <p className="font-semibold">No reply yet</p>

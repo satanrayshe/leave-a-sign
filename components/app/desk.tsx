@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Check, ChevronLeft, Copy, Download, ExternalLink, Gauge, Hand, QrCode, Search, Settings2, TriangleAlert } from "lucide-react";
+import { Check, ChevronLeft, Copy, Download, ExternalLink, Gauge, Hand, QrCode, RotateCcw, Search, Settings2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,9 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ThreadPane } from "@/components/app/thread-pane";
-import { api, ApiProblem, download, timeAgo } from "@/lib/client";
+import { api, ApiProblem, download, steadyLink, timeAgo } from "@/lib/client";
 import { AVATARS, MODELS, type Desk as DeskT } from "@/lib/desk";
 import { toCsv } from "@/lib/export";
+import { useWatch } from "@/lib/watch";
 import { TOPIC_LABEL } from "@/lib/pipeline/triage";
 import type { DeskThread } from "@/lib/service";
 import { cn } from "@/lib/utils";
@@ -24,8 +25,12 @@ type Filter = "attention" | "all" | "closed";
 interface DeskData {
   desk: DeskT;
   replay: boolean;
+  /** "temporary" while the store is refusing requests and this desk lives in memory only. */
+  storage?: "ok" | "temporary";
   threads: DeskThread[];
 }
+
+const steady = (t: DeskThread): DeskThread => ({ ...t, mediaUrl: steadyLink(t.id, t.mediaUrl) });
 
 interface Usage {
   replay: boolean;
@@ -46,25 +51,27 @@ export function Desk({ deskId }: { deskId: string }) {
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<"share" | "settings" | "usage" | null>(null);
 
-  const refresh = useCallback(async () => {
+  // New messages arrive whenever a customer sends one, so the desk asks on a schedule that slows down and then stops.
+  const { paused, checkNow } = useWatch(deskId, async (live) => {
     try {
       const next = await api<DeskData>(`/api/desks/${deskId}`);
-      setData(next);
+      if (!live()) return { sig: "", wait: null };
+      setData({ ...next, threads: next.threads.map(steady) });
       try {
         localStorage.setItem("las:desk", JSON.stringify({ deskId, lineId: next.desk.lineId }));
       } catch {
         /* private mode */
       }
+      // The video links are signed afresh each time, so they are left out of what counts as a change.
+      return { sig: JSON.stringify(next.threads.map((t) => ({ ...t, mediaUrl: "" }))), wait: "slow" };
     } catch (e) {
-      if (e instanceof ApiProblem && e.status === 404) setMissing(e.message);
+      if (live() && e instanceof ApiProblem && e.status === 404) {
+        setMissing(e.message);
+        return { sig: "", wait: null };
+      }
+      throw e;
     }
-  }, [deskId]);
-
-  useEffect(() => {
-    refresh();
-    const id = setInterval(() => document.visibilityState === "visible" && refresh(), 10_000);
-    return () => clearInterval(id);
-  }, [refresh]);
+  });
 
   const threads = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -86,7 +93,11 @@ export function Desk({ deskId }: { deskId: string }) {
     paneRef.current?.scrollTo({ top: 0 });
   }, [selected]);
 
-  const replaceThread = (t: DeskThread) => setData((d) => (d ? { ...d, threads: d.threads.map((x) => (x.id === t.id ? t : x)) } : d));
+  const replaceThread = (t: DeskThread) => {
+    setData((d) => (d ? { ...d, threads: d.threads.map((x) => (x.id === t.id ? steady(t) : x)) } : d));
+    // Someone is working at the desk again.
+    if (paused) checkNow();
+  };
   const removeThread = (id: string) => {
     setData((d) => (d ? { ...d, threads: d.threads.filter((x) => x.id !== id) } : d));
     setSelected(null);
@@ -156,6 +167,20 @@ export function Desk({ deskId }: { deskId: string }) {
         </nav>
       </header>
 
+      {data?.storage === "temporary" && (
+        <p className="flex items-center justify-center gap-2 border-b border-flag bg-flag-wash px-4 py-1.5 text-center text-sm text-flag-ink" role="status">
+          <TriangleAlert aria-hidden className="size-4 shrink-0" />
+          This demo&apos;s storage is not available right now, so this is a temporary desk: the sample messages work, from recordings that ship with the site, new videos cannot be saved, and nothing here is kept.
+        </p>
+      )}
+      {paused && (
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b bg-muted px-4 py-1.5 text-center text-sm" role="status">
+          Nothing has changed for ten minutes, so this page has stopped looking for new messages.
+          <Button variant="outline" className="h-8 bg-card px-3" onClick={checkNow}>
+            <RotateCcw aria-hidden /> Check for new messages
+          </Button>
+        </p>
+      )}
       {data?.replay && (
         <p className="flex items-center justify-center gap-2 border-b border-flag bg-flag-wash px-4 py-1.5 text-center text-sm text-flag-ink" role="status">
           <TriangleAlert aria-hidden className="size-4 shrink-0" />
