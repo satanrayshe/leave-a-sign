@@ -1,0 +1,447 @@
+{
+ "gate": {
+  "lowConfidence": 0.6,
+  "clearConfidence": 0.9,
+  "minCoverage": 0.5,
+  "coverageMinDuration": 4
+ },
+ "generatedFrom": "426 stored runs",
+ "models": [
+  {
+   "kind": "heldout",
+   "model": "iris.5.gaze",
+   "label": "Held-out, 12 clips / iris.5.gaze",
+   "nClips": 12,
+   "reps": 5,
+   "runs": 60,
+   "correct": 35,
+   "empty": 1,
+   "errors": 24,
+   "flaggedErrors": 5,
+   "flaggedOk": 5,
+   "always": 5,
+   "chrf": 0.4948404909913553,
+   "okSpread": "6 to 8 per repeat",
+   "conf": 0.9534956185164256
+  },
+  {
+   "kind": "heldout",
+   "model": "iris.5.glance",
+   "label": "Held-out, 12 clips / iris.5.glance",
+   "nClips": 12,
+   "reps": 5,
+   "runs": 60,
+   "correct": 28,
+   "empty": 0,
+   "errors": 32,
+   "flaggedErrors": 5,
+   "flaggedOk": 5,
+   "always": 5,
+   "chrf": 0.40209397129905344,
+   "okSpread": "5 to 6 per repeat",
+   "conf": 0.9545142646796135
+  },
+  {
+   "kind": "clean",
+   "model": "iris.5.gaze",
+   "label": "Tuning, 16 clips / iris.5.gaze",
+   "nClips": 16,
+   "reps": 1,
+   "runs": 16,
+   "correct": 10,
+   "empty": 0,
+   "errors": 6,
+   "flaggedErrors": 1,
+   "flaggedOk": 2,
+   "always": 10,
+   "chrf": 0.5310986322678991,
+   "okSpread": "one repeat",
+   "conf": 0.9044443344151181
+  },
+  {
+   "kind": "clean",
+   "model": "iris.5.glance",
+   "label": "Tuning, 16 clips / iris.5.glance",
+   "nClips": 16,
+   "reps": 5,
+   "runs": 80,
+   "correct": 39,
+   "empty": 0,
+   "errors": 41,
+   "flaggedErrors": 14,
+   "flaggedOk": 1,
+   "always": 7,
+   "chrf": 0.49662633111950527,
+   "okSpread": "7 to 8 per repeat",
+   "conf": 0.923262124257211
+  },
+  {
+   "kind": "clean",
+   "model": "iris.5.glimpse",
+   "label": "Tuning, 16 clips / iris.5.glimpse",
+   "nClips": 16,
+   "reps": 1,
+   "runs": 16,
+   "correct": 6,
+   "empty": 0,
+   "errors": 10,
+   "flaggedErrors": 2,
+   "flaggedOk": 1,
+   "always": 6,
+   "chrf": 0.4414553640941053,
+   "okSpread": "one repeat",
+   "conf": 0.9265225325276832
+  },
+  {
+   "kind": "clean",
+   "model": "slr.4.md",
+   "label": "Tuning, 16 clips / slr.4.md",
+   "nClips": 16,
+   "reps": 1,
+   "runs": 16,
+   "correct": 4,
+   "empty": 2,
+   "errors": 10,
+   "flaggedErrors": 10,
+   "flaggedOk": 4,
+   "always": 4,
+   "chrf": 0.45814628928628137,
+   "okSpread": "one repeat",
+   "conf": 0.764352885280054
+  },
+  {
+   "kind": "avatar",
+   "model": "iris.5.gaze",
+   "label": "Avatar, 5 clips / iris.5.gaze",
+   "nClips": 5,
+   "reps": 1,
+   "runs": 5,
+   "correct": 3,
+   "empty": 0,
+   "errors": 2,
+   "flaggedErrors": 0,
+   "flaggedOk": 0,
+   "always": 3,
+   "chrf": 0.7579266718764921,
+   "okSpread": "one repeat",
+   "conf": 0.9631100988902297
+  },
+  {
+   "kind": "avatar",
+   "model": "iris.5.glance",
+   "label": "Avatar, 5 clips / iris.5.glance",
+   "nClips": 5,
+   "reps": 5,
+   "runs": 25,
+   "correct": 15,
+   "empty": 0,
+   "errors": 10,
+   "flaggedErrors": 4,
+   "flaggedOk": 0,
+   "always": 3,
+   "chrf": 0.7403409271393206,
+   "okSpread": "3 to 3 per repeat",
+   "conf": 0.924707818913785
+  }
+ ],
+ "gate_rows": [
+  {
+   "kind": "heldout",
+   "model": "iris.5.gaze",
+   "label": "",
+   "nClips": 12,
+   "reps": 5,
+   "runs": 60,
+   "correct": 35,
+   "empty": 1,
+   "errors": 24,
+   "flaggedErrors": 5,
+   "flaggedOk": 5,
+   "always": 5,
+   "chrf": 0.4948404909913553,
+   "okSpread": "6 to 8 per repeat",
+   "conf": 0.9534956185164256
+  },
+  {
+   "kind": "heldout",
+   "model": "iris.5.glance",
+   "label": "",
+   "nClips": 12,
+   "reps": 5,
+   "runs": 60,
+   "correct": 28,
+   "empty": 0,
+   "errors": 32,
+   "flaggedErrors": 5,
+   "flaggedOk": 5,
+   "always": 5,
+   "chrf": 0.40209397129905344,
+   "okSpread": "5 to 6 per repeat",
+   "conf": 0.9545142646796135
+  },
+  {
+   "kind": "clean",
+   "model": "iris.5.gaze",
+   "label": "",
+   "nClips": 16,
+   "reps": 1,
+   "runs": 16,
+   "correct": 10,
+   "empty": 0,
+   "errors": 6,
+   "flaggedErrors": 1,
+   "flaggedOk": 2,
+   "always": 10,
+   "chrf": 0.5310986322678991,
+   "okSpread": "one repeat",
+   "conf": 0.9044443344151181
+  },
+  {
+   "kind": "clean",
+   "model": "iris.5.glance",
+   "label": "",
+   "nClips": 16,
+   "reps": 5,
+   "runs": 80,
+   "correct": 39,
+   "empty": 0,
+   "errors": 41,
+   "flaggedErrors": 14,
+   "flaggedOk": 1,
+   "always": 7,
+   "chrf": 0.49662633111950527,
+   "okSpread": "7 to 8 per repeat",
+   "conf": 0.923262124257211
+  },
+  {
+   "kind": "avatar",
+   "model": "iris.5.gaze",
+   "label": "",
+   "nClips": 5,
+   "reps": 1,
+   "runs": 5,
+   "correct": 3,
+   "empty": 0,
+   "errors": 2,
+   "flaggedErrors": 0,
+   "flaggedOk": 0,
+   "always": 3,
+   "chrf": 0.7579266718764921,
+   "okSpread": "one repeat",
+   "conf": 0.9631100988902297
+  },
+  {
+   "kind": "avatar",
+   "model": "iris.5.glance",
+   "label": "",
+   "nClips": 5,
+   "reps": 5,
+   "runs": 25,
+   "correct": 15,
+   "empty": 0,
+   "errors": 10,
+   "flaggedErrors": 4,
+   "flaggedOk": 0,
+   "always": 3,
+   "chrf": 0.7403409271393206,
+   "okSpread": "3 to 3 per repeat",
+   "conf": 0.924707818913785
+  }
+ ],
+ "confidence_overlap": {
+  "errors": {
+   "n": 56,
+   "median": 0.9887581692411656,
+   "min": 0.7054967086736134,
+   "max": 0.9985622450184952
+  },
+  "correct": {
+   "n": 63,
+   "median": 0.9802980430051614,
+   "min": 0.6634756054765234,
+   "max": 0.9983415668239232
+  }
+ },
+ "marked_details": {
+  "errorRuns": 42,
+  "withWrongStatement": 13,
+  "wrongStatementOnMarkedDetail": 7
+ },
+ "small_videos": {
+  "model": "iris.5.glance",
+  "small": {
+   "runs": 30,
+   "gotText": 5,
+   "correct": 0
+  },
+  "enlarged": {
+   "runs": 30,
+   "gotText": 30,
+   "correct": 12
+  }
+ },
+ "hard": [
+  {
+   "clip": "h01-dark",
+   "returned": [
+    "empty text"
+   ],
+   "verdicts": [
+    "resign"
+   ]
+  },
+  {
+   "clip": "h02-hands-cut",
+   "returned": [
+    "\"I don't know.\""
+   ],
+   "verdicts": [
+    "check"
+   ]
+  },
+  {
+   "clip": "h03-far",
+   "returned": [
+    "empty text"
+   ],
+   "verdicts": [
+    "resign"
+   ]
+  },
+  {
+   "clip": "h04-choppy",
+   "returned": [
+    "job failed"
+   ],
+   "verdicts": [
+    "resign"
+   ]
+  },
+  {
+   "clip": "h05-blur",
+   "returned": [
+    "empty text"
+   ],
+   "verdicts": [
+    "resign"
+   ]
+  },
+  {
+   "clip": "h06-cut-mid",
+   "returned": [
+    "\"Escherichia coli bacteria are found in the intestines of both animals and people.\""
+   ],
+   "verdicts": [
+    "clear"
+   ]
+  },
+  {
+   "clip": "h07-no-signing",
+   "returned": [
+    "empty text"
+   ],
+   "verdicts": [
+    "resign"
+   ]
+  },
+  {
+   "clip": "h08-tiny-clip",
+   "returned": [
+    "\"Cook.\""
+   ],
+   "verdicts": [
+    "clear"
+   ]
+  }
+ ],
+ "readback": {
+  "replies": 6,
+  "lostADetail": 4,
+  "rows": [
+   {
+    "id": "r01",
+    "sent": "Your appointment is moved to Friday at 2 PM.",
+    "back": "Your appointment has been moved to Monday at 2 PM.",
+    "confidence": 0.9941822196370946,
+    "missing": [
+     "Friday"
+    ]
+   },
+   {
+    "id": "r02",
+    "sent": "The bill was wrong. You owe 40 dollars, not 240.",
+    "back": "You owe forty dollars on the bill.",
+    "confidence": 0.990776506933213,
+    "missing": [
+     "240"
+    ]
+   },
+   {
+    "id": "r03",
+    "sent": "A repair person will come tomorrow between 9 and 11 AM.",
+    "back": "The repair person will come tomorrow between 9 and 11.",
+    "confidence": 0.998514680850015,
+    "missing": []
+   },
+   {
+    "id": "r04",
+    "sent": "Your medicine is ready. Pick it up at the pharmacy on Oak Street before 6 PM.",
+    "back": "Your medication is ready to pick up at the pharmacy on Oak Street before 6 PM.",
+    "confidence": 0.9962946531389052,
+    "missing": []
+   },
+   {
+    "id": "r05",
+    "sent": "We are closed on Monday. Please come on Tuesday at 10 AM.",
+    "back": "We're closed on Monday. Please come on Tuesday.",
+    "confidence": 0.9936393431580024,
+    "missing": [
+     "10 AM"
+    ]
+   },
+   {
+    "id": "r06",
+    "sent": "Yes. Live chat is open Monday to Friday from 10 AM to 4 PM. The hotline number is 1-888-674-6854.",
+    "back": "Yes, live chat is open starting Monday at 4 p.m. The hotline number is 1-866-684.",
+    "confidence": 0.9790544783454592,
+    "missing": [
+     "Friday",
+     "10 AM",
+     "1-888-674-6854"
+    ]
+   }
+  ]
+ },
+ "hint": {
+  "withHint": {
+   "label": "",
+   "nClips": 16,
+   "reps": 1,
+   "runs": 16,
+   "correct": 7,
+   "empty": 1,
+   "errors": 8,
+   "flaggedErrors": 2,
+   "flaggedOk": 0,
+   "always": 7,
+   "chrf": 0.4826967517451918,
+   "okSpread": "one repeat",
+   "conf": 0.93002011352395
+  },
+  "withoutHint": {
+   "label": "",
+   "nClips": 16,
+   "reps": 1,
+   "runs": 16,
+   "correct": 8,
+   "empty": 0,
+   "errors": 8,
+   "flaggedErrors": 3,
+   "flaggedOk": 0,
+   "always": 8,
+   "chrf": 0.5035757852374563,
+   "okSpread": "one repeat",
+   "conf": 0.9226363378946866
+  }
+ }
+}

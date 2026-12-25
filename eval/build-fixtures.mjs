@@ -1,14 +1,15 @@
 // Copies the sample clips into public/ and the recorded IRIS responses for them into
 // lib/fixtures/recorded.json. The app uses these for the seeded inbox and for replay mode.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
-const SAMPLES = ["e10", "e09", "e01", "c03", "c02", "h02-hands-cut", "h01-dark", "h05-blur"];
-const MODELS = ["iris.5.glance", "iris.5.gaze", "iris.5.glimpse", "slr.4.md"];
+const SAMPLES = ["v01", "v02", "v03", "v04", "v05", "e10", "x04", "e09", "e01", "h02-hands-cut", "h01-dark", "h05-blur"];
+const MODELS = ["iris.5.glance", "iris.5.gaze", "iris.5.glimpse"];
 
+rmSync(join(root, "public", "samples"), { recursive: true, force: true });
 mkdirSync(join(root, "public", "samples"), { recursive: true });
 const recorded = {};
 for (const id of SAMPLES) {

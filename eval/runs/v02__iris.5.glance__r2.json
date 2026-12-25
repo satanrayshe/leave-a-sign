@@ -1,0 +1,46 @@
+{
+  "clip": "v02",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 17.95,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179039,
+    "confidence": 0.953095497529504,
+    "created_at": 1798179024,
+    "error": null,
+    "id": "slrtx_a3feb20a4c57484580fcd80b201babd2",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.267,
+        "id": "seg_280e4bee322342c0a287de9d63f65339",
+        "start": 0.3,
+        "text": "I received a bill for $240."
+      },
+      {
+        "end": 3.733,
+        "id": "seg_d923ad32e845430db2d9ccdfc446fc8e",
+        "start": 2.833,
+        "text": "I think it's wrong."
+      },
+      {
+        "end": 5.067,
+        "id": "seg_517b2e1c73304e5385a31ef73010f78b",
+        "start": 3.9,
+        "text": "I paid last month."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179024,
+    "status": "completed",
+    "text": "I received a bill for $240. I think it's wrong. I paid last month.",
+    "usage": {
+      "input_seconds": 5.133
+    }
+  }
+}

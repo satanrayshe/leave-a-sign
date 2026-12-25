@@ -1,0 +1,34 @@
+{
+  "clip": "x02",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 26.686,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179233,
+    "confidence": 0.9943919344267528,
+    "created_at": 1798179207,
+    "error": null,
+    "id": "slrtx_e9d959e48de248b38ab657f2f1060353",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 9.076,
+        "id": "seg_7dfba7db61cd4707ad457720db05d139",
+        "start": 0.3,
+        "text": "Raw meat and chicken juices can spread, so wash your hands thoroughly with hot water and soap."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179207,
+    "status": "completed",
+    "text": "Raw meat and chicken juices can spread, so wash your hands thoroughly with hot water and soap.",
+    "usage": {
+      "input_seconds": 9.71
+    }
+  }
+}

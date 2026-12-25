@@ -1,0 +1,40 @@
+{
+  "clip": "u03-enlarged",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 31.931,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178398,
+    "confidence": 0.9156338956921783,
+    "created_at": 1798178371,
+    "error": null,
+    "id": "slrtx_1b7a097f706345cd9b0b841d33cc9c9a",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 0.801,
+        "id": "seg_6f53ecbb589b4c14aad8a8d1e59c6383",
+        "start": 0.3,
+        "text": "E."
+      },
+      {
+        "end": 16.016,
+        "id": "seg_2dbc3948b1914285a0b2bc77ef4fae46",
+        "start": 0.968,
+        "text": "coli O157:H7 is a dangerous bacterial infection that can cause bloody diarrhea, dehydration, and hemolytic uremic syndrome."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178371,
+    "status": "completed",
+    "text": "E. coli O157:H7 is a dangerous bacterial infection that can cause bloody diarrhea, dehydration, and hemolytic uremic syndrome.",
+    "usage": {
+      "input_seconds": 16.116
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "clip": "x04",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 16.877,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178641,
+    "confidence": 0.8629667707700543,
+    "created_at": 1798178626,
+    "error": null,
+    "id": "slrtx_4edd0e9f358847aaa1583c3864455c8c",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.803,
+        "id": "seg_b493b59505934da6a13dadf1d3e158bd",
+        "start": 0.3,
+        "text": "You don't have to look at the food and change your color."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178626,
+    "status": "completed",
+    "text": "You don't have to look at the food and change your color.",
+    "usage": {
+      "input_seconds": 4.505
+    }
+  }
+}

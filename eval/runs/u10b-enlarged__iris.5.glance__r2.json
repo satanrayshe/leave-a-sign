@@ -1,0 +1,40 @@
+{
+  "clip": "u10b-enlarged",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 30.558,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178497,
+    "confidence": 0.9942777625268928,
+    "created_at": 1798178468,
+    "error": null,
+    "id": "slrtx_0ee4331a46224eb8b7b001d676197a00",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 8.809,
+        "id": "seg_d67196fed61b4d959a375a573b5c61c5",
+        "start": 0.3,
+        "text": "Live chat is available 10 to 4, Monday through Friday except federal holidays."
+      },
+      {
+        "end": 18.285,
+        "id": "seg_85854e3915704eb8b0c345250c150596",
+        "start": 9.243,
+        "text": "You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178469,
+    "status": "completed",
+    "text": "Live chat is available 10 to 4, Monday through Friday except federal holidays. You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854.",
+    "usage": {
+      "input_seconds": 19.019
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "clip": "y04",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 4,
+  "wall_seconds": 35.856,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178912,
+    "confidence": 0.9933904035191712,
+    "created_at": 1798178881,
+    "error": null,
+    "id": "slrtx_783e7ae6476940f28c1a56ef78184a52",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 18.552,
+        "id": "seg_5f0b03da4c3e418cb161e3f199e05dac",
+        "start": 0.3,
+        "text": "You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178882,
+    "status": "completed",
+    "text": "You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854.",
+    "usage": {
+      "input_seconds": 18.819
+    }
+  }
+}

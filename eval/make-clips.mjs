@@ -12,6 +12,7 @@ mkdirSync(cache, { recursive: true });
 mkdirSync(join(here, "clips"), { recursive: true });
 
 for (const [name, src] of Object.entries(manifest.sources)) {
+  if (src.generated) continue; // avatar clips are committed as they came from the API
   const file = join(cache, `${name}.webm`);
   if (existsSync(file)) continue;
   console.log("downloading", src.url);
@@ -21,6 +22,7 @@ for (const [name, src] of Object.entries(manifest.sources)) {
 }
 
 for (const clip of manifest.clips) {
+  if (manifest.sources[clip.source].generated) continue;
   const out = join(here, "clips", `${clip.id}.mp4`);
   // Burned-in English captions are masked so the model can only read the signing.
   const vf = [manifest.mask, clip.filter].filter(Boolean).join(",");

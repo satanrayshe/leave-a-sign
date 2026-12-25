@@ -1,0 +1,46 @@
+{
+  "clip": "u05-enlarged",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 31.68,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178462,
+    "confidence": 0.9402201524336866,
+    "created_at": 1798178435,
+    "error": null,
+    "id": "slrtx_a3ead06c5f94429e8f0af8e3ee01782f",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.603,
+        "id": "seg_7e026556b8ae4cffac5907a4d6fc974f",
+        "start": 1.435,
+        "text": "The poor children."
+      },
+      {
+        "end": 14.047,
+        "id": "seg_d3cf60be16054f63bad27f25682342fc",
+        "start": 3.804,
+        "text": "Older adults, people with HIV, and people undergoing chemotherapy have weakened immune systems that are easily affected by diseases from E."
+      },
+      {
+        "end": 17.518,
+        "id": "seg_b1bac5c69c9a49f9a14e2003e54e4747",
+        "start": 14.214,
+        "text": "coli and other pathogens."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178435,
+    "status": "completed",
+    "text": "The poor children. Older adults, people with HIV, and people undergoing chemotherapy have weakened immune systems that are easily affected by diseases from E. coli and other pathogens.",
+    "usage": {
+      "input_seconds": 18.418
+    }
+  }
+}

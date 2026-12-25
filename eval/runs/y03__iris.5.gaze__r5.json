@@ -1,0 +1,34 @@
+{
+  "clip": "y03",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 33.575,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179545,
+    "confidence": 0.9853432436307634,
+    "created_at": 1798179515,
+    "error": null,
+    "id": "slrtx_7a615e42143e444db93fbffca7839d6d",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 20.921,
+        "id": "seg_616e6f8fb1ba495ebc1171db42370e32",
+        "start": 1.168,
+        "text": "For more information about this program, please visit the FSIS website at www.fsis.usda.gov. If you have questions about food safety, please ask our virtual representative."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179516,
+    "status": "completed",
+    "text": "For more information about this program, please visit the FSIS website at www.fsis.usda.gov. If you have questions about food safety, please ask our virtual representative.",
+    "usage": {
+      "input_seconds": 20.921
+    }
+  }
+}

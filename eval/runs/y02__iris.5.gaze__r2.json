@@ -1,0 +1,46 @@
+{
+  "clip": "y02",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 37.969,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179479,
+    "confidence": 0.8569047383147756,
+    "created_at": 1798179444,
+    "error": null,
+    "id": "slrtx_e7c2687a7ac641fb88983977bd0cab5e",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 6.273,
+        "id": "seg_375042b8fa3a413fab53fd89c6ad5bf6",
+        "start": 0.3,
+        "text": "Campylobacter infection is called campylobacteriosis."
+      },
+      {
+        "end": 15.883,
+        "id": "seg_76df1a63d4cd4f9ab29af47af38c2233",
+        "start": 6.44,
+        "text": "It typically comes from drinking unpasteurized milk, or from meat or chicken that isn't cooked enough, raw foods, and water."
+      },
+      {
+        "end": 18.252,
+        "id": "seg_92c069ad660942a899ef4b8c4a452d65",
+        "start": 16.817,
+        "text": "You can also get it by touching feces."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179444,
+    "status": "completed",
+    "text": "Campylobacter infection is called campylobacteriosis. It typically comes from drinking unpasteurized milk, or from meat or chicken that isn't cooked enough, raw foods, and water. You can also get it by touching feces.",
+    "usage": {
+      "input_seconds": 18.418
+    }
+  }
+}

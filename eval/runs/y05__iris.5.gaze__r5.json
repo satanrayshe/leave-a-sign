@@ -1,0 +1,34 @@
+{
+  "clip": "y05",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 31.454,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179631,
+    "confidence": 0.9953030769185266,
+    "created_at": 1798179603,
+    "error": null,
+    "id": "slrtx_8dde8c7a91904d919db2dec356c035c8",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 13.247,
+        "id": "seg_f44e7a79659e490099618a3107361341",
+        "start": 0,
+        "text": "Thank you for watching! If you would like to send us a comment, please send an email to SignFSIS@fsis.usda.gov."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179606,
+    "status": "completed",
+    "text": "Thank you for watching! If you would like to send us a comment, please send an email to SignFSIS@fsis.usda.gov.",
+    "usage": {
+      "input_seconds": 14.715
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "clip": "v03",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 21.197,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179059,
+    "confidence": 0.941111968919453,
+    "created_at": 1798179041,
+    "error": null,
+    "id": "slrtx_ce60149b97c24904af07c73e1aaa4183",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.4,
+        "id": "seg_a83e2082db954516a4d06d293ff00aa8",
+        "start": 0.3,
+        "text": "The heater in my apartment is broken."
+      },
+      {
+        "end": 4.267,
+        "id": "seg_298e6e04ef5747549625078f62ceb402",
+        "start": 2.567,
+        "text": "It's been out for two days."
+      },
+      {
+        "end": 5.333,
+        "id": "seg_56cd3c8fabe04cf0a73da69988b60707",
+        "start": 4.433,
+        "text": "Please send someone."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179041,
+    "status": "completed",
+    "text": "The heater in my apartment is broken. It's been out for two days. Please send someone.",
+    "usage": {
+      "input_seconds": 5.4
+    }
+  }
+}

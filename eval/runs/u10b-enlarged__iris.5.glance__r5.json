@@ -1,0 +1,34 @@
+{
+  "clip": "u10b-enlarged",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 51.53,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178546,
+    "confidence": 0.994448993433578,
+    "created_at": 1798178500,
+    "error": null,
+    "id": "slrtx_b3c75428452b4fbdbcaf95d012bda3dc",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 18.285,
+        "id": "seg_474c604a6728412abd55e34196b129bc",
+        "start": 0.3,
+        "text": "There is also live chat available, 10 to 4 Monday through Friday, and you can call the free USDA Meat Hotline at 1-888-674-6854."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178519,
+    "status": "completed",
+    "text": "There is also live chat available, 10 to 4 Monday through Friday, and you can call the free USDA Meat Hotline at 1-888-674-6854.",
+    "usage": {
+      "input_seconds": 19.019
+    }
+  }
+}

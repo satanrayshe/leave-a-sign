@@ -1,0 +1,34 @@
+{
+  "clip": "x02",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 29.874,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179237,
+    "confidence": 0.9612956622118414,
+    "created_at": 1798179210,
+    "error": null,
+    "id": "slrtx_dd716082f6c54d9b8b09c99360ef76a0",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 9.076,
+        "id": "seg_d145e6ee0b5b4218888fcd651da690bb",
+        "start": 0.3,
+        "text": "Raw meat and chicken juices can spread germs, so wash your hands, surfaces, and anything they touch with hot water and soap."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179210,
+    "status": "completed",
+    "text": "Raw meat and chicken juices can spread germs, so wash your hands, surfaces, and anything they touch with hot water and soap.",
+    "usage": {
+      "input_seconds": 9.71
+    }
+  }
+}

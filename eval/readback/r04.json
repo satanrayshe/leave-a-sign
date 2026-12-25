@@ -1,0 +1,67 @@
+{
+ "reply": {
+  "id": "r04",
+  "avatar": "v2-subject-2",
+  "text": "Your medicine is ready. Pick it up at the pharmacy on Oak Street before 6 PM."
+ },
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798180225,
+  "created_at": 1798180219,
+  "error": null,
+  "id": "slggen_f7f414dba46747a5812d3f34e26cbfb4",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 5.15,
+   "expires_at": 1798183826,
+   "file_id": "file_c7a1bf6b1de942e0b4ef3ede95887fd7",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 5.15,
+    "id": "seg_bc0235c3c6ed45e5b00970f17d69b9fc",
+    "start": 0,
+    "text": "Your medicine is ready. Pick it up at the pharmacy on Oak Street before 6 PM."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798180219,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 5.15
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798180251,
+  "confidence": 0.9962946531389052,
+  "created_at": 1798180227,
+  "error": null,
+  "id": "slrtx_dc9e9af29ef14ffb990f358e7ad634b8",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.glance",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 5.067,
+    "id": "seg_2cd2278219ad4ca798c01a505a09801e",
+    "start": 0.3,
+    "text": "Your medication is ready to pick up at the pharmacy on Oak Street before 6 PM."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798180227,
+  "status": "completed",
+  "text": "Your medication is ready to pick up at the pharmacy on Oak Street before 6 PM.",
+  "usage": {
+   "input_seconds": 5.167
+  }
+ }
+}

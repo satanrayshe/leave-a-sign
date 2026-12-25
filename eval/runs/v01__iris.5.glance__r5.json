@@ -1,0 +1,34 @@
+{
+  "clip": "v01",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 17.89,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179020,
+    "confidence": 0.9753477596681946,
+    "created_at": 1798179006,
+    "error": null,
+    "id": "slrtx_35adb5ca01e14e8baa7755a2815d84de",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 4.4,
+        "id": "seg_c78a0b54ed8b4e8484fb22e7c7c86b7d",
+        "start": 0,
+        "text": "Hello, I need to move my appointment from Tuesday at 3 PM to Wednesday at 3 PM. Thank you!"
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179006,
+    "status": "completed",
+    "text": "Hello, I need to move my appointment from Tuesday at 3 PM to Wednesday at 3 PM. Thank you!",
+    "usage": {
+      "input_seconds": 4.4
+    }
+  }
+}

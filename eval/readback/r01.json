@@ -1,0 +1,67 @@
+{
+ "reply": {
+  "id": "r01",
+  "avatar": "v2-subject-2",
+  "text": "Your appointment is moved to Friday at 2 PM."
+ },
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798180143,
+  "created_at": 1798180139,
+  "error": null,
+  "id": "slggen_d1b93deaf86345de8d54e99355ca358d",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 2.725,
+   "expires_at": 1798183746,
+   "file_id": "file_69d850a80a8c4acea681251e4901a74a",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 2.725,
+    "id": "seg_c0529cc6a42445dea99823978dec5211",
+    "start": 0,
+    "text": "Your appointment is moved to Friday at 2 PM."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798180139,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 2.725
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798180163,
+  "confidence": 0.9941822196370946,
+  "created_at": 1798180146,
+  "error": null,
+  "id": "slrtx_73ac001f464040569fa91a8ece29cd9c",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.glance",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 2.667,
+    "id": "seg_439422f805b741218ebb9d09c4181da3",
+    "start": 0.3,
+    "text": "Your appointment has been moved to Monday at 2 PM."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798180147,
+  "status": "completed",
+  "text": "Your appointment has been moved to Monday at 2 PM.",
+  "usage": {
+   "input_seconds": 2.733
+  }
+ }
+}

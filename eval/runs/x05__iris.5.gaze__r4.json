@@ -1,0 +1,40 @@
+{
+  "clip": "x05",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 4,
+  "wall_seconds": 26.498,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179336,
+    "confidence": 0.9978878648159462,
+    "created_at": 1798179313,
+    "error": null,
+    "id": "slrtx_5c81376a9803408abfa37561501ef123",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.669,
+        "id": "seg_f89b5bc3e6d74068ac79afd893ded1f6",
+        "start": 0.3,
+        "text": "Remember to be food safe."
+      },
+      {
+        "end": 7.875,
+        "id": "seg_bf3c81cc2cb54f3aa36e5dfca32c43c1",
+        "start": 3.103,
+        "text": "Follow these four steps: clean, separate, cook, and chill."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179314,
+    "status": "completed",
+    "text": "Remember to be food safe. Follow these four steps: clean, separate, cook, and chill.",
+    "usage": {
+      "input_seconds": 8.008
+    }
+  }
+}

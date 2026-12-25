@@ -1,0 +1,34 @@
+{
+  "clip": "v05",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 16.927,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179091,
+    "confidence": 0.9820931907539936,
+    "created_at": 1798179075,
+    "error": null,
+    "id": "slrtx_704884bcead74d57a175ca7d97c4e454",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 4.8,
+        "id": "seg_e281d61a7d104530b74b8d8419f1ea45",
+        "start": 0.3,
+        "text": "My medication runs out tomorrow, and I need to refill my prescription on Oak Street."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179076,
+    "status": "completed",
+    "text": "My medication runs out tomorrow, and I need to refill my prescription on Oak Street.",
+    "usage": {
+      "input_seconds": 4.933
+    }
+  }
+}

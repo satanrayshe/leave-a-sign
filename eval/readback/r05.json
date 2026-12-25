@@ -1,0 +1,73 @@
+{
+ "reply": {
+  "id": "r05",
+  "avatar": "v2-subject-2",
+  "text": "We are closed on Monday. Please come on Tuesday at 10 AM."
+ },
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798180259,
+  "created_at": 1798180254,
+  "error": null,
+  "id": "slggen_54d3046106cd44639eccce5793284e00",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 3.8,
+   "expires_at": 1798183860,
+   "file_id": "file_ccf6a698710946c4bff20851e44c288b",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 3.8,
+    "id": "seg_91d684f5733c45518c9699e6c9924df0",
+    "start": 0,
+    "text": "We are closed on Monday. Please come on Tuesday at 10 AM."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798180254,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 3.8
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798180283,
+  "confidence": 0.9936393431580024,
+  "created_at": 1798180261,
+  "error": null,
+  "id": "slrtx_5a8ecdcb4d1a49798043cbd39faab0c3",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.glance",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 1.6,
+    "id": "seg_d5ba835ffe414dd680da8c68cb8792fd",
+    "start": 0.3,
+    "text": "We're closed on Monday."
+   },
+   {
+    "end": 3.067,
+    "id": "seg_aeb55b7dfee34ae28d4530ed3bebcd54",
+    "start": 1.767,
+    "text": "Please come on Tuesday."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798180261,
+  "status": "completed",
+  "text": "We're closed on Monday. Please come on Tuesday.",
+  "usage": {
+   "input_seconds": 3.8
+  }
+ }
+}

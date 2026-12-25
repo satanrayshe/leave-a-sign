@@ -1,0 +1,67 @@
+{
+ "reply": {
+  "id": "r06",
+  "avatar": "v2-subject-2",
+  "text": "Yes. Live chat is open Monday to Friday from 10 AM to 4 PM. The hotline number is 1-888-674-6854."
+ },
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798180293,
+  "created_at": 1798180285,
+  "error": null,
+  "id": "slggen_3c802d13a45940d7ae695b21f2648774",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 7.525,
+   "expires_at": 1798183894,
+   "file_id": "file_197e3a6ca1704b93a053c1a5fd6d1492",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 7.525,
+    "id": "seg_5dc30a30d3194ce5a3d7d8c7de0870e9",
+    "start": 0,
+    "text": "Yes. Live chat is open Monday to Friday from 10 AM to 4 PM. The hotline number is 1-888-674-6854."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798180285,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 7.525
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798180323,
+  "confidence": 0.9790544783454592,
+  "created_at": 1798180295,
+  "error": null,
+  "id": "slrtx_107d14d595e04b97b6c981fbd54a773c",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.glance",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 7.533,
+    "id": "seg_a6f9b795f34e4b5cb0d1bbece0253d50",
+    "start": 0,
+    "text": "Yes, live chat is open starting Monday at 4 p.m. The hotline number is 1-866-684."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798180295,
+  "status": "completed",
+  "text": "Yes, live chat is open starting Monday at 4 p.m. The hotline number is 1-866-684.",
+  "usage": {
+   "input_seconds": 7.533
+  }
+ }
+}

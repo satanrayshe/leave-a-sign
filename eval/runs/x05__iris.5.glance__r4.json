@@ -1,0 +1,40 @@
+{
+  "clip": "x05",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 4,
+  "wall_seconds": 23.732,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178664,
+    "confidence": 0.9805018645782898,
+    "created_at": 1798178643,
+    "error": null,
+    "id": "slrtx_9e2cb402c8bb48c8ba1ed5920ded8206",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.669,
+        "id": "seg_024fb02b7db447c2b12246d63c9e272c",
+        "start": 0.3,
+        "text": "Remember to practice food safety."
+      },
+      {
+        "end": 7.875,
+        "id": "seg_632c77cc4175479dac9f21c953007b14",
+        "start": 2.836,
+        "text": "Follow these four steps: clean, separate, cook, and chill."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178643,
+    "status": "completed",
+    "text": "Remember to practice food safety. Follow these four steps: clean, separate, cook, and chill.",
+    "usage": {
+      "input_seconds": 8.008
+    }
+  }
+}

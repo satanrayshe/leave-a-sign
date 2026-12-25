@@ -1,0 +1,34 @@
+{
+  "clip": "y01",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 29.794,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179439,
+    "confidence": 0.997019677217943,
+    "created_at": 1798179412,
+    "error": null,
+    "id": "slrtx_845ab456f9c14550a4ad419fdfaf0958",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 12.279,
+        "id": "seg_d7948e94af4d42c1a1e69ee1a1e4ea21",
+        "start": 0.3,
+        "text": "The strain of Campylobacter jejuni that most humans are infected with can live inside the body without making them clearly sick."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179413,
+    "status": "completed",
+    "text": "The strain of Campylobacter jejuni that most humans are infected with can live inside the body without making them clearly sick.",
+    "usage": {
+      "input_seconds": 13.413
+    }
+  }
+}

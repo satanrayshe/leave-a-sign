@@ -1,0 +1,34 @@
+{
+  "clip": "x03",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 26.524,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179294,
+    "confidence": 0.941887813345957,
+    "created_at": 1798179268,
+    "error": null,
+    "id": "slrtx_c34cb0828196483c968ea95f9cb62bf3",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 9.076,
+        "id": "seg_3e900b0cef8c46698832b6e8d84afa80",
+        "start": 0.3,
+        "text": "These foods don't need to be cooked, so they must be kept separate from raw meat, fish, and chicken to prevent cross-contamination."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179269,
+    "status": "completed",
+    "text": "These foods don't need to be cooked, so they must be kept separate from raw meat, fish, and chicken to prevent cross-contamination.",
+    "usage": {
+      "input_seconds": 9.209
+    }
+  }
+}

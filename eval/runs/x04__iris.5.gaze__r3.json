@@ -1,0 +1,34 @@
+{
+  "clip": "x04",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 21.455,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179308,
+    "confidence": 0.788535555469635,
+    "created_at": 1798179292,
+    "error": null,
+    "id": "slrtx_70554348579e4f71b570bb0798785e0d",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 3.47,
+        "id": "seg_bbe3de080d174ebebee7e6996fd87d91",
+        "start": 0.3,
+        "text": "If you notice the color of your food changing, do not eat it."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179292,
+    "status": "completed",
+    "text": "If you notice the color of your food changing, do not eat it.",
+    "usage": {
+      "input_seconds": 4.505
+    }
+  }
+}

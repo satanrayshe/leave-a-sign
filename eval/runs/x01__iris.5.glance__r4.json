@@ -1,0 +1,46 @@
+{
+  "clip": "x01",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 4,
+  "wall_seconds": 44.474,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178520,
+    "confidence": 0.9789353658186488,
+    "created_at": 1798178480,
+    "error": null,
+    "id": "slrtx_3518ca721cb0443e831b9dca79f41f73",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 3.604,
+        "id": "seg_745cde4d8d1944579448774fb003535e",
+        "start": 0.434,
+        "text": "Protect your family from E."
+      },
+      {
+        "end": 5.873,
+        "id": "seg_499bb9f82983464ba6d45faa61a63d13",
+        "start": 3.77,
+        "text": "coli O157:H7."
+      },
+      {
+        "end": 12.012,
+        "id": "seg_9880a171b3314055ab643e5e46f410f0",
+        "start": 6.44,
+        "text": "It's important to clean, separate, cook, and chill."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178498,
+    "status": "completed",
+    "text": "Protect your family from E. coli O157:H7. It's important to clean, separate, cook, and chill.",
+    "usage": {
+      "input_seconds": 12.613
+    }
+  }
+}

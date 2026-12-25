@@ -1,0 +1,46 @@
+{
+  "clip": "y02",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 4,
+  "wall_seconds": 32.02,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178827,
+    "confidence": 0.7482256611284507,
+    "created_at": 1798178799,
+    "error": null,
+    "id": "slrtx_133b486214e34432923e7f7de6eb4721",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 6.273,
+        "id": "seg_5005d9931dc8483496c14adb48a228e4",
+        "start": 0.3,
+        "text": "Campylobacter infection is called campylobacteriosis."
+      },
+      {
+        "end": 15.883,
+        "id": "seg_9ac901bedb954b29801381ce7a0916ef",
+        "start": 6.44,
+        "text": "It is typically caused by drinking unpasteurized milk or eating undercooked meat, chicken, raw foods, or contaminated water."
+      },
+      {
+        "end": 18.252,
+        "id": "seg_ebfb68d46c814cdd843ca5fe7890592d",
+        "start": 16.817,
+        "text": "You can also get it from touching animals."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178799,
+    "status": "completed",
+    "text": "Campylobacter infection is called campylobacteriosis. It is typically caused by drinking unpasteurized milk or eating undercooked meat, chicken, raw foods, or contaminated water. You can also get it from touching animals.",
+    "usage": {
+      "input_seconds": 18.418
+    }
+  }
+}

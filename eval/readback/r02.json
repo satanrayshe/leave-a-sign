@@ -1,0 +1,67 @@
+{
+ "reply": {
+  "id": "r02",
+  "avatar": "v2-subject-2",
+  "text": "The bill was wrong. You owe 40 dollars, not 240."
+ },
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798180168,
+  "created_at": 1798180164,
+  "error": null,
+  "id": "slggen_20ff5ba300374e0084455d338fdd4a22",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 3.35,
+   "expires_at": 1798183770,
+   "file_id": "file_e40c59f391134063b32bc8ef7b82737a",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 3.35,
+    "id": "seg_bb2e586ce8204bfeb07f4835b3af7e13",
+    "start": 0,
+    "text": "The bill was wrong. You owe 40 dollars, not 240."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798180164,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 3.35
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798180190,
+  "confidence": 0.990776506933213,
+  "created_at": 1798180171,
+  "error": null,
+  "id": "slrtx_9c6196a9f36c4857bcd1ef84573cb930",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.glance",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 3.2,
+    "id": "seg_a777d66d0bf24625b8f53742aa73aba9",
+    "start": 0.3,
+    "text": "You owe forty dollars on the bill."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798180171,
+  "status": "completed",
+  "text": "You owe forty dollars on the bill.",
+  "usage": {
+   "input_seconds": 3.367
+  }
+ }
+}

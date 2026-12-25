@@ -1,0 +1,34 @@
+{
+  "clip": "y01",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 32.089,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178767,
+    "confidence": 0.997866707766056,
+    "created_at": 1798178739,
+    "error": null,
+    "id": "slrtx_260088a072d5488a8ee871d7bb4d3579",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 12.679,
+        "id": "seg_4bc0d7845fe242b5b2caf2691a52028e",
+        "start": 0.3,
+        "text": "The strain is most associated with humans, such as Campylobacter jejuni, but it is not clear whether it makes people sick."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178743,
+    "status": "completed",
+    "text": "The strain is most associated with humans, such as Campylobacter jejuni, but it is not clear whether it makes people sick.",
+    "usage": {
+      "input_seconds": 13.413
+    }
+  }
+}

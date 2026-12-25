@@ -1,0 +1,34 @@
+{
+  "clip": "x06",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 30.824,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178692,
+    "confidence": 0.9897104697777326,
+    "created_at": 1798178666,
+    "error": null,
+    "id": "slrtx_1d7b3c61bea849f2bd424d1146574d3d",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 21.421,
+        "id": "seg_3deb27142a1c423889dd0f5a6115fb91",
+        "start": 1.134,
+        "text": "For more information about this program, please visit the FSIS website at www.fsis.usda.gov."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178666,
+    "status": "completed",
+    "text": "For more information about this program, please visit the FSIS website at www.fsis.usda.gov.",
+    "usage": {
+      "input_seconds": 21.421
+    }
+  }
+}

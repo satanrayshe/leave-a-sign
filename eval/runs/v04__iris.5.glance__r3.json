@@ -1,0 +1,40 @@
+{
+  "clip": "v04",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 14.589,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798179074,
+    "confidence": 0.910940991867638,
+    "created_at": 1798179062,
+    "error": null,
+    "id": "slrtx_5949796c4f8b4f6ca284bd0addbb1878",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.667,
+        "id": "seg_f9cc2ad74170463b8ff7732509629178",
+        "start": 0.3,
+        "text": "I'm in pain and I feel dizzy."
+      },
+      {
+        "end": 3.6,
+        "id": "seg_c3854fb84aa947a9ab50bcb6fbef26d7",
+        "start": 2.833,
+        "text": "I need help now."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798179062,
+    "status": "completed",
+    "text": "I'm in pain and I feel dizzy. I need help now.",
+    "usage": {
+      "input_seconds": 3.767
+    }
+  }
+}
