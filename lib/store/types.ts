@@ -60,8 +60,9 @@ export async function mutate<T>(store: Store, path: string, change: (current: T 
   for (let attempt = 0; attempt < 12; attempt++) {
     // Writers that collided wait a different, growing moment each, so they stop colliding.
     if (attempt > 0) await new Promise((r) => setTimeout(r, Math.random() * 40 * attempt));
-    // The first try may start from the copy in memory. A stale copy is caught by its version.
-    const doc = await store.read<T>(path, attempt === 0 ? 60_000 : 0);
+    // The first try may use the copy this request has just read. A refused write is counted
+    // by the storage plan like any other, so an older copy is not worth the risk.
+    const doc = await store.read<T>(path, attempt === 0 ? 1000 : 0);
     const next = change(doc ? structuredClone(doc.value) : null);
     if (next === null) return doc?.value ?? null;
     try {

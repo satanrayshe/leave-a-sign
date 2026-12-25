@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDesk, deskPath, getDeskDoc, updateDesk, getDesk, type DeskDoc } from "@/lib/desk";
 import { steadyLink } from "@/lib/client";
 import { delayAfter, nextCheck } from "@/lib/watch";
+import { strongTag } from "@/lib/store/blob";
 import { createMemoryStore } from "@/lib/store/memory";
 import { withStandby } from "@/lib/store/standby";
 import { mutate, StorageDown, type Store } from "@/lib/store/types";
@@ -697,6 +698,11 @@ describe("what the store is asked to do", () => {
     expect(events.filter((e) => e.type === "translation.requested")).toHaveLength(1);
     expect(events.filter((e) => e.type === "translation.completed")).toHaveLength(1);
     expect(f.created).toHaveLength(1);
+  });
+
+  it("uses the version tag the store accepts, also for a document that was sent compressed", () => {
+    expect(strongTag('W/"74d403ab81830dbe8e0512edd15cb4e3"')).toBe('"74d403ab81830dbe8e0512edd15cb4e3"');
+    expect(strongTag('"74d403ab81830dbe8e0512edd15cb4e3"')).toBe('"74d403ab81830dbe8e0512edd15cb4e3"');
   });
 
   it("has no way to list the store", async () => {

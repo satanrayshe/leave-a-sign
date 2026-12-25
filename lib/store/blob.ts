@@ -4,6 +4,13 @@ import { Conflict, StorageDown, type Doc, type Store, type UploadTarget } from "
 /** Errors that mean the store itself is closed to us, as when the plan's monthly allowance is used up. */
 const closed = (e: unknown) => e instanceof BlobStoreSuspendedError || e instanceof BlobStoreNotFoundError || e instanceof BlobAccessError;
 
+/**
+ * A document large enough to be sent compressed comes back with a weak version tag,
+ * W/"abc", and the store refuses a write that names it. The tag it accepts is the same
+ * one without the prefix.
+ */
+export const strongTag = (etag: string) => etag.replace(/^W\//, "");
+
 async function guard<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -34,7 +41,7 @@ export function createBlobStore(): Store {
           throw e;
         });
         if (!res || res.statusCode !== 200 || !res.stream) return null;
-        return { value: (await new Response(res.stream).json()) as T, tag: res.blob.etag };
+        return { value: (await new Response(res.stream).json()) as T, tag: strongTag(res.blob.etag) };
       });
       seen.set(p, { at: Date.now(), doc });
       return doc;
