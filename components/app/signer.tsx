@@ -494,6 +494,14 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
           <div className="shimmer h-7 w-2/3 rounded-md" />
         </div>
         <p className="mt-6 text-sm text-muted-foreground">This usually takes 15 to 40 seconds. You can keep this page open.</p>
+        <div className="mt-6 rounded-xl border border-line bg-card px-4 py-3">
+          <h2 className="text-base font-semibold">What happens next</h2>
+          <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-base">
+            <li>The English appears here for you to check.</li>
+            <li>Days, times and numbers are marked. A translation can sound right and still have one of them wrong.</li>
+            <li>Nothing goes to {deskName} until you press send. You can fix a word or sign again.</li>
+          </ol>
+        </div>
       </div>
     );
   }
