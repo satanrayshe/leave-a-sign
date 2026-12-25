@@ -3,6 +3,7 @@ import { coverageOf, gate, GATE } from "@/lib/pipeline/gate";
 import { nextModel } from "@/lib/pipeline/ladder";
 import { checkPlainLanguage } from "@/lib/pipeline/plain";
 import { endsMidSentence, sentencesToText, toSentences } from "@/lib/pipeline/postprocess";
+import { missingDetails } from "@/lib/pipeline/readback";
 import { findDetails, triage } from "@/lib/pipeline/triage";
 
 const seg = (id: string, start: number, end: number, text: string) => ({ id, start, end, text });
@@ -94,6 +95,10 @@ describe("retry policy", () => {
     expect(nextModel("iris.5.gaze", [{ model: "iris.5.gaze", outcome: "failed" }])).toBe("iris.5.glance");
     expect(nextModel("iris.5.glance", [{ model: "iris.5.glance", outcome: "failed" }, { model: "iris.5.gaze", outcome: "failed" }])).toBeNull();
   });
+  it("does not retry a failure that is about the file itself", () => {
+    expect(nextModel("iris.5.gaze", [{ model: "iris.5.gaze", outcome: "failed", error: { code: "unsupported_media" } }])).toBeNull();
+    expect(nextModel("iris.5.gaze", [{ model: "iris.5.gaze", outcome: "failed", error: { code: "processing_failed" } }])).toBe("iris.5.glance");
+  });
   it("never starts a second job while one is running or done", () => {
     expect(nextModel("iris.5.glance", [{ model: "iris.5.glance", outcome: "running" }])).toBeNull();
     expect(nextModel("iris.5.glance", [{ model: "iris.5.glance", outcome: "ok" }])).toBeNull();
@@ -128,6 +133,11 @@ describe("triage", () => {
     expect(t.needsLiveHelp).toBe(true);
   });
 
+  it("treats a plain call for help as an emergency even when the cause was lost in translation", () => {
+    // IRIS 5 read a signed "I have chest pain" as "I'm in pain". The call for help still gets through.
+    expect(triage("I'm in pain and I feel dizzy. I need help now.")).toMatchObject({ urgency: "emergency", needsLiveHelp: true });
+  });
+
   it("finds the details staff should verify, without overlaps", () => {
     const text = "Live chat is available from 10 to 4, Monday through Friday. Call 1-888-674-6854 by 3:30 PM. It costs $25.50 and takes two hours at 160 degrees.";
     const found = findDetails(text);
@@ -144,8 +154,29 @@ describe("triage", () => {
     for (const d of found) expect(text.slice(d.index, d.index + d.text.length)).toBe(d.text);
   });
 
+  it("marks email addresses and web addresses, which fingerspelling often garbles", () => {
+    expect(findDetails("Send an email to signfsis@fsis.usda.gov or visit www.fsis.usda.gov.").map((d) => [d.kind, d.text])).toEqual([
+      ["email", "signfsis@fsis.usda.gov"],
+      ["link", "www.fsis.usda.gov"],
+    ]);
+    expect(findDetails("Ask at askkaren.gov.").map((d) => d.text)).toEqual(["askkaren.gov"]);
+  });
+
   it("finds nothing in a message without numbers or dates", () => {
     expect(findDetails("Thank you for your help.")).toEqual([]);
+  });
+});
+
+describe("read-back comparison", () => {
+  it("treats different spellings of the same time, amount and number as equal", () => {
+    expect(missingDetails("Come on Friday at 3 PM. It costs $25.", "Please come Friday at 3:00 p.m. The cost is 25 dollars.")).toEqual([]);
+    expect(missingDetails("Take two tablets.", "Take 2 tablets.")).toEqual([]);
+  });
+  it("lists what did not come back, once each, in order", () => {
+    expect(missingDetails("Friday at 3 PM or Friday at 5 PM. Call 555-010-9999.", "Wednesday at 3 PM. Call 555-010-9990.")).toEqual(["Friday", "5 PM", "555-010-9999"]);
+  });
+  it("has nothing to check in a reply without details", () => {
+    expect(missingDetails("Thank you. We got your message.", "Thanks, message received.")).toEqual([]);
   });
 });
 

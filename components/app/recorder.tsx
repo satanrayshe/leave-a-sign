@@ -1,5 +1,6 @@
 "use client";
 
+import { withDuration } from "@/lib/webm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CameraOff, Square, Sun, SunDim } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -133,15 +134,16 @@ export function Recorder({ maxSeconds, onDone, onCancel }: { maxSeconds: number;
     chunks.current = [];
     stats.current = { lumaSum: 0, diffSum: 0, n: 0 };
     rec.ondataavailable = (e) => e.data.size > 0 && chunks.current.push(e.data);
-    rec.onstop = () => {
+    rec.onstop = async () => {
       cancelAnimationFrame(drawLoop.current);
       navigator.vibrate?.([60, 60, 60]);
       const type = (rec.mimeType || mime || "video/webm").split(";")[0];
       const s = stats.current;
+      const seconds = (performance.now() - startedAt.current) / 1000;
       onDone({
-        blob: new Blob(chunks.current, { type }),
+        blob: await withDuration(new Blob(chunks.current, { type }), seconds),
         mime: type,
-        seconds: (performance.now() - startedAt.current) / 1000,
+        seconds,
         tooDark: s.n > 0 && s.lumaSum / s.n < DARK_LUMA,
         littleMovement: s.n > 2 && s.diffSum / s.n < STILL_DIFF,
       });

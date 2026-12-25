@@ -1,6 +1,7 @@
 "use client";
 
 import { MIN_HEIGHT } from "@/components/app/recorder";
+import { withDuration } from "@/lib/webm";
 
 const MIME_CHOICES = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
 
@@ -42,6 +43,7 @@ export async function enlargeIfSmall(file: Blob, onProgress: (fraction: number) 
       if (Number.isFinite(v.duration) && v.duration > 0) onProgress(Math.min(1, v.currentTime / v.duration));
       raf = requestAnimationFrame(draw);
     };
+    const startedAt = performance.now();
     rec.start(1000);
     draw();
     await v.play();
@@ -50,7 +52,8 @@ export async function enlargeIfSmall(file: Blob, onProgress: (fraction: number) 
     rec.stop();
     await done;
     const type = (rec.mimeType || mime || "video/webm").split(";")[0];
-    return { blob: new Blob(chunks, { type }), mime: type, enlarged: true };
+    const seconds = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : (performance.now() - startedAt) / 1000;
+    return { blob: await withDuration(new Blob(chunks, { type }), seconds), mime: type, enlarged: true };
   } finally {
     URL.revokeObjectURL(url);
   }

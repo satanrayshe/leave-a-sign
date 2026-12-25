@@ -17,10 +17,10 @@ export interface Desk {
 }
 
 export const MODELS = [
-  { id: "iris.5.glimpse", label: "IRIS 5 Glimpse", note: "fastest" },
-  { id: "iris.5.glance", label: "IRIS 5 Glance", note: "balanced" },
-  { id: "iris.5.view", label: "IRIS 5 View", note: "more accurate" },
-  { id: "iris.5.gaze", label: "IRIS 5 Gaze", note: "best on long videos" },
+  { id: "iris.5.gaze", label: "IRIS 5 Gaze", note: "kept the most detail in our tests" },
+  { id: "iris.5.view", label: "IRIS 5 View", note: "not in our tests" },
+  { id: "iris.5.glance", label: "IRIS 5 Glance", note: "dropped more detail, costs less" },
+  { id: "iris.5.glimpse", label: "IRIS 5 Glimpse", note: "lowest cost, most errors in our tests" },
 ] as const;
 
 export const AVATARS = [
@@ -28,6 +28,11 @@ export const AVATARS = [
   { id: "v2-subject-2", label: "Signer 2" },
   { id: "v2-subject-3", label: "Signer 3" },
 ] as const;
+
+/** Gaze made fewer strict errors than Glance on our held-out clips (eval/RESULTS.md). */
+export const DEFAULT_MODEL = "iris.5.gaze";
+/** Read-back of avatar replies: clean studio signing, where the cheaper tier is enough. */
+export const READBACK_MODEL = "iris.5.glance";
 
 type DeskPatch = Partial<Pick<Desk, "name" | "vocabulary" | "model" | "avatar" | "departments">>;
 
@@ -39,7 +44,7 @@ export async function createDesk(store: Store, now = Date.now()): Promise<Desk> 
     lineId: randomId(8),
     name: "Maple Street Clinic",
     vocabulary: "",
-    model: "iris.5.glance",
+    model: DEFAULT_MODEL,
     avatar: "v2-subject-2",
     departments: {},
     createdAt: now,

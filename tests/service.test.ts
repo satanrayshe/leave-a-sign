@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDesk, updateDesk, getDesk } from "@/lib/desk";
+import { BUDGET } from "@/lib/budget";
 import { LIMITS, LimitError, spend, usageToday } from "@/lib/limits";
 import { createReplay } from "@/lib/replay";
 import * as svc from "@/lib/service";
@@ -70,6 +71,9 @@ function fakeApi(script: Array<Partial<SignTranslation>>) {
   return { api, created, feedback, generations };
 }
 
+/** A bundled sample sent to the (scripted) live API instead of its recorded response. */
+const startLive = (c: svc.Ctx, desk: Awaited<ReturnType<typeof createDesk>>, sampleId: string) => svc.startThread(c, desk, { source: "sample", sampleId, live: true });
+
 const GOOD = { status: "completed" as const, text: "I need to move my appointment to Friday at 3 PM.", confidence: 0.96, segments: [{ id: "seg_a", start: 0.4, end: 9.2, text: "I need to move my appointment to Friday at 3 PM." }] };
 
 describe("the whole job, against the file store and a scripted API", () => {
@@ -90,7 +94,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     await land(`desks/${d.deskId}/media/${threadId}.webm`);
     let t = await svc.advanceThread(c, d, threadId);
     expect(t.stage).toBe("translating");
-    expect(f.created).toEqual([{ model: "iris.5.glance", hint: "Maple Street Clinic. Dr. Okafor, physiotherapy", key: `${threadId}-iris.5.glance` }]);
+    expect(f.created).toEqual([{ model: "iris.5.gaze", hint: "Maple Street Clinic. Dr. Okafor, physiotherapy", key: `${threadId}-iris.5.gaze` }]);
 
     t = await svc.advanceThread(c, d, threadId);
     expect(t.stage).toBe("review");
@@ -144,14 +148,14 @@ describe("the whole job, against the file store and a scripted API", () => {
     const f = fakeApi([{ status: "completed", text: "", confidence: null, segments: [] }]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "h01-dark" });
+    const { threadId } = await startLive(c, desk, "h01-dark");
     await svc.advanceThread(c, desk, threadId);
     const t = await svc.advanceThread(c, desk, threadId);
     expect(t.stage).toBe("review");
     expect(t.gate?.verdict).toBe("resign");
     expect(t.gate?.reasons[0].code).toBe("nothing_recognized");
     await svc.advanceThread(c, desk, threadId);
-    expect(f.created.map((x) => x.model)).toEqual(["iris.5.glance"]);
+    expect(f.created.map((x) => x.model)).toEqual(["iris.5.gaze"]);
     // Nothing can be sent from an empty translation...
     await expect(svc.sendThread(c, desk, threadId, { text: "" })).rejects.toMatchObject({ status: 400 });
     // ...but the signer may type the message instead, and the desk sees it was typed.
@@ -163,12 +167,12 @@ describe("the whole job, against the file store and a scripted API", () => {
     const f = fakeApi([{ status: "failed", error: { type: "api_error", code: "processing_failed", message: "boom" } }, GOOD]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "e10" });
+    const { threadId } = await startLive(c, desk, "e10");
     await svc.advanceThread(c, desk, threadId);
     let t = await svc.advanceThread(c, desk, threadId);
-    expect(t.attempts.map((a) => [a.model, a.outcome])).toEqual([["iris.5.glance", "failed"], ["iris.5.gaze", "running"]]);
+    expect(t.attempts.map((a) => [a.model, a.outcome])).toEqual([["iris.5.gaze", "failed"], ["iris.5.glance", "running"]]);
     t = await svc.advanceThread(c, desk, threadId);
-    expect(t.translation?.model).toBe("iris.5.gaze");
+    expect(t.translation?.model).toBe("iris.5.glance");
     expect(t.gate?.verdict).toBe("check");
     expect(t.gate?.reasons.map((r) => r.code)).toContain("second_opinion");
   });
@@ -178,7 +182,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     const f = fakeApi([fail, fail]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "e10" });
+    const { threadId } = await startLive(c, desk, "e10");
     for (let i = 0; i < 5; i++) await svc.advanceThread(c, desk, threadId);
     const t = await svc.loadThread(c, desk, threadId);
     expect(f.created).toHaveLength(2);
@@ -193,7 +197,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     };
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "e10" });
+    const { threadId } = await startLive(c, desk, "e10");
     await svc.advanceThread(c, desk, threadId);
     await svc.advanceThread(c, desk, threadId);
     await svc.sendThread(c, desk, threadId, { text: GOOD.text });
@@ -220,6 +224,115 @@ describe("the whole job, against the file store and a scripted API", () => {
     expect(threads.some((t) => t.gate?.verdict === "check")).toBe(true);
     await svc.deleteThread(c, desk, threads[0].id);
     expect((await svc.listThreads(c, desk)).map((t) => t.id)).not.toContain(threads[0].id);
+  });
+});
+
+describe("bundled samples", () => {
+  it("answer with the recorded IRIS 5 response and never call the paid API", async () => {
+    const f = fakeApi([GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "v01" });
+    await svc.advanceThread(c, desk, threadId);
+    const t = await svc.advanceThread(c, desk, threadId);
+    expect(f.created).toHaveLength(0);
+    expect(t.translation?.recorded).toBe(true);
+    expect(t.translation?.model).toBe("iris.5.gaze");
+    // The avatar was asked to sign "Friday". IRIS 5 read "Wednesday", with high confidence.
+    expect(t.sample?.script).toContain("Friday");
+    expect(t.translation?.text).toContain("Wednesday");
+    expect(t.gate?.verdict).toBe("clear");
+    // So the gate alone would let it through. The day is one of the details both sides are asked to check.
+    expect(t.triage.details.map((d) => d.text)).toContain("Wednesday");
+    expect(await usageToday(c.store, "translate", "visitor1", clock)).toEqual({ everyone: 0, visitor: 0 });
+  });
+});
+
+describe("read-back of an ASL reply", () => {
+  async function replied(script: Array<Partial<SignTranslation>>, replyText: string) {
+    const f = fakeApi(script);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "e10");
+    await svc.advanceThread(c, desk, threadId);
+    await svc.advanceThread(c, desk, threadId);
+    await svc.sendThread(c, desk, threadId, { text: GOOD.text });
+    const r = await svc.reply(c, desk, threadId, replyText, true);
+    return { f, c, desk, threadId, replyId: r.thread.replies[0].id };
+  }
+
+  it("flags a day and a phone number that did not survive the signing", async () => {
+    const s = await replied([GOOD, { status: "completed", text: "Yes, live chat is open Monday from 10 a.m. to 4 p.m. The hotline number is 1-866-684-6884.", confidence: 0.98 }], "Yes. Live chat is open Monday to Friday from 10 AM to 4 PM. The hotline number is 1-888-674-6854.");
+    let t = await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
+    expect(t.replies[0].readback).toMatchObject({ state: "running", model: "iris.5.glance" });
+    t = await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
+    expect(t.replies[0].readback).toMatchObject({ state: "done", missing: ["Friday", "1-888-674-6854"] });
+    // Asking again does not start, or pay for, another job.
+    await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
+    expect(s.f.created).toHaveLength(2);
+  });
+
+  it("passes a reply whose details come back the same, whatever the formatting", async () => {
+    const s = await replied([GOOD, { status: "completed", text: "Your appointment has been moved to Friday at 2:00 p.m.", confidence: 0.97 }], "Your appointment is moved to Friday at 2 PM.");
+    await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
+    const t = await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
+    expect(t.replies[0].readback).toMatchObject({ state: "done", missing: [] });
+  });
+
+  it("says so when the avatar video cannot be read back", async () => {
+    const s = await replied([GOOD, { status: "completed", text: "", confidence: null }], "See you on Friday.");
+    await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
+    const t = await svc.readBack(s.c, s.desk, s.threadId, s.replyId);
+    expect(t.replies[0].readback?.state).toBe("failed");
+  });
+});
+
+describe("spending cap", () => {
+  const spentApi = (today: number, total: number) => {
+    const f = fakeApi([GOOD]);
+    f.api.getUsage = async () => ({
+      data: [
+        { start_time: Math.floor(clock / 86_400_000) * 86400 - 86400, credits: total - today },
+        { start_time: Math.floor(clock / 86_400_000) * 86400, credits: today },
+      ],
+      quota: { input_seconds: { limit_seconds: 36000, used_seconds: 0 }, period: "rolling_30d" },
+    });
+    return f;
+  };
+
+  it("refuses live work once today's credits are spent, before calling the paid API", async () => {
+    const f = spentApi(BUDGET.dailyCredits, 20);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "e10");
+    await expect(svc.advanceThread(c, desk, threadId)).rejects.toMatchObject({ name: "BudgetError", scope: "day" });
+    expect(f.created).toHaveLength(0);
+  });
+
+  it("refuses live work once the overall credit is spent", async () => {
+    const f = spentApi(0.2, BUDGET.totalCredits);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "e10");
+    await expect(svc.advanceThread(c, desk, threadId)).rejects.toMatchObject({ name: "BudgetError", scope: "total" });
+  });
+
+  it("still serves recorded samples when the credit is gone", async () => {
+    const f = spentApi(99, 999);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "e10" });
+    await svc.advanceThread(c, desk, threadId);
+    expect((await svc.advanceThread(c, desk, threadId)).translation?.text).toContain("1-888-674-6854");
+  });
+
+  it("allows live work under both caps", async () => {
+    const f = spentApi(0.5, 20);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "e10");
+    await svc.advanceThread(c, desk, threadId);
+    expect(f.created).toHaveLength(1);
   });
 });
 
@@ -267,7 +380,7 @@ describe("daily allowance", () => {
     const c = context(f.api, "cccc");
     const desk = await createDesk(c.store, tick());
     for (let i = 0; i < LIMITS.perVisitorPerDay.translate; i++) await spend(c.store, "translate", "cccc", clock);
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "e10" });
+    const { threadId } = await startLive(c, desk, "e10");
     await expect(svc.advanceThread(c, desk, threadId)).rejects.toBeInstanceOf(LimitError);
     expect(f.created).toHaveLength(0);
   });

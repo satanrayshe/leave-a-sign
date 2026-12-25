@@ -3,7 +3,9 @@ import { Hand, TriangleAlert } from "lucide-react";
 import { Confidence } from "@/components/app/confidence";
 import { OpenDesk } from "@/components/app/open-desk";
 import recorded from "@/lib/fixtures/recorded.json";
-import { gate } from "@/lib/pipeline/gate";
+import results from "@/eval/results.json";
+import { DEFAULT_MODEL } from "@/lib/desk";
+import { sampleById } from "@/lib/samples";
 import { toSentences, sentencesToText } from "@/lib/pipeline/postprocess";
 import { findDetails } from "@/lib/pipeline/triage";
 import type { Segment } from "@/lib/signspeak";
@@ -13,11 +15,14 @@ const table = recorded as unknown as Record<string, Record<string, Recorded>>;
 
 /** A real IRIS 5 response for a bundled clip, shown exactly as the desk would show it. */
 function specimen(id: string) {
-  const r = table[id]?.["iris.5.glance"];
+  const r = table[id]?.[DEFAULT_MODEL];
   if (!r) return null;
   const text = sentencesToText(toSentences(r.segments)) || (r.text ?? "");
-  return { text, confidence: r.confidence, details: findDetails(text), verdict: gate({ status: "completed", text, confidence: r.confidence, durationSec: r.usage?.input_seconds, segments: r.segments }) };
+  return { text, confidence: r.confidence, details: findDetails(text), script: sampleById(id)?.script };
 }
+
+const small = results.small_videos;
+const heldOut = results.gate_rows.find((r) => r.kind === "heldout" && r.model === DEFAULT_MODEL);
 
 function Marked({ text, marks }: { text: string; marks: string[] }) {
   const parts = marks.length ? text.split(new RegExp(`(${marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`)) : [text];
@@ -38,7 +43,7 @@ function Marked({ text, marks }: { text: string; marks: string[] }) {
 
 export default function Home() {
   const clear = specimen("e10");
-  const doubtful = specimen("e09");
+  const wrong = specimen("v01");
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8">
@@ -83,7 +88,7 @@ export default function Home() {
                   <span className="text-muted-foreground">{clear.details.length} details to verify</span>
                 </div>
               </div>
-              <figcaption className="px-2 pb-1 pt-2 text-xs text-muted-foreground">Real output from IRIS 5 Glance on a public-domain USDA video. The yellow parts are what staff are asked to check against the video.</figcaption>
+              <figcaption className="px-2 pb-1 pt-2 text-xs text-muted-foreground">Recorded output of IRIS 5 Gaze for a public-domain USDA video. The yellow parts are what the signer and staff are asked to check.</figcaption>
             </figure>
           )}
         </section>
@@ -109,39 +114,65 @@ export default function Home() {
           </ol>
         </section>
 
-        {doubtful && (
+        {wrong && (
           <section className="grid gap-10 border-t py-14 lg:grid-cols-[1fr_27rem]" aria-labelledby="doubt-h">
             <div>
-              <h2 id="doubt-h" className="max-w-xl text-3xl font-bold tracking-tight">A wrong translation is worse than none, so nothing is delivered silently.</h2>
+              <h2 id="doubt-h" className="max-w-xl text-3xl font-bold tracking-tight">IRIS 5 was {Math.round((wrong.confidence ?? 0) * 100)}% confident. The day was still wrong.</h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                On the right is another real response. The signer said <strong className="text-foreground">hot weather</strong>; the model wrote <strong className="text-foreground">winter</strong>. Its confidence was lower than usual, so the message is held for a check on both sides instead of being passed along as fact.
+                On the right, the avatar was asked to sign <strong className="text-foreground">Friday</strong>. IRIS 5 read <strong className="text-foreground">Wednesday</strong>. We tested the confidence score on real signers too:
+                {heldOut && (
+                  <>
+                    {" "}
+                    on clips it had never been tuned on, <strong className="text-foreground">{heldOut.errors - heldOut.flaggedErrors} of {heldOut.errors}</strong> translations with a missing or wrong detail still scored high enough to pass.
+                  </>
+                )}{" "}
+                So nothing here treats a high score as proof.
               </p>
               <ul className="mt-6 space-y-3 text-lg">
                 <li className="flex gap-3">
                   <span aria-hidden className="mt-2.5 size-2 shrink-0 rounded-full bg-teal" />
-                  <span>Small videos are enlarged in the browser before they are sent, because IRIS 5 returned nothing for our 640-pixel test clips and read them once enlarged.</span>
+                  <span>The signer sees the English, and can watch it signed back, before anything is sent. A wrong day gets fixed by the person who knows.</span>
                 </li>
                 <li className="flex gap-3">
                   <span aria-hidden className="mt-2.5 size-2 shrink-0 rounded-full bg-teal" />
-                  <span>The signer&apos;s video always travels with the text, so staff can look for themselves.</span>
+                  <span>Days, times, amounts, phone numbers and addresses are marked on both sides, and the video stays next to the text.</span>
                 </li>
                 <li className="flex gap-3">
                   <span aria-hidden className="mt-2.5 size-2 shrink-0 rounded-full bg-teal" />
-                  <span>Messages that sound like an emergency are not answered by message. Staff are told to use a relay call or a live interpreter.</span>
+                  <span>Every ASL reply is read back by IRIS 5. If a day or a number does not come back, staff are told before the customer relies on it.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span aria-hidden className="mt-2.5 size-2 shrink-0 rounded-full bg-teal" />
+                  <span>
+                    Small videos are enlarged in the browser first. Sent as they were, {small.small.gotText} of {small.small.runs} test runs returned any text. Enlarged, {small.enlarged.gotText} of {small.enlarged.runs} did.
+                  </span>
                 </li>
               </ul>
+              <p className="mt-6 text-sm text-muted-foreground">
+                Every number on this page comes from{" "}
+                <a href="https://github.com/satanrayshe/leave-a-sign/blob/main/eval/RESULTS.md" className="underline underline-offset-2">
+                  the test results in the repository
+                </a>
+                , misses included.
+              </p>
             </div>
             <figure className="self-start rounded-2xl border-2 border-flag bg-card p-3">
-              <video src="/samples/e09.mp4#t=1" muted loop playsInline controls preload="metadata" className="aspect-[16/9] w-full rounded-xl bg-foreground object-cover" aria-label="A signer explaining the two-hour rule in ASL" />
+              <video src="/samples/v01.mp4" muted loop playsInline controls preload="metadata" className="aspect-[16/9] w-full rounded-xl bg-foreground object-cover" aria-label="The Sign-Speak avatar signing a message about moving an appointment" />
               <div className="px-2 pb-1 pt-3">
-                <p className="text-lg leading-relaxed">{doubtful.text}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What the avatar was asked to sign</p>
+                <p className="mt-0.5 leading-relaxed text-muted-foreground">{wrong.script}</p>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What IRIS 5 Gaze read</p>
+                <p className="mt-0.5 text-lg leading-relaxed">
+                  <Marked text={wrong.text} marks={wrong.details.map((d) => d.text)} />
+                </p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2.5 text-sm">
-                  <Confidence value={doubtful.confidence} />
+                  <Confidence value={wrong.confidence} />
                   <span className="inline-flex items-center gap-1.5 font-semibold text-flag-ink">
-                    <TriangleAlert aria-hidden className="size-4" /> Held for a check
+                    <TriangleAlert aria-hidden className="size-4" /> {wrong.details.length} details to verify
                   </span>
                 </div>
               </div>
+              <figcaption className="px-2 pb-1 pt-2 text-xs text-muted-foreground">A computer-generated signer. No person appears in this clip.</figcaption>
             </figure>
           </section>
         )}

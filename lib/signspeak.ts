@@ -61,7 +61,8 @@ export interface SignGeneration {
 }
 
 export interface UsageReport {
-  data: Array<Record<string, unknown>>;
+  /** One row per day: billed seconds, requests and credits. */
+  data: Array<{ start_time?: number; end_time?: number; input_seconds?: number; requests?: number; credits?: number } & Record<string, unknown>>;
   quota: {
     input_seconds: { limit_seconds: number | null; used_seconds: number };
     period: string;

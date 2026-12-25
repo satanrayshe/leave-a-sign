@@ -48,5 +48,8 @@ next-env.d.ts
 /eval/.sources
 /playwright-report
 /test-results
-/.shots.mjs
+/.*.mjs
 AGENTS.md
+.e2e-cam.mjs
+
+!.env.example

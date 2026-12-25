@@ -1,5 +1,6 @@
 /**
- * The demo runs on a fixed Sign-Speak credit, so every billable call is counted first.
+ * Per-visitor fairness. Every billable call is counted first, so one visitor cannot use
+ * the whole day's allowance. The spending cap itself is in budget.ts.
  * Counts live in the store as empty marker files whose names carry the facts, so a
  * check is one listing and no reads.
  */
@@ -14,9 +15,9 @@ export const LIMITS = {
   /** Largest recording accepted, in bytes. */
   maxUploadBytes: num(process.env.MAX_UPLOAD_MB, 25) * 1024 * 1024,
   /** The recorder stops by itself after this many seconds. */
-  maxRecordSeconds: 60,
-  perVisitorPerDay: { translate: num(process.env.VISITOR_TRANSLATIONS_PER_DAY, 15), generate: num(process.env.VISITOR_GENERATIONS_PER_DAY, 15), desk: 10 },
-  everyonePerDay: { translate: num(process.env.TOTAL_TRANSLATIONS_PER_DAY, 150), generate: num(process.env.TOTAL_GENERATIONS_PER_DAY, 120), desk: 300 },
+  maxRecordSeconds: 45,
+  perVisitorPerDay: { translate: num(process.env.VISITOR_TRANSLATIONS_PER_DAY, 8), generate: num(process.env.VISITOR_GENERATIONS_PER_DAY, 8), desk: 10 },
+  everyonePerDay: { translate: num(process.env.TOTAL_TRANSLATIONS_PER_DAY, 40), generate: num(process.env.TOTAL_GENERATIONS_PER_DAY, 40), desk: 300 },
 } as const;
 
 export class LimitError extends Error {

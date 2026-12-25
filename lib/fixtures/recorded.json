@@ -1,4 +1,278 @@
 {
+ "v01": {
+  "iris.5.glance": {
+   "id": "slrtx_180f99a9d78e41bcaf56d12d406c846d",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "Hello, I need to move my appointment from Tuesday to Wednesday at 3 PM. Thank you!",
+   "confidence": 0.7925425751759452,
+   "segments": [
+    {
+     "end": 4.133,
+     "id": "seg_96777bc63c3043cfb3e178bcb8fd298a",
+     "start": 0.3,
+     "text": "Hello, I need to move my appointment from Tuesday to Wednesday at 3 PM."
+    },
+    {
+     "end": 4.267,
+     "id": "seg_b15a0cf4ce224fcaa04b93928af9e331",
+     "start": 4.167,
+     "text": "Thank you!"
+    }
+   ],
+   "usage": {
+    "input_seconds": 4.4
+   },
+   "error": null,
+   "created_at": 1798178737,
+   "completed_at": 1798178752
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_7622244f34a6477296a18632a4848982",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "Hello, I need to move my appointment from Tuesday at 3 PM to Wednesday. Thank you.",
+   "confidence": 0.9828028929598068,
+   "segments": [
+    {
+     "end": 4.4,
+     "id": "seg_8fee66dff75b438891463c1917a1abaf",
+     "start": 0,
+     "text": "Hello, I need to move my appointment from Tuesday at 3 PM to Wednesday. Thank you."
+    }
+   ],
+   "usage": {
+    "input_seconds": 4.4
+   },
+   "error": null,
+   "created_at": 1798179727,
+   "completed_at": 1798179745
+  }
+ },
+ "v02": {
+  "iris.5.glance": {
+   "id": "slrtx_018e364b88f348aaa4fd952b0f8a146a",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "I received a bill for $240. I think it's wrong. I paid last month.",
+   "confidence": 0.953095497529504,
+   "segments": [
+    {
+     "end": 2.267,
+     "id": "seg_ed2f9b8e1efd403590967cff187bedbb",
+     "start": 0.3,
+     "text": "I received a bill for $240."
+    },
+    {
+     "end": 3.733,
+     "id": "seg_bad2d94464b94056a9a7806f40bc52f0",
+     "start": 2.833,
+     "text": "I think it's wrong."
+    },
+    {
+     "end": 5.067,
+     "id": "seg_2526f8a061494c3083d48c9579971909",
+     "start": 3.9,
+     "text": "I paid last month."
+    }
+   ],
+   "usage": {
+    "input_seconds": 5.133
+   },
+   "error": null,
+   "created_at": 1798178662,
+   "completed_at": 1798178678
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_28f98e123db44a9286e7148ee50ebaa6",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "I got a bill for $240. I think it's a mistake—I already paid last month.",
+   "confidence": 0.9903910423928376,
+   "segments": [
+    {
+     "end": 5.133,
+     "id": "seg_67207c258f12439bbc9aa14ea980ba6d",
+     "start": 0,
+     "text": "I got a bill for $240. I think it's a mistake—I already paid last month."
+    }
+   ],
+   "usage": {
+    "input_seconds": 5.133
+   },
+   "error": null,
+   "created_at": 1798179727,
+   "completed_at": 1798179746
+  }
+ },
+ "v03": {
+  "iris.5.glance": {
+   "id": "slrtx_16aa0a4ad62d42a39f1f992f5f7dfa11",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "The heater in my apartment is broken. It's been out for two days. Please send someone.",
+   "confidence": 0.941111968919453,
+   "segments": [
+    {
+     "end": 2.4,
+     "id": "seg_14a00233c1bd4e5197889fcc4d45ce2a",
+     "start": 0.3,
+     "text": "The heater in my apartment is broken."
+    },
+    {
+     "end": 4.267,
+     "id": "seg_5099867d20fe4cd29d4ba4ba7c87337a",
+     "start": 2.567,
+     "text": "It's been out for two days."
+    },
+    {
+     "end": 5.333,
+     "id": "seg_101d741c6ee14637ba1103b97c975bd4",
+     "start": 4.433,
+     "text": "Please send someone."
+    }
+   ],
+   "usage": {
+    "input_seconds": 5.4
+   },
+   "error": null,
+   "created_at": 1798178739,
+   "completed_at": 1798178762
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_ff752853a9b845b8b5118d3fc93fc003",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "The heater in my apartment is broken. It's been out for two days. Please send someone.",
+   "confidence": 0.941111968919453,
+   "segments": [
+    {
+     "end": 2.4,
+     "id": "seg_52452d1ac8da4f27bd493c2c195dc056",
+     "start": 0.3,
+     "text": "The heater in my apartment is broken."
+    },
+    {
+     "end": 4.267,
+     "id": "seg_e91b63926e064e8494c77f60658ab2fc",
+     "start": 2.567,
+     "text": "It's been out for two days."
+    },
+    {
+     "end": 5.333,
+     "id": "seg_222bf68081f64cc1a2f208975d211394",
+     "start": 4.433,
+     "text": "Please send someone."
+    }
+   ],
+   "usage": {
+    "input_seconds": 5.4
+   },
+   "error": null,
+   "created_at": 1798179748,
+   "completed_at": 1798179767
+  }
+ },
+ "v04": {
+  "iris.5.glance": {
+   "id": "slrtx_4f241d03a05a4c97a4e84e3a68a34d9e",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "I'm in pain and I feel dizzy. I need help now.",
+   "confidence": 0.910940991867638,
+   "segments": [
+    {
+     "end": 2.667,
+     "id": "seg_69dd81cb73fd486b84cb5e2e63fe8979",
+     "start": 0.3,
+     "text": "I'm in pain and I feel dizzy."
+    },
+    {
+     "end": 3.6,
+     "id": "seg_d979ca237bd24217adcd46aa2914d6fc",
+     "start": 2.833,
+     "text": "I need help now."
+    }
+   ],
+   "usage": {
+    "input_seconds": 3.767
+   },
+   "error": null,
+   "created_at": 1798178741,
+   "completed_at": 1798178759
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_ea702628ca8e4709bc2ea0067f993464",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "I'm in pain and I feel dizzy. I need help now.",
+   "confidence": 0.910940991867638,
+   "segments": [
+    {
+     "end": 2.667,
+     "id": "seg_80246da1b9e94fb5998ff2bd29b1d5d2",
+     "start": 0.3,
+     "text": "I'm in pain and I feel dizzy."
+    },
+    {
+     "end": 3.6,
+     "id": "seg_d2a315ed1a0945ef88ebefa768399ac6",
+     "start": 2.833,
+     "text": "I need help now."
+    }
+   ],
+   "usage": {
+    "input_seconds": 3.767
+   },
+   "error": null,
+   "created_at": 1798179748,
+   "completed_at": 1798179761
+  }
+ },
+ "v05": {
+  "iris.5.glance": {
+   "id": "slrtx_6f88a351545f4d6b8aca7b5786714fc4",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "My medication runs out tomorrow, and I need to refill my prescription on Oak Street.",
+   "confidence": 0.9820931907539936,
+   "segments": [
+    {
+     "end": 4.8,
+     "id": "seg_f069df4954494d9e94170f0e7886a4d4",
+     "start": 0.3,
+     "text": "My medication runs out tomorrow, and I need to refill my prescription on Oak Street."
+    }
+   ],
+   "usage": {
+    "input_seconds": 4.933
+   },
+   "error": null,
+   "created_at": 1798178666,
+   "completed_at": 1798178693
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_2ffdf4b293424191a5d6154e74d31f75",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "My medication will run out tomorrow, and I need to refill my prescription on Oak Street.",
+   "confidence": 0.9903035983114136,
+   "segments": [
+    {
+     "end": 4.8,
+     "id": "seg_93e37581b54b4fffb3a4f3dd64d68781",
+     "start": 0.3,
+     "text": "My medication will run out tomorrow, and I need to refill my prescription on Oak Street."
+    }
+   ],
+   "usage": {
+    "input_seconds": 4.933
+   },
+   "error": null,
+   "created_at": 1798179760,
+   "completed_at": 1798179778
+  }
+ },
  "e10": {
   "iris.5.glance": {
    "id": "slrtx_db17accf5b834d9ea5a11b818b8ff052",
@@ -80,57 +354,50 @@
    "error": null,
    "created_at": 1798177181,
    "completed_at": 1798177208
-  },
-  "slr.4.md": {
-   "id": "slrtx_9e63336d8ea146bea3cbc6b7241fddf4",
-   "model": "slr.4.md",
+  }
+ },
+ "x04": {
+  "iris.5.glance": {
+   "id": "slrtx_6d05584b234a4ec99e1f7ba69f0c8ed4",
+   "model": "iris.5.glance",
    "status": "completed",
-   "text": "This is Lin. It's all day. It's not a federal holiday. Call the Frederick USDA beef. Hailines? 888-664-6854, thanks.",
-   "confidence": 0.8475380459140578,
+   "text": "You don't have to look at the food and change your color.",
+   "confidence": 0.8629667707700543,
    "segments": [
     {
-     "end": 2.133,
-     "id": "seg_c9c04abdcaa4466fba41ef71c5bbc403",
+     "end": 2.803,
+     "id": "seg_9a56cc7f80184ea9a38bff0b8c0682e7",
      "start": 0.3,
-     "text": "This is Lin."
-    },
-    {
-     "end": 3.933,
-     "id": "seg_3fc357ff0432434eb0d68bc03c2c8c4e",
-     "start": 3.3,
-     "text": "It's all day."
-    },
-    {
-     "end": 8.5,
-     "id": "seg_89d56edd6f4d4244a930cde1a93587dc",
-     "start": 6.8,
-     "text": "It's not a federal holiday."
-    },
-    {
-     "end": 12.1,
-     "id": "seg_42c28e24a2004c7494ca7e0436861cb0",
-     "start": 9.867,
-     "text": "Call the Frederick USDA beef."
-    },
-    {
-     "end": 14.133,
-     "id": "seg_8ae74a005d514fe385ebb9bcd1324d1a",
-     "start": 13.233,
-     "text": "Hailines?"
-    },
-    {
-     "end": 18.867,
-     "id": "seg_ce6d6f3a006a47cb89a521f94d0f2bb7",
-     "start": 15.033,
-     "text": "888-664-6854, thanks."
+     "text": "You don't have to look at the food and change your color."
     }
    ],
    "usage": {
-    "input_seconds": 19.033
+    "input_seconds": 4.505
    },
    "error": null,
-   "created_at": 1798177187,
-   "completed_at": 1798177208
+   "created_at": 1798178604,
+   "completed_at": 1798178617
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_62c9c8892e9b4d8eabc4151fbad8c31b",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "If you notice the color of your food changing, do not eat it.",
+   "confidence": 0.788535555469635,
+   "segments": [
+    {
+     "end": 3.47,
+     "id": "seg_870f3c496a5e41e796f16451c701feed",
+     "start": 0.3,
+     "text": "If you notice the color of your food changing, do not eat it."
+    }
+   ],
+   "usage": {
+    "input_seconds": 4.505
+   },
+   "error": null,
+   "created_at": 1798179270,
+   "completed_at": 1798179288
   }
  },
  "e09": {
@@ -214,57 +481,6 @@
    "error": null,
    "created_at": 1798177157,
    "completed_at": 1798177184
-  },
-  "slr.4.md": {
-   "id": "slrtx_d9e0487403c84f82976b53d1a7067fd5",
-   "model": "slr.4.md",
-   "status": "completed",
-   "text": "It's cold. Follow the two-hour rule. Food left out for two hours. Refrigerate it, it's freezing. If it's hot, temperature of 90 degrees, reduce to one hour. Meat, fish, chicken, and other foods.",
-   "confidence": 0.4615441032437568,
-   "segments": [
-    {
-     "end": 1.067,
-     "id": "seg_a7aface71a4743dabc85c444f4c65830",
-     "start": 0.3,
-     "text": "It's cold."
-    },
-    {
-     "end": 3.467,
-     "id": "seg_d4c198fbf9724e4db4a6c9b4936ff4f4",
-     "start": 1.367,
-     "text": "Follow the two-hour rule."
-    },
-    {
-     "end": 6.667,
-     "id": "seg_d998b5a9cba845bd9ca78d7f7203fb45",
-     "start": 3.767,
-     "text": "Food left out for two hours."
-    },
-    {
-     "end": 9.8,
-     "id": "seg_840eb0cb3ccc49fc920a39ef2a6fe4f3",
-     "start": 7.567,
-     "text": "Refrigerate it, it's freezing."
-    },
-    {
-     "end": 15.933,
-     "id": "seg_86d3fe2b84e24224a98af04503a0ad66",
-     "start": 10.367,
-     "text": "If it's hot, temperature of 90 degrees, reduce to one hour."
-    },
-    {
-     "end": 20.867,
-     "id": "seg_5651ba9b93e84e778660ec3024581b54",
-     "start": 16.633,
-     "text": "Meat, fish, chicken, and other foods."
-    }
-   ],
-   "usage": {
-    "input_seconds": 21.033
-   },
-   "error": null,
-   "created_at": 1798177157,
-   "completed_at": 1798177193
   }
  },
  "e01": {
@@ -348,243 +564,6 @@
    "error": null,
    "created_at": 1798176969,
    "completed_at": 1798176994
-  },
-  "slr.4.md": {
-   "id": "slrtx_0eed961dfe8045c5bf89b392d616810b",
-   "model": "slr.4.md",
-   "status": "completed",
-   "text": "E. coli E. coli is Escherichia coli. The bacteria is usually found in the intestines.",
-   "confidence": 0.5168398078522832,
-   "segments": [
-    {
-     "end": 2.267,
-     "id": "seg_d3c90d1e65d54ac391d2ab1952ecf7fa",
-     "start": 0.3,
-     "text": "E. coli"
-    },
-    {
-     "end": 5.333,
-     "id": "seg_0636430fa7b84b99aa324a20a9d28b20",
-     "start": 2.433,
-     "text": "E. coli is Escherichia coli."
-    },
-    {
-     "end": 10.933,
-     "id": "seg_ad8941b1f44245dd884285a2617e398c",
-     "start": 6.833,
-     "text": "The bacteria is usually found in the intestines."
-    }
-   ],
-   "usage": {
-    "input_seconds": 11
-   },
-   "error": null,
-   "created_at": 1798176969,
-   "completed_at": 1798177002
-  }
- },
- "c03": {
-  "iris.5.glance": {
-   "id": "slrtx_492c7370adaf4bef8d435d8ab6fd8428",
-   "model": "iris.5.glance",
-   "status": "completed",
-   "text": "You start to feel sick between 2 and 10 days after swallowing the bacteria. Symptoms include fever, stomach pain, and diarrhea.",
-   "confidence": 0.9045961483278624,
-   "segments": [
-    {
-     "end": 6.106,
-     "id": "seg_7277b9e5b8634241baace16f3761c08f",
-     "start": 0.534,
-     "text": "You start to feel sick between 2 and 10 days after swallowing the bacteria."
-    },
-    {
-     "end": 12.379,
-     "id": "seg_9dc545e8d9e547ae993dc9c1d931f22f",
-     "start": 6.807,
-     "text": "Symptoms include fever, stomach pain, and diarrhea."
-    }
-   ],
-   "usage": {
-    "input_seconds": 12.513
-   },
-   "error": null,
-   "created_at": 1798176219,
-   "completed_at": 1798176243
-  },
-  "iris.5.gaze": {
-   "id": "slrtx_0124b7638e4a42f8953335887762843e",
-   "model": "iris.5.gaze",
-   "status": "completed",
-   "text": "You start to feel sick 2 to 10 days after swallowing the bacteria. Symptoms include fever, stomach pain, and diarrhea.",
-   "confidence": 0.9043574808452762,
-   "segments": [
-    {
-     "end": 6.106,
-     "id": "seg_235a7db5100d45719f5b2716b45b5ef8",
-     "start": 0.534,
-     "text": "You start to feel sick 2 to 10 days after swallowing the bacteria."
-    },
-    {
-     "end": 12.379,
-     "id": "seg_50108738796d4d0a97275e8f46f52d67",
-     "start": 6.807,
-     "text": "Symptoms include fever, stomach pain, and diarrhea."
-    }
-   ],
-   "usage": {
-    "input_seconds": 12.513
-   },
-   "error": null,
-   "created_at": 1798177243,
-   "completed_at": 1798177268
-  },
-  "iris.5.glimpse": {
-   "id": "slrtx_0a4f08858e6f4dde881bc47cbcd08256",
-   "model": "iris.5.glimpse",
-   "status": "completed",
-   "text": "It starts to feel sick between 2 and 10 days after swallowing bacteria. Symptoms include fever, stomach pain, and diarrhea.",
-   "confidence": 0.9051187135052258,
-   "segments": [
-    {
-     "end": 6.106,
-     "id": "seg_1a581408ab0c408e86b61cafb6463dbc",
-     "start": 0.534,
-     "text": "It starts to feel sick between 2 and 10 days after swallowing bacteria."
-    },
-    {
-     "end": 12.379,
-     "id": "seg_6a6bab513e944008a1d8be4678feee23",
-     "start": 6.807,
-     "text": "Symptoms include fever, stomach pain, and diarrhea."
-    }
-   ],
-   "usage": {
-    "input_seconds": 12.513
-   },
-   "error": null,
-   "created_at": 1798177245,
-   "completed_at": 1798177267
-  },
-  "slr.4.md": {
-   "id": "slrtx_e4e2f50b89f6421584603961bce20914",
-   "model": "slr.4.md",
-   "status": "completed",
-   "text": "Symptoms start to appear, typically between two to ten days after swallowing the bacteria. The illness includes fever, abdominal pain, and diarrhea.",
-   "confidence": 0.7984359711335656,
-   "segments": [
-    {
-     "end": 6.267,
-     "id": "seg_b69314b0faa541c28e5a33e62cbcd81c",
-     "start": 0.3,
-     "text": "Symptoms start to appear, typically between two to ten days after swallowing the bacteria."
-    },
-    {
-     "end": 12.333,
-     "id": "seg_aef11e3e94bb4be8a3257c8a5844006f",
-     "start": 6.633,
-     "text": "The illness includes fever, abdominal pain, and diarrhea."
-    }
-   ],
-   "usage": {
-    "input_seconds": 12.5
-   },
-   "error": null,
-   "created_at": 1798177255,
-   "completed_at": 1798177286
-  }
- },
- "c02": {
-  "iris.5.glance": {
-   "id": "slrtx_146885261ef54c0bbc5877a75ada79f7",
-   "model": "iris.5.glance",
-   "status": "completed",
-   "text": "Campylobacter can be found anywhere, including in the intestines of both people and animals. The bacteria pass out through feces and spread into the environment.",
-   "confidence": 0.9882313088755116,
-   "segments": [
-    {
-     "end": 8.408,
-     "id": "seg_da3f0e39ef364e26bfb4ba2208f266cc",
-     "start": 0.3,
-     "text": "Campylobacter can be found anywhere, including in the intestines of both people and animals."
-    },
-    {
-     "end": 13.347,
-     "id": "seg_ab47f327856a4a2cbf417dfd886ebff9",
-     "start": 8.575,
-     "text": "The bacteria pass out through feces and spread into the environment."
-    }
-   ],
-   "usage": {
-    "input_seconds": 14.515
-   },
-   "error": null,
-   "created_at": 1798176194,
-   "completed_at": 1798176219
-  },
-  "iris.5.gaze": {
-   "id": "slrtx_2b8770ac48604d71b3c7b183f5ebabaa",
-   "model": "iris.5.gaze",
-   "status": "completed",
-   "text": "Campylobacter can be found anywhere, but it is commonly found in the intestines of both people and animals. The bacteria spread through feces into the environment.",
-   "confidence": 0.9844159808173012,
-   "segments": [
-    {
-     "end": 8.408,
-     "id": "seg_2eb2b77c03714b7797fdd35ab2389e00",
-     "start": 0.3,
-     "text": "Campylobacter can be found anywhere, but it is commonly found in the intestines of both people and animals."
-    },
-    {
-     "end": 13.347,
-     "id": "seg_67a5c2e248594e43a4e2063a3831aee4",
-     "start": 8.575,
-     "text": "The bacteria spread through feces into the environment."
-    }
-   ],
-   "usage": {
-    "input_seconds": 14.515
-   },
-   "error": null,
-   "created_at": 1798177215,
-   "completed_at": 1798177242
-  },
-  "iris.5.glimpse": {
-   "id": "slrtx_32a882341f864d4cba06fd11722afe3a",
-   "model": "iris.5.glimpse",
-   "status": "completed",
-   "text": "Opportunistic bacteria can be found anywhere, including in the intestines of both people and animals, and they can be spread through feces and the environment.",
-   "confidence": 0.8032823979110117,
-   "segments": [
-    {
-     "end": 13.347,
-     "id": "seg_24766738ab364b269bd082a2c8926b17",
-     "start": 0.3,
-     "text": "Opportunistic bacteria can be found anywhere, including in the intestines of both people and animals, and they can be spread through feces and the environment."
-    }
-   ],
-   "usage": {
-    "input_seconds": 14.515
-   },
-   "error": null,
-   "created_at": 1798177226,
-   "completed_at": 1798177250
-  },
-  "slr.4.md": {
-   "id": "slrtx_ac6f8d6588aa4ebeb541d51fb0ad599d",
-   "model": "slr.4.md",
-   "status": "failed",
-   "text": null,
-   "confidence": null,
-   "segments": [],
-   "usage": null,
-   "error": {
-    "code": "processing_failed",
-    "message": "The input could not be processed. Check that it is supported media with the content this endpoint expects.",
-    "param": null,
-    "type": "invalid_request_error"
-   },
-   "created_at": 1798177227,
-   "completed_at": 1798177258
   }
  },
  "h02-hands-cut": {
@@ -650,20 +629,6 @@
    "error": null,
    "created_at": 1798177357,
    "completed_at": 1798177380
-  },
-  "slr.4.md": {
-   "id": "slrtx_892a0dd27f374934a8dcf685c8c967cc",
-   "model": "slr.4.md",
-   "status": "completed",
-   "text": "",
-   "confidence": null,
-   "segments": [],
-   "usage": {
-    "input_seconds": 9.7
-   },
-   "error": null,
-   "created_at": 1798177357,
-   "completed_at": 1798177370
   }
  },
  "h01-dark": {
@@ -708,39 +673,6 @@
    "error": null,
    "created_at": 1798177334,
    "completed_at": 1798177356
-  },
-  "slr.4.md": {
-   "id": "slrtx_51c53d5f1455439fa1c50c8d106e5045",
-   "model": "slr.4.md",
-   "status": "completed",
-   "text": "I'm glad to see you're doing well. Water is important. I'm sorry. I'm not going to do that.",
-   "confidence": 0.7455289548603522,
-   "segments": [
-    {
-     "end": 2.933,
-     "id": "seg_628e339a75f44aa08a919150b10e51cd",
-     "start": 0.3,
-     "text": "I'm glad to see you're doing well. Water is important."
-    },
-    {
-     "end": 7.033,
-     "id": "seg_7321c80613614ceeac5cdf1700192695",
-     "start": 3.6,
-     "text": "I'm sorry."
-    },
-    {
-     "end": 11.567,
-     "id": "seg_5543bdc4125240f5bd2756b97924a570",
-     "start": 9.467,
-     "text": "I'm not going to do that."
-    }
-   ],
-   "usage": {
-    "input_seconds": 12.4
-   },
-   "error": null,
-   "created_at": 1798177340,
-   "completed_at": 1798177363
   }
  },
  "h05-blur": {
@@ -785,20 +717,6 @@
    "error": null,
    "created_at": 1798177414,
    "completed_at": 1798177434
-  },
-  "slr.4.md": {
-   "id": "slrtx_9e75af2d6ea54a3bb2d4150688cb2216",
-   "model": "slr.4.md",
-   "status": "completed",
-   "text": "",
-   "confidence": null,
-   "segments": [],
-   "usage": {
-    "input_seconds": 12.5
-   },
-   "error": null,
-   "created_at": 1798177422,
-   "completed_at": 1798177433
   }
  }
 }

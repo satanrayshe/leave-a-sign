@@ -5,9 +5,10 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { getDesk, getDeskByLine, type Desk } from "./desk";
+import { DEFAULT_MODEL, getDesk, getDeskByLine, READBACK_MODEL, type Desk } from "./desk";
 import { randomId } from "./ids";
-import { LIMITS, spend } from "./limits";
+import { assertBudget } from "./budget";
+import { LIMITS, spend, type Billable } from "./limits";
 import { nextModel } from "./pipeline/ladder";
 import { createReplay } from "./replay";
 import { sampleById, SAMPLES } from "./samples";
@@ -51,6 +52,14 @@ export function ctx(visitor: string, origin: string): Ctx {
   return { store: getStore(), api: getApi(), visitor, origin, now: Date.now };
 }
 
+const replay = createReplay();
+
+/** Every live, billable call passes here first: the spending cap, then the visitor's daily count. */
+async function charge(c: Ctx, kind: Billable): Promise<void> {
+  await assertBudget(c.api, c.now());
+  await spend(c.store, kind, c.visitor, c.now());
+}
+
 const MIME_EXT: Record<string, string> = { "video/webm": "webm", "video/mp4": "mp4", "video/quicktime": "mov" };
 const threadPrefix = (deskId: string, threadId?: string) => `desks/${deskId}/threads/${threadId ? `${threadId}/` : ""}`;
 
@@ -71,13 +80,13 @@ const table = recorded as unknown as Record<string, Record<string, Recorded>>;
 export function seededEvents(desk: Desk): ThreadEvent[] {
   const out: ThreadEvent[] = [];
   SAMPLES.filter((s) => s.seeded).forEach((s, i) => {
-    const r = table[s.id]?.["iris.5.glance"];
+    const r = table[s.id]?.[DEFAULT_MODEL] ?? table[s.id]?.["iris.5.glance"];
     if (!r || r.status !== "completed") return;
     const threadId = `sample-${s.id}`;
     const at = desk.createdAt - (i + 1) * 47 * 60_000;
     out.push(
       { type: "thread.created", at, threadId, lineId: desk.lineId, from: { name: `Sample: ${s.title}`, contact: "" }, source: "sample", media: { path: `/samples/${s.id}.mp4`, bundled: true, mime: "video/mp4" }, sample: s },
-      { type: "translation.requested", at: at + 1000, threadId, jobId: `seed-${s.id}`, model: r.model, hint: false },
+      { type: "translation.requested", at: at + 1000, threadId, jobId: `seed-${s.id}`, model: r.model, hint: false, recorded: true },
       { type: "translation.completed", at: at + 28_000, threadId, jobId: `seed-${s.id}`, model: r.model, text: r.text ?? "", confidence: r.confidence, segments: r.segments, inputSeconds: r.usage?.input_seconds ?? null },
       { type: "signer.sent", at: at + 55_000, threadId, text: r.text ?? "", edited: false, note: "" },
     );
@@ -130,6 +139,8 @@ export interface StartInput {
   mime?: string;
   bytes?: number;
   sampleId?: string;
+  /** For a sample: call the live API instead of looking up the recorded response. */
+  live?: boolean;
 }
 
 export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promise<{ threadId: string; upload: UploadTarget | null }> {
@@ -140,7 +151,7 @@ export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promis
   if (input.source === "sample") {
     const sample = sampleById(input.sampleId ?? "");
     if (!sample) throw new HttpError(400, "Unknown sample clip.");
-    await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: "sample", media: { path: `/samples/${sample.id}.mp4`, bundled: true, mime: "video/mp4" }, sample });
+    await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: "sample", media: { path: `/samples/${sample.id}.mp4`, bundled: true, mime: "video/mp4" }, sample, live: Boolean(input.live) });
     return { threadId, upload: null };
   }
 
@@ -168,8 +179,17 @@ async function signSpeakInput(c: Ctx, thread: Thread): Promise<MediaInput> {
   return { data: bytes.toString("base64"), mime_type: thread.media.mime };
 }
 
+/** Bundled samples answer with their recorded IRIS 5 response unless the visitor asked for a live run. */
+const usesRecording = (thread: Thread) => Boolean(thread.sample?.id) && !thread.live;
+
 async function requestTranslation(c: Ctx, desk: Desk, thread: Thread, model: string): Promise<void> {
-  await spend(c.store, "translate", c.visitor, c.now());
+  const recorded = usesRecording(thread);
+  if (recorded) {
+    const job = await replay.createTranslation({ model, input: { url: "" }, metadata: { sample: thread.sample?.id }, idempotencyKey: thread.id });
+    await append(c, desk.deskId, { type: "translation.requested", at: c.now(), threadId: thread.id, jobId: job.id, model: job.model, hint: false, recorded: true });
+    return;
+  }
+  await charge(c, "translate");
   const hint = desk.vocabulary ? `${desk.name}. ${desk.vocabulary}` : "";
   const job = await c.api.createTranslation({
     model,
@@ -191,7 +211,7 @@ export async function advanceThread(c: Ctx, desk: Desk, threadId: string): Promi
 
   let changed = false;
   for (const attempt of thread.attempts.filter((a) => a.outcome === "running")) {
-    const job = await c.api.getTranslation(attempt.jobId);
+    const job = await (attempt.recorded ? replay : c.api).getTranslation(attempt.jobId);
     if (job.status === "completed") {
       await append(c, desk.deskId, { type: "translation.completed", at: c.now(), threadId, jobId: job.id, model: attempt.model, text: job.text ?? "", confidence: job.confidence, segments: job.segments, inputSeconds: job.usage?.input_seconds ?? null });
       changed = true;
@@ -229,7 +249,7 @@ export async function sendThread(c: Ctx, desk: Desk, threadId: string, input: { 
 }
 
 async function generate(c: Ctx, desk: Desk, text: string, key: string): Promise<string> {
-  await spend(c.store, "generate", c.visitor, c.now());
+  await charge(c, "generate");
   const job = await c.api.createGeneration({ model: "slg.3.md", text: text.slice(0, 1500), avatar: desk.avatar, idempotencyKey: key });
   return job.id;
 }
@@ -313,6 +333,31 @@ export async function reply(c: Ctx, desk: Desk, threadId: string, text: string, 
   return { thread: await loadThread(c, desk, threadId), aslError };
 }
 
+/**
+ * Reads an ASL reply video back with IRIS 5. Called by the desk page until it settles:
+ * it starts the job once the avatar video exists, then collects the result.
+ */
+export async function readBack(c: Ctx, desk: Desk, threadId: string, replyId: string): Promise<Thread> {
+  const thread = await loadThread(c, desk, threadId);
+  const r = thread.replies.find((x) => x.id === replyId);
+  if (!r) throw new HttpError(404, "This reply does not exist.");
+  if (!r.genId || r.readback?.state === "done" || r.readback?.state === "failed") return thread;
+
+  if (r.readback?.state === "running") {
+    const job = await c.api.getTranslation(r.readback.jobId);
+    if (job.status === "queued" || job.status === "in_progress") return thread;
+    await append(c, desk.deskId, { type: "readback.finished", at: c.now(), threadId, replyId, text: job.status === "completed" ? job.text : null, confidence: job.confidence });
+    return loadThread(c, desk, threadId);
+  }
+
+  const video = await c.api.getGeneration(r.genId);
+  if (video.status !== "completed" || !video.output?.url) return thread;
+  await charge(c, "translate");
+  const job = await c.api.createTranslation({ model: READBACK_MODEL, input: { url: video.output.url }, idempotencyKey: `readback-${replyId}` });
+  await append(c, desk.deskId, { type: "readback.requested", at: c.now(), threadId, replyId, jobId: job.id, model: READBACK_MODEL });
+  return loadThread(c, desk, threadId);
+}
+
 export async function deleteThread(c: Ctx, desk: Desk, threadId: string): Promise<void> {
   const thread = await loadThread(c, desk, threadId);
   if (threadId.startsWith("sample-")) {
@@ -347,7 +392,7 @@ export function signerView(thread: Thread, media: string) {
     sample: thread.sample ?? null,
     media,
     attempts: thread.attempts.map((a) => ({ model: a.model, outcome: a.outcome })),
-    translation: thread.translation ? { text: thread.translation.text, model: thread.translation.model, confidence: thread.translation.confidence, sentences: thread.translation.sentences } : null,
+    translation: thread.translation ? { text: thread.translation.text, model: thread.translation.model, confidence: thread.translation.confidence, sentences: thread.translation.sentences, recorded: thread.translation.recorded } : null,
     gate: thread.gate ?? null,
     details: thread.triage.details,
     needsLiveHelp: thread.triage.needsLiveHelp,

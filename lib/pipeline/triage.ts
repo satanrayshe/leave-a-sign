@@ -7,7 +7,7 @@ export type Topic = "appointment" | "billing" | "prescription" | "order" | "repa
 export type Urgency = "emergency" | "today" | "routine";
 
 export interface Detail {
-  kind: "time" | "date" | "money" | "phone" | "amount" | "number";
+  kind: "email" | "link" | "time" | "date" | "money" | "phone" | "amount" | "number";
   text: string;
   index: number;
 }
@@ -58,12 +58,14 @@ const TOPIC_WORDS: Array<[Topic, RegExp]> = [
   ["question", /\?|\b(what|when|where|how|why|who|can you|could you|do you)\b/i],
 ];
 
-const EMERGENCY = /\b(emergency|can(?:no|')t breathe|not breathing|chest pain|unconscious|overdos\w*|suicid\w*|kill myself|heavy bleeding|bleeding (?:a lot|badly)|gas leak|smell(?:s|ing)? gas|fire|stroke|seizure|911)\b/i;
+const EMERGENCY = /\b(emergency|can(?:no|')t breathe|not breathing|chest pain|unconscious|overdos\w*|suicid\w*|kill myself|heavy bleeding|bleeding (?:a lot|badly)|gas leak|smell(?:s|ing)? gas|fire|stroke|seizure|911|help (?:me )?(?:right )?now)\b/i;
 const TODAY = /\b(urgent\w*|asap|as soon as possible|right away|right now|immediately|today|tonight|this morning|this afternoon|ran out|run out|out of (?:my )?(?:medication|medicine|pills|insulin)|locked out|no heat|no water|getting worse|severe)\b/i;
 
 const DETAIL_PATTERNS: Array<[Detail["kind"], RegExp]> = [
   ["phone", /(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/g],
   ["money", /\$\s?\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:dollars?|cents?)\b/gi],
+  ["email", /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g],
+  ["link", /\b(?:https?:\/\/|www\.)[\w-]+(?:\.[\w-]+)+(?:\/[^\s,;)]*)?|\b[\w-]+\.(?:gov|com|org|net|edu)\b/gi],
   ["time", /\b\d{1,2}(?::\d{2})?\s?(?:a\.m\.|p\.m\.|am\b|pm\b)|\b\d{1,2}:\d{2}\b|\b(?:noon|midnight)\b|\bfrom \d{1,2} to \d{1,2}\b/gi],
   ["date", /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:tomorrow|yesterday|next week|this week|last week)\b|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? \d{1,2}(?:st|nd|rd|th)?\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/gi],
   ["amount", /\b\d+(?:\.\d+)?\s?(?:mg|ml|mcg|degrees?|°\s?[FC]?|percent|%|hours?|minutes?|days?|weeks?|months?|years?|times?|tablets?|pills?)\b/gi],

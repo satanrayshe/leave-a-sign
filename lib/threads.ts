@@ -2,6 +2,7 @@
  * A thread is never stored as a record. It is rebuilt from an append-only list of
  * events, which doubles as the audit trail the desk sees.
  */
+import { missingDetails } from "./pipeline/readback";
 import type { Segment } from "./signspeak";
 import { gate, type GateResult } from "./pipeline/gate";
 import { toSentences, sentencesToText, type Sentence } from "./pipeline/postprocess";
@@ -24,6 +25,10 @@ export interface SampleInfo {
   licence: string;
   page: string;
   note?: string;
+  /** "avatar": computer-generated signing from a script we wrote. "person": a real signer. */
+  signer?: "avatar" | "person";
+  /** The English script an avatar clip was generated from. */
+  script?: string;
 }
 
 interface Base {
@@ -33,8 +38,8 @@ interface Base {
 }
 
 export type ThreadEvent =
-  | (Base & { type: "thread.created"; lineId: string; from: { name: string; contact: string }; source: "camera" | "upload" | "sample"; media: MediaRef; sample?: SampleInfo })
-  | (Base & { type: "translation.requested"; jobId: string; model: string; hint: boolean })
+  | (Base & { type: "thread.created"; lineId: string; from: { name: string; contact: string }; source: "camera" | "upload" | "sample"; media: MediaRef; sample?: SampleInfo; live?: boolean })
+  | (Base & { type: "translation.requested"; jobId: string; model: string; hint: boolean; recorded?: boolean })
   | (Base & { type: "translation.completed"; jobId: string; model: string; text: string; confidence: number | null; segments: Segment[]; inputSeconds: number | null })
   | (Base & { type: "translation.failed"; jobId: string; model: string; code: string; message: string })
   | (Base & { type: "signer.sent"; text: string; edited: boolean; note: string; name?: string })
@@ -44,6 +49,8 @@ export type ThreadEvent =
   | (Base & { type: "desk.status"; status: DeskStatus })
   | (Base & { type: "desk.note"; text: string })
   | (Base & { type: "desk.replied"; replyId: string; text: string; genId: string | null })
+  | (Base & { type: "readback.requested"; replyId: string; jobId: string; model: string })
+  | (Base & { type: "readback.finished"; replyId: string; text: string | null; confidence: number | null })
   | (Base & { type: "signer.read"; replyId: string })
   | (Base & { type: "thread.deleted" });
 
@@ -54,6 +61,8 @@ export interface Attempt {
   model: string;
   outcome: AttemptOutcome;
   hint: boolean;
+  /** True when the answer is a recorded IRIS 5 response for a bundled sample, not a new call. */
+  recorded: boolean;
   requestedAt: number;
   finishedAt?: number;
   text?: string;
@@ -70,6 +79,8 @@ export interface Reply {
   /** Sign-Speak generation id for the signing-avatar video, if one was requested. */
   genId: string | null;
   readAt?: number;
+  /** IRIS 5's translation of the ASL reply video, to check that the signed version carries the details. */
+  readback?: { state: "running" | "done" | "failed"; jobId: string; model: string; text?: string; confidence?: number | null; missing?: string[] };
 }
 
 export interface TimelineItem {
@@ -88,9 +99,11 @@ export interface Thread {
   source: "camera" | "upload" | "sample";
   media: MediaRef;
   sample?: SampleInfo;
+  /** A sample that the visitor asked to run on the live API. */
+  live: boolean;
   attempts: Attempt[];
   /** The attempt whose result is being used, once one has produced text. */
-  translation?: { model: string; confidence: number | null; inputSeconds: number | null; sentences: Sentence[]; text: string; rawText: string };
+  translation?: { model: string; confidence: number | null; inputSeconds: number | null; sentences: Sentence[]; text: string; rawText: string; recorded: boolean };
   gate?: GateResult;
   /** translating: a job is running. review: waiting for the signer. sent: at the desk. */
   stage: "translating" | "review" | "sent";
@@ -125,6 +138,7 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
     source: first.source,
     media: first.media,
     sample: first.sample,
+    live: Boolean(first.live),
     attempts: [],
     stage: "translating",
     corrections: {},
@@ -146,14 +160,14 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
         break;
       case "translation.requested":
         if (!t.attempts.some((a) => a.jobId === e.jobId)) {
-          t.attempts.push({ jobId: e.jobId, model: e.model, outcome: "running", hint: e.hint, requestedAt: e.at });
-          t.timeline.push({ at: e.at, who: "system", label: `Sent to ${e.model}`, detail: e.hint ? "with the desk's vocabulary hint" : undefined });
+          t.attempts.push({ jobId: e.jobId, model: e.model, outcome: "running", hint: e.hint, recorded: Boolean(e.recorded), requestedAt: e.at });
+          t.timeline.push({ at: e.at, who: "system", label: e.recorded ? `Recorded ${e.model} response looked up` : `Sent to ${e.model}`, detail: e.hint ? "with the desk's vocabulary hint" : undefined });
         }
         break;
       case "translation.completed": {
         const a = t.attempts.find((x) => x.jobId === e.jobId);
         if (!a || a.outcome !== "running") break;
-        Object.assign(a, { outcome: e.text.trim() ? "ok" : "empty", finishedAt: e.at, text: e.text, confidence: e.confidence, segments: e.segments, inputSeconds: e.inputSeconds });
+        Object.assign(a, { model: e.model, outcome: e.text.trim() ? "ok" : "empty", finishedAt: e.at, text: e.text, confidence: e.confidence, segments: e.segments, inputSeconds: e.inputSeconds });
         t.timeline.push({ at: e.at, who: "system", label: e.text.trim() ? `${e.model} translated it` : `${e.model} recognized nothing`, detail: e.text.trim() ? `confidence ${pct(e.confidence)}` : undefined });
         break;
       }
@@ -198,6 +212,21 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
           t.timeline.push({ at: e.at, who: "desk", label: e.genId ? "Reply sent with ASL video" : "Reply sent as text" });
         }
         break;
+      case "readback.requested": {
+        const r = t.replies.find((x) => x.id === e.replyId);
+        if (r && !r.readback) r.readback = { state: "running", jobId: e.jobId, model: e.model };
+        break;
+      }
+      case "readback.finished": {
+        const r = t.replies.find((x) => x.id === e.replyId);
+        if (r?.readback?.state === "running") {
+          const text = (e.text ?? "").trim();
+          const missing = text ? missingDetails(r.text, text) : [];
+          r.readback = text ? { ...r.readback, state: "done", text, confidence: e.confidence, missing } : { ...r.readback, state: "failed" };
+          t.timeline.push({ at: e.at, who: "system", label: !text ? "The ASL reply could not be read back" : missing.length ? "Read-back of the ASL reply is missing details" : "Read-back of the ASL reply matches", detail: missing.length ? missing.join(", ") : undefined });
+        }
+        break;
+      }
       case "signer.read": {
         const r = t.replies.find((x) => x.id === e.replyId);
         if (r && !r.readAt) {
@@ -217,13 +246,14 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
   if (good) {
     const sentences = toSentences(good.segments ?? []);
     const text = sentences.length ? sentencesToText(sentences) : (good.text ?? "").trim();
-    t.translation = { model: good.model, confidence: good.confidence ?? null, inputSeconds: good.inputSeconds ?? null, sentences, text, rawText: good.text ?? "" };
+    t.translation = { model: good.model, confidence: good.confidence ?? null, inputSeconds: good.inputSeconds ?? null, sentences, text, rawText: good.text ?? "", recorded: good.recorded };
     t.gate = gate({ status: "completed", text, confidence: good.confidence ?? null, durationSec: good.inputSeconds, segments: good.segments ?? [], secondOpinion: t.attempts.indexOf(good) > 0 });
   } else if (!running && t.attempts.length > 0) {
     const last = t.attempts[t.attempts.length - 1];
     t.gate = gate({ status: last.outcome === "failed" ? "failed" : "completed", text: "", confidence: null, segments: [] });
     // Replay mode has its own, more useful explanation than "the job failed".
     if (last.error?.code === "replay_mode") t.gate.reasons = [{ code: "job_failed", message: last.error.message }];
+    if (last.error?.code === "unsupported_media") t.gate.reasons = [{ code: "job_failed", message: "This video file could not be opened. Record it again here, or upload an MP4 file." }];
   }
 
   t.stage = t.sent ? "sent" : good || (!running && t.attempts.length > 0) ? "review" : "translating";

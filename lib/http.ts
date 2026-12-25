@@ -1,4 +1,5 @@
 import { hashIp } from "./ids";
+import { BudgetError } from "./budget";
 import { LimitError } from "./limits";
 import { ctx, HttpError, type Ctx } from "./service";
 import { SignSpeakError } from "./signspeak";
@@ -17,6 +18,7 @@ export async function respond(fn: () => Promise<unknown>): Promise<Response> {
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.message }, e.status);
     if (e instanceof LimitError) return json({ error: e.message, limit: e.kind }, 429);
+    if (e instanceof BudgetError) return json({ error: e.message, limit: "credit" }, 429);
     if (e instanceof SignSpeakError) {
       if (e.code === "insufficient_credits" || e.code === "quota_exceeded") return json({ error: "This demo has used up its Sign-Speak credit. The sample messages still work.", limit: "credit" }, 429);
       if (e.code === "replay_mode") return json({ error: e.message }, 403);

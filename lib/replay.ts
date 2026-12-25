@@ -9,6 +9,8 @@ import { SignSpeakError, type SignGeneration, type SignSpeak, type SignTranslati
 type Recorded = Pick<SignTranslation, "id" | "model" | "status" | "text" | "confidence" | "segments" | "usage" | "error" | "created_at" | "completed_at">;
 const table = recorded as unknown as Record<string, Record<string, Recorded>>;
 
+const FALLBACK = ["iris.5.gaze", "iris.5.glance", "iris.5.glimpse"];
+
 const NEEDS_KEY = "Replay mode: set SIGN_SPEAK_API_KEY to translate your own videos.";
 
 function shape(id: string, r: Recorded | undefined, model: string): SignTranslation {
@@ -23,7 +25,9 @@ export function createReplay(): SignSpeak {
   return {
     async createTranslation(args) {
       const sample = String(args.metadata?.sample ?? "none");
-      return shape(`replay__${sample}__${args.model}`, table[sample]?.[args.model], args.model);
+      // If this clip was never run on the requested model, answer with a model it was run on.
+      const model = table[sample]?.[args.model] ? args.model : (FALLBACK.find((m) => table[sample]?.[m]) ?? args.model);
+      return shape(`replay__${sample}__${model}`, table[sample]?.[model], model);
     },
     async getTranslation(id) {
       const [, sample, model] = id.split("__");

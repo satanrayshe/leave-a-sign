@@ -14,8 +14,9 @@ import { api, clock, download } from "@/lib/client";
 import type { Desk } from "@/lib/desk";
 import { toSrt, toVtt } from "@/lib/export";
 import { checkPlainLanguage } from "@/lib/pipeline/plain";
-import { TOPIC_LABEL, type Detail, type Topic, type Urgency } from "@/lib/pipeline/triage";
+import { findDetails, TOPIC_LABEL, type Detail, type Topic, type Urgency } from "@/lib/pipeline/triage";
 import type { DeskThread } from "@/lib/service";
+import { SampleCredit } from "@/components/app/sample-credit";
 import type { DeskStatus } from "@/lib/threads";
 import { cn } from "@/lib/utils";
 
@@ -248,7 +249,10 @@ export function ThreadPane({ deskId, desk, thread, replay, onChange, onDeleted }
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-muted-foreground">Translated by</dt>
-              <dd className="font-medium">{thread.translation?.model ?? "Not translated"}</dd>
+              <dd className="text-right font-medium">
+                {thread.translation?.model ?? "Not translated"}
+                {thread.translation?.recorded && <span className="block text-xs font-normal text-muted-foreground">recorded response</span>}
+              </dd>
             </div>
             {thread.attempts.length > 1 && (
               <div className="flex items-center justify-between gap-2">
@@ -257,14 +261,7 @@ export function ThreadPane({ deskId, desk, thread, replay, onChange, onDeleted }
               </div>
             )}
           </dl>
-          {thread.sample && (
-            <p className="mt-3 rounded-lg bg-muted p-2.5 text-xs leading-relaxed text-muted-foreground">
-              Sample clip from “{thread.sample.title}”, {thread.sample.publisher}. {thread.sample.licence}. {thread.sample.note}{" "}
-              <a href={thread.sample.page} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                Source
-              </a>
-            </p>
-          )}
+          {thread.sample && <SampleCredit sample={thread.sample} />}
         </div>
 
         <div className="min-w-0">
@@ -387,7 +384,10 @@ export function ThreadPane({ deskId, desk, thread, replay, onChange, onDeleted }
                 </p>
                 <div className="mt-2 grid gap-4 sm:grid-cols-[minmax(0,15rem)_1fr]">
                   {r.genId && <AslVideo genId={r.genId} />}
-                  <p className="text-base leading-relaxed">{r.text}</p>
+                  <div className="min-w-0">
+                    <p className="text-base leading-relaxed">{r.text}</p>
+                    {r.genId && <ReadBack deskId={deskId} threadId={thread.id} reply={r} onChange={onChange} />}
+                  </div>
                 </div>
               </li>
             ))}
@@ -542,5 +542,63 @@ function Composer({ onSend, disabled, replay }: { onSend: (text: string, asl: bo
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * The ASL reply video, translated back to English by IRIS 5. It shows staff what the
+ * signed version of their reply says, and whether its days, times and numbers survived.
+ */
+function ReadBack({ deskId, threadId, reply, onChange }: { deskId: string; threadId: string; reply: DeskThread["replies"][number]; onChange: (t: DeskThread) => void }) {
+  const state = reply.readback?.state;
+  const settled = state === "done" || state === "failed";
+  const [problem, setProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (settled || problem) return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      try {
+        const res = await api<{ thread: DeskThread }>(`/api/desks/${deskId}/threads/${threadId}`, { body: { action: "readback", replyId: reply.id } });
+        if (stop) return;
+        const next = res.thread.replies.find((x) => x.id === reply.id)?.readback?.state;
+        if (next !== state) onChange(res.thread);
+        if (next !== "done" && next !== "failed") timer = setTimeout(tick, 4000);
+      } catch (e) {
+        if (!stop) setProblem(e instanceof Error ? e.message : "The read-back could not be run.");
+      }
+    };
+    timer = setTimeout(tick, 3000);
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [deskId, threadId, reply.id, state, settled, problem, onChange]);
+
+  const rb = reply.readback;
+  if (problem || state === "failed") return <p className="mt-3 text-sm text-muted-foreground">{problem ?? "IRIS 5 could not read the ASL video back. The text reply was sent as written."}</p>;
+  if (!rb || rb.state === "running")
+    return (
+      <div className="mt-3" role="status">
+        <p className="text-sm text-muted-foreground">IRIS 5 is reading the ASL video back, to check it says the same thing…</p>
+        <div className="shimmer mt-2 h-5 w-4/5 rounded" aria-hidden />
+      </div>
+    );
+  const missing = rb.missing ?? [];
+  return (
+    <div className={cn("pop mt-3 rounded-lg border p-3 text-sm", missing.length ? "border-flag bg-flag-wash" : "border-line bg-muted/60")}>
+      <p className="font-semibold">{missing.length ? "The ASL video may not carry every detail" : "Read back by IRIS 5"}</p>
+      <p className="mt-1 leading-relaxed">“{rb.text}”</p>
+      {missing.length ? (
+        <p className="mt-1.5 text-flag-ink">
+          Not found in the read-back: <strong>{missing.join(", ")}</strong>. The text reply is correct as you wrote it. Shorter sentences usually sign more clearly.
+        </p>
+      ) : (
+        <p className="mt-1.5 inline-flex items-center gap-1.5 text-ok">
+          <Check aria-hidden className="size-3.5" /> {findDetails(reply.text).length ? "Days, times and numbers came back the same." : "The signed reply reads back as expected."}
+        </p>
+      )}
+    </div>
   );
 }

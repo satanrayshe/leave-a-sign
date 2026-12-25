@@ -1,7 +1,7 @@
 import { body, contextFor, respond } from "@/lib/http";
 import { isId } from "@/lib/ids";
 import type { Topic, Urgency } from "@/lib/pipeline/triage";
-import { addNote, correctSentence, deleteThread, HttpError, mediaUrl, reply, requireDesk, setStatus, setTriage } from "@/lib/service";
+import { addNote, correctSentence, deleteThread, HttpError, mediaUrl, readBack, reply, requireDesk, setStatus, setTriage } from "@/lib/service";
 import type { DeskStatus } from "@/lib/threads";
 
 type Params = { params: Promise<{ deskId: string; threadId: string }> };
@@ -12,6 +12,7 @@ type Action =
   | { action: "status"; status: DeskStatus }
   | { action: "note"; text: string }
   | { action: "reply"; text: string; asl: boolean }
+  | { action: "readback"; replyId: string }
   | { action: "delete" };
 
 const STATUSES: DeskStatus[] = ["new", "open", "replied", "closed"];
@@ -45,6 +46,8 @@ export async function POST(req: Request, { params }: Params) {
         const r = await reply(c, desk, threadId, String(a.text ?? ""), Boolean(a.asl));
         return { ...(await withMedia(r.thread)), aslError: r.aslError };
       }
+      case "readback":
+        return withMedia(await readBack(c, desk, threadId, String(a.replyId ?? "")));
       case "delete":
         await deleteThread(c, desk, threadId);
         return { deleted: true };

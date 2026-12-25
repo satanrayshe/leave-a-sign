@@ -31,6 +31,7 @@ interface Usage {
   replay: boolean;
   you: { translate: number; generate: number; limits: { translate: number; generate: number } };
   everyone: { translate: number; generate: number; limits: { translate: number; generate: number } };
+  credits: { today: number; total: number; dailyLimit: number; totalLimit: number } | null;
   quota: { usedSeconds: number; limitSeconds: number | null; period: string } | null;
 }
 
@@ -412,14 +413,14 @@ function SettingsDialog({ open, onClose, desk, onSaved }: { open: boolean; onClo
   );
 }
 
-function Meter({ label, used, limit }: { label: string; used: number; limit: number | null }) {
+function Meter({ label, used, limit, digits = 0 }: { label: string; used: number; limit: number | null; digits?: number }) {
   const fraction = limit ? Math.min(1, used / limit) : 0;
   return (
     <div>
       <p className="flex justify-between text-sm">
         <span>{label}</span>
         <span className="tabular text-muted-foreground">
-          {Math.round(used)} {limit ? `of ${Math.round(limit)}` : ""}
+          {used.toFixed(digits)} {limit ? `of ${Math.round(limit)}` : ""}
         </span>
       </p>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={limit ?? undefined} aria-valuenow={Math.round(used)}>
@@ -441,7 +442,7 @@ function UsageDialog({ open, onClose, deskId }: { open: boolean; onClose: () => 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Usage</DialogTitle>
-          <DialogDescription>Every translation and every ASL video is a paid Sign-Speak call, so this demo counts them and stops at a daily allowance.</DialogDescription>
+          <DialogDescription>Every live translation and every ASL video is a paid Sign-Speak call. Before each one, this demo asks Sign-Speak how much has been spent and stops at a daily allowance. Sample messages use recorded responses and cost nothing.</DialogDescription>
         </DialogHeader>
         {!usage ? (
           <div className="space-y-4" aria-hidden>
@@ -451,6 +452,8 @@ function UsageDialog({ open, onClose, deskId }: { open: boolean; onClose: () => 
           </div>
         ) : (
           <div className="enter space-y-4">
+            {usage.credits && <Meter label="Sign-Speak credits spent today" used={usage.credits.today} limit={usage.credits.dailyLimit} digits={2} />}
+            {usage.credits && <Meter label="Credits spent in 30 days, tests included" used={usage.credits.total} limit={usage.credits.totalLimit} digits={1} />}
             <Meter label="Your translations today" used={usage.you.translate} limit={usage.you.limits.translate} />
             <Meter label="Your ASL videos today" used={usage.you.generate} limit={usage.you.limits.generate} />
             <Meter label="All visitors: translations today" used={usage.everyone.translate} limit={usage.everyone.limits.translate} />

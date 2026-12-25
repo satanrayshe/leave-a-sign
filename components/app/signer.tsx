@@ -13,6 +13,7 @@ import { Confidence } from "@/components/app/confidence";
 import { Recorder, type Recording } from "@/components/app/recorder";
 import { api, ApiProblem, clock, putWithProgress } from "@/lib/client";
 import { enlargeIfSmall } from "@/lib/enlarge";
+import { SampleCredit } from "@/components/app/sample-credit";
 import type { Sample } from "@/lib/samples";
 import type { SignerThread } from "@/lib/service";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
   const [upload, setUpload] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [enlarging, setEnlarging] = useState<number | null>(null);
+  const [liveSamples, setLiveSamples] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { mine, add } = useMine(lineId);
 
@@ -132,7 +134,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
     setBusy(true);
     try {
       const res = await api<{ threadId: string; upload: { url: string; headers: Record<string, string> } | null }>(`/api/lines/${lineId}/threads`, {
-        body: { source, mime: payload.mime, bytes: payload.blob?.size, sampleId: payload.sampleId },
+        body: { source, mime: payload.mime, bytes: payload.blob?.size, sampleId: payload.sampleId, live: source === "sample" && liveSamples },
       });
       add(res.threadId);
       if (res.upload && payload.blob) {
@@ -218,21 +220,37 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
               <h2 id="samples-h" className="text-base font-semibold">
                 No camera, or you do not sign? Send a sample clip.
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">Real signers, from public-domain USDA food-safety videos. Each one goes through the {line.replay ? "recorded" : "live"} translation.</p>
-              <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {line.samples.map((s) => (
-                  <li key={s.id}>
-                    <button type="button" disabled={busy} onClick={() => start("sample", { sampleId: s.id })} className="group block w-full rounded-xl text-left transition-transform duration-[var(--t-press)] active:scale-[0.98] disabled:opacity-60">
-                      <span className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-muted ring-1 ring-border">
-                        <video src={`/samples/${s.id}.mp4#t=2`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden tabIndex={-1} />
-                        <span className="tabular absolute bottom-1 right-1 rounded bg-foreground/80 px-1.5 py-0.5 text-[0.7rem] font-medium text-primary-foreground">{s.seconds}s</span>
-                      </span>
-                      <span className="mt-1.5 block text-sm font-semibold leading-snug group-hover:underline">{s.title}</span>
-                      <span className="block text-xs leading-snug text-muted-foreground">{s.shows}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-1 text-sm text-muted-foreground">Each one shows the answer IRIS 5 gave when we ran it. Your own recordings always go to the live API.</p>
+              {!line.replay && (
+                <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-sm">
+                  <input type="checkbox" checked={liveSamples} onChange={(e) => setLiveSamples(e.target.checked)} className="size-4 accent-[var(--primary)]" />
+                  Run the sample on the live API instead (uses the demo&apos;s daily allowance)
+                </label>
+              )}
+              {(["avatar", "person"] as const).map((kind) => (
+                <div key={kind} className="mt-4">
+                  <h3 className="text-sm font-semibold">{kind === "avatar" ? "Everyday messages" : "Real signers"}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {kind === "avatar" ? "Written by us and signed by the Sign-Speak avatar. No person appears in these." : "From public-domain USDA food-safety videos. Three were darkened, cropped or blurred by us."}
+                  </p>
+                  <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {line.samples
+                      .filter((s) => (s.signer ?? "person") === kind)
+                      .map((s) => (
+                        <li key={s.id}>
+                          <button type="button" disabled={busy} onClick={() => start("sample", { sampleId: s.id })} className="group block w-full rounded-xl text-left transition-transform duration-[var(--t-press)] active:scale-[0.98] disabled:opacity-60">
+                            <span className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-muted ring-1 ring-border">
+                              <video src={`/samples/${s.id}.mp4#t=${kind === "avatar" ? 1 : 2}`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden tabIndex={-1} />
+                              <span className="tabular absolute bottom-1 right-1 rounded bg-foreground/80 px-1.5 py-0.5 text-[0.7rem] font-medium text-primary-foreground">{s.seconds}s</span>
+                            </span>
+                            <span className="mt-1.5 block text-sm font-semibold leading-snug group-hover:underline">{s.title}</span>
+                            <span className="block text-xs leading-snug text-muted-foreground">{s.shows}</span>
+                          </button>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))}
             </section>
           )}
 
@@ -516,6 +534,9 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
       <h1 className="text-2xl font-bold">This is what we understood</h1>
       <p className="mt-1 text-muted-foreground">Nothing has been sent yet. Check it first.</p>
 
+      <video src={thread.media} controls playsInline muted className="mt-4 aspect-[16/9] w-full max-w-sm rounded-xl bg-foreground object-cover" aria-label="Your recording" />
+      {thread.sample && <SampleCredit sample={thread.sample} />}
+
       <div className={cn("mt-4 rounded-2xl border-2 bg-card p-5", check ? "border-flag" : "border-teal")}>
         {editing ? (
           <>
@@ -529,7 +550,10 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         )}
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-sm text-muted-foreground">
           <Confidence value={translation.confidence} className="text-foreground" />
-          <span>{modelName(translation.model)}</span>
+          <span>
+            {modelName(translation.model)}
+            {translation.recorded && ", recorded response"}
+          </span>
           {thread.attempts.length > 1 && <span>second attempt</span>}
         </div>
       </div>
