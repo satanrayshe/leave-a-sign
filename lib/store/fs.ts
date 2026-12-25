@@ -39,8 +39,11 @@ export function createFsStore(root: string): Store {
         const text = await current(p);
         if ((text === null ? null : tagOf(text)) !== tag) throw new Conflict();
         const next = JSON.stringify(value);
+        // Written beside the target and renamed over it, so a stop half-way leaves the old file whole.
         await fs.mkdir(path.dirname(abs(p)), { recursive: true });
-        await fs.writeFile(abs(p), next);
+        const tmp = `${abs(p)}.${process.pid}.tmp`;
+        await fs.writeFile(tmp, next);
+        await fs.rename(tmp, abs(p));
         return tagOf(next);
       });
     },

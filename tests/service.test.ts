@@ -8,7 +8,7 @@ import { delayAfter, nextCheck } from "@/lib/watch";
 import { strongTag } from "@/lib/store/blob";
 import { createMemoryStore } from "@/lib/store/memory";
 import { withStandby } from "@/lib/store/standby";
-import { mutate, StorageDown, type Store } from "@/lib/store/types";
+import { mutate, StorageDown, type Doc, type Store } from "@/lib/store/types";
 import { BUDGET, dailyAllowance } from "@/lib/budget";
 import { LIMITS, LimitError, spend, usageToday } from "@/lib/limits";
 import { createReplay } from "@/lib/replay";
@@ -739,8 +739,8 @@ describe("when storage refuses requests", () => {
     const c: svc.Ctx = { store, api: createReplay(), visitor: "v", origin: "http://localhost", now: tick };
     const desk = await createDesk(store, tick());
     await expect(svc.startThread(c, desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 })).rejects.toBeInstanceOf(StorageDown);
-    await expect(svc.requireDesk(c, "adeskfrombefore00000")).rejects.toMatchObject({ status: 404, message: expect.stringMatching(/storage is not available/) });
-    await expect(svc.requireLine(c, "oldline1")).rejects.toMatchObject({ status: 404, message: expect.stringMatching(/sample messages still work/) });
+    await expect(svc.requireDesk(c, "adeskfrombefore00000")).rejects.toMatchObject({ status: 503, message: expect.stringMatching(/storage is not available/) });
+    await expect(svc.requireLine(c, "oldline1")).rejects.toMatchObject({ status: 503, message: expect.stringMatching(/sample messages still work/) });
   });
 
   it("goes back to the real store once it answers again", async () => {
@@ -759,7 +759,78 @@ describe("when storage refuses requests", () => {
   });
 });
 
+describe("a page is never shown a step back", () => {
+  /** A second server: its memory holds whatever it last read, however old, until asked for something newer. */
+  function lagging(inner: Store): Store {
+    const kept = new Map<string, unknown>();
+    return {
+      ...inner,
+      async read<T>(p: string, maxAgeMs = 0) {
+        if (maxAgeMs > 0 && kept.has(p)) return kept.get(p) as Doc<T> | null;
+        const doc = await inner.read<T>(p);
+        kept.set(p, doc);
+        return doc;
+      },
+    };
+  }
+
+  it("finds a message made a moment ago through another server", async () => {
+    const f = fakeApi([GOOD]);
+    const real = createFsStore(dir);
+    const a: svc.Ctx = { store: real, api: f.api, visitor: "v", origin: "http://localhost", now: tick };
+    const b = (minRev = 0): svc.Ctx => ({ store: other, api: f.api, visitor: "v", origin: "http://localhost", now: tick, maxAgeMs: 5000, minRev });
+    const other = lagging(real);
+    const desk = await createDesk(real, tick());
+    await svc.listThreads(b(), await svc.requireDesk(b(), desk.deskId)); // the desk page has warmed the other server's copy
+    const { threadId } = await svc.startThread(a, desk, { agreed: true, source: "sample", sampleId: "v01" });
+    expect((await svc.loadThread(b(), desk, threadId)).id).toBe(threadId);
+  });
+
+  it("does not show a sent message as unsent from an older copy", async () => {
+    const f = fakeApi([GOOD]);
+    const real = createFsStore(dir);
+    const other = lagging(real);
+    const a: svc.Ctx = { store: real, api: f.api, visitor: "v", origin: "http://localhost", now: tick };
+    const b = (minRev = 0): svc.Ctx => ({ store: other, api: f.api, visitor: "v", origin: "http://localhost", now: tick, maxAgeMs: 5000, minRev });
+    const desk = await createDesk(real, tick());
+    const { threadId } = await svc.startThread(a, desk, { agreed: true, source: "sample", sampleId: "v01" });
+    await svc.advanceThread(a, desk, threadId);
+    const t = await svc.advanceThread(a, desk, threadId);
+    expect((await svc.loadThread(b(), desk, threadId)).sent).toBeUndefined(); // the other server now holds the unsent state
+    const sender: svc.Ctx = { ...a };
+    await svc.sendThread(sender, desk, threadId, { text: t.translation!.text });
+    expect(sender.rev).toBeGreaterThan(0);
+    // Without the revision the old copy would answer. With it, the store is read again.
+    expect((await svc.loadThread(b(), desk, threadId)).sent).toBeUndefined();
+    expect((await svc.loadThread(b(sender.rev), desk, threadId)).sent).toBeDefined();
+  });
+
+  it("clears several recordings that were never sent with one change", async () => {
+    const f = fakeApi([]);
+    const k = counting(createFsStore(dir));
+    const c: svc.Ctx = { store: k.store, api: f.api, visitor: "v", origin: "http://localhost", now: tick };
+    const desk = await createDesk(k.store, tick());
+    const ids: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      const { threadId } = await svc.startThread(c, desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 });
+      await land(`media/${desk.lineId}/${threadId}.webm`);
+      ids.push(threadId);
+    }
+    clock += svc.UNSENT_KEPT_MS + 60_000;
+    k.take();
+    const left = await svc.listThreads(c, desk);
+    expect(left.some((t) => ids.includes(t.id))).toBe(false);
+    expect(k.take().writes).toBe(1);
+  });
+});
+
 describe("how often an open page asks again", () => {
+  it("does not remember a missing video link in place of a real one", () => {
+    expect(steadyLink("t2", "", 0)).toBe("");
+    expect(steadyLink("t2", "https://store/v?sig=a", 6000)).toBe("https://store/v?sig=a");
+    expect(steadyLink("t2", "", 12_000)).toBe("https://store/v?sig=a");
+  });
+
   it("keeps the video link in use, so asking for news does not load the video again", () => {
     expect(steadyLink("t1", "https://store/v?sig=a", 0)).toBe("https://store/v?sig=a");
     expect(steadyLink("t1", "https://store/v?sig=b", 60_000)).toBe("https://store/v?sig=a");

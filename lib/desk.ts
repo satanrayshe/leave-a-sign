@@ -43,6 +43,8 @@ type DeskPatch = Partial<Pick<Desk, "name" | "vocabulary" | "model" | "avatar" |
 export interface DeskDoc {
   desk: Desk;
   events: ThreadEvent[];
+  /** Goes up by one with every change. A page says the highest it has seen, and is never answered from an older copy. */
+  rev?: number;
 }
 
 export const deskPath = (deskId: string) => `d/${deskId}.json`;
@@ -60,22 +62,37 @@ export async function createDesk(store: Store, now = Date.now()): Promise<Desk> 
     createdAt: now,
     agreedAt: now,
   };
-  await Promise.all([store.write(deskPath(desk.deskId), { desk, events: [] } satisfies DeskDoc, null), store.write(linePath(desk.lineId), { deskId: desk.deskId }, null)]);
+  await Promise.all([store.write(deskPath(desk.deskId), { desk, events: [], rev: 0 } satisfies DeskDoc, null), store.write(linePath(desk.lineId), { deskId: desk.deskId }, null)]);
   return desk;
 }
 
-export async function getDeskDoc(store: Store, deskId: string, maxAgeMs = 0): Promise<DeskDoc | null> {
-  return (await store.read<DeskDoc>(deskPath(deskId), maxAgeMs))?.value ?? null;
+/**
+ * `maxAgeMs` lets a copy from this server's memory answer. `minRev` is the newest revision
+ * the asker has already seen: a copy older than that is never used, so a page that has seen
+ * a change cannot be shown the state from before it by another server.
+ */
+export async function getDeskDoc(store: Store, deskId: string, maxAgeMs = 0, minRev = 0): Promise<DeskDoc | null> {
+  let doc = await store.read<DeskDoc>(deskPath(deskId), maxAgeMs);
+  if (maxAgeMs > 0 && (doc?.value.rev ?? 0) < minRev) doc = await store.read<DeskDoc>(deskPath(deskId), 0);
+  return doc?.value ?? null;
 }
 
-export async function getDesk(store: Store, deskId: string, maxAgeMs = 0): Promise<Desk | null> {
-  return (await getDeskDoc(store, deskId, maxAgeMs))?.desk ?? null;
+/** Changes a desk's document. `change` returns null to leave it as it is. */
+export async function changeDesk(store: Store, deskId: string, change: (doc: DeskDoc) => DeskDoc | null): Promise<DeskDoc | null> {
+  return mutate<DeskDoc>(store, deskPath(deskId), (doc) => {
+    const next = doc && change(doc);
+    return next ? { ...next, rev: (doc.rev ?? 0) + 1 } : null;
+  });
 }
 
-export async function getDeskByLine(store: Store, lineId: string, maxAgeMs = 0): Promise<Desk | null> {
+export async function getDesk(store: Store, deskId: string, maxAgeMs = 0, minRev = 0): Promise<Desk | null> {
+  return (await getDeskDoc(store, deskId, maxAgeMs, minRev))?.desk ?? null;
+}
+
+export async function getDeskByLine(store: Store, lineId: string, maxAgeMs = 0, minRev = 0): Promise<Desk | null> {
   // Which desk a line belongs to never changes, so that answer is kept for good.
   const line = await store.read<{ deskId: string }>(linePath(lineId), Infinity);
-  return line ? getDesk(store, line.value.deskId, maxAgeMs) : null;
+  return line ? getDesk(store, line.value.deskId, maxAgeMs, minRev) : null;
 }
 
 export async function updateDesk(store: Store, deskId: string, patch: DeskPatch): Promise<void> {
@@ -87,5 +104,5 @@ export async function updateDesk(store: Store, deskId: string, patch: DeskPatch)
   if (patch.departments && typeof patch.departments === "object") {
     clean.departments = Object.fromEntries(Object.entries(patch.departments).filter(([, v]) => typeof v === "string").map(([k, v]) => [k, String(v).trim().slice(0, 40)])) as Desk["departments"];
   }
-  await mutate<DeskDoc>(store, deskPath(deskId), (doc) => (doc ? { ...doc, desk: { ...doc.desk, ...clean } } : null));
+  await changeDesk(store, deskId, (doc) => ({ ...doc, desk: { ...doc.desk, ...clean } }));
 }

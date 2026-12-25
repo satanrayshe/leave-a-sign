@@ -68,6 +68,7 @@ function useMine(lineId: string) {
 export function Signer({ lineId, initialThread }: { lineId: string; initialThread?: string }) {
   const [line, setLine] = useState<LineInfo | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
+  const [down, setDown] = useState(false);
   const [view, setView] = useState<View>(initialThread ? "thread" : "home");
   const [recording, setRecording] = useState<Recording | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -87,7 +88,10 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
   useEffect(() => {
     api<LineInfo>(`/api/lines/${lineId}`)
       .then(setLine)
-      .catch((e) => setMissing(e instanceof Error ? e.message : "This link does not work."));
+      .catch((e) => {
+        setDown(e instanceof ApiProblem && e.status === 503);
+        setMissing(e instanceof Error ? e.message : "This link does not work.");
+      });
   }, [lineId]);
 
   useEffect(() => {
@@ -130,7 +134,8 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
         openThread(null);
         return { sig: "", wait: null };
       }
-      if (e instanceof ApiProblem && e.status === 429) toast.error(e.message);
+      // A limit or a storage problem is said once, and the page keeps trying on the slow schedule.
+      if (e instanceof ApiProblem && (e.status === 429 || e.status === 503)) toast.error(e.message, { id: "watch-problem" });
       throw e;
     }
   });
@@ -197,7 +202,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
     return (
       <Shell title="Leave a Sign">
         <div className="rounded-xl border bg-card p-6 text-center">
-          <p className="text-lg font-semibold">This link does not lead to a desk</p>
+          <p className="text-lg font-semibold">{down ? "This page cannot be opened right now" : "This link does not lead to a desk"}</p>
           <p className="mt-1 text-muted-foreground">{missing}</p>
           <Button asChild className="mt-4 h-11 px-5 text-base">
             <Link href="/">Open a demo desk</Link>
@@ -493,6 +498,14 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
           <div className="shimmer h-7 w-2/3 rounded-md" />
         </div>
         <p className="mt-6 text-sm text-muted-foreground">This usually takes 15 to 40 seconds. You can keep this page open.</p>
+        {paused && (
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-flag bg-flag-wash px-4 py-3 text-flag-ink" role="status">
+            <p>This is taking much longer than usual, and the page has stopped checking by itself.</p>
+            <Button className="h-11 px-4 text-base" onClick={onCheck}>
+              <RotateCcw aria-hidden /> Check again
+            </Button>
+          </div>
+        )}
         <div className="mt-6 rounded-xl border border-line bg-card px-4 py-3">
           <h2 className="text-base font-semibold">What happens next</h2>
           <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-base">

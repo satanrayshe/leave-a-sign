@@ -46,6 +46,7 @@ const needsAttention = (t: DeskThread) => t.status === "new" || t.status === "op
 export function Desk({ deskId }: { deskId: string }) {
   const [data, setData] = useState<DeskData | null>(null);
   const [missing, setMissing] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("attention");
   const [query, setQuery] = useState("");
@@ -57,10 +58,14 @@ export function Desk({ deskId }: { deskId: string }) {
       const next = await api<DeskData>(`/api/desks/${deskId}`);
       if (!live()) return { sig: "", wait: null };
       setData({ ...next, threads: next.threads.map(steady) });
-      try {
-        localStorage.setItem("las:desk", JSON.stringify({ deskId, lineId: next.desk.lineId }));
-      } catch {
-        /* private mode */
+      setProblem(null);
+      // A temporary desk is not worth remembering, and must not replace the link to a real one.
+      if (next.storage !== "temporary") {
+        try {
+          localStorage.setItem("las:desk", JSON.stringify({ deskId, lineId: next.desk.lineId }));
+        } catch {
+          /* private mode */
+        }
       }
       // The video links are signed afresh each time, so they are left out of what counts as a change.
       return { sig: JSON.stringify(next.threads.map((t) => ({ ...t, mediaUrl: "" }))), wait: "slow" };
@@ -69,6 +74,8 @@ export function Desk({ deskId }: { deskId: string }) {
         setMissing(e.message);
         return { sig: "", wait: null };
       }
+      // Storage that is not answering may answer later: say so and keep trying on the slow schedule.
+      if (live() && e instanceof ApiProblem && e.status === 503) setProblem(e.message);
       throw e;
     }
   });
@@ -133,6 +140,25 @@ export function Desk({ deskId }: { deskId: string }) {
         <Button asChild className="mt-5 h-11 px-5 text-base">
           <Link href="/">Open a new demo desk</Link>
         </Button>
+      </main>
+    );
+  }
+
+  if (!data && problem) {
+    return (
+      <main id="main" className="mx-auto max-w-md flex-1 px-6 py-24 text-center">
+        <h1 className="text-2xl font-bold">This desk cannot be opened right now</h1>
+        <p className="mt-2 text-muted-foreground" role="status">
+          {problem}
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Button className="h-11 px-5 text-base" onClick={checkNow}>
+            <RotateCcw aria-hidden /> Try again
+          </Button>
+          <Button asChild variant="outline" className="h-11 bg-card px-5 text-base">
+            <Link href="/">Home page</Link>
+          </Button>
+        </div>
       </main>
     );
   }

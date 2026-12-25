@@ -5,7 +5,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { DEFAULT_MODEL, deskPath, getDesk, getDeskByLine, getDeskDoc, READBACK_MODEL, type Desk, type DeskDoc } from "./desk";
+import { changeDesk, DEFAULT_MODEL, getDeskByLine, getDeskDoc, READBACK_MODEL, type Desk, type DeskDoc } from "./desk";
 import { videoSeconds } from "./duration";
 import { randomId } from "./ids";
 import { assertBudget, BudgetError } from "./budget";
@@ -15,7 +15,7 @@ import { createReplay } from "./replay";
 import { sampleById, SAMPLES } from "./samples";
 import { createSignSpeak, SignSpeakError, type MediaInput, type Segment, type SignSpeak } from "./signspeak";
 import { getStore } from "./store";
-import { mutate, StorageDown, type Store, type UploadTarget } from "./store/types";
+import { StorageDown, type Store, type UploadTarget } from "./store/types";
 import { buildThread, buildThreads, type DeskStatus, type Thread, type ThreadEvent } from "./threads";
 import { NOT_AGREED } from "./terms";
 import recorded from "./fixtures/recorded.json";
@@ -50,6 +50,10 @@ export interface Ctx {
   now: () => number;
   /** How old a copy of a document this request accepts. A page that polls can take one a few seconds old. */
   maxAgeMs?: number;
+  /** The newest revision of the desk this page has already seen. It is never answered from an older copy. */
+  minRev?: number;
+  /** The newest revision this request has read or written. Sent back with the answer. */
+  rev?: number;
 }
 
 /** Said in place of "does not exist" while storage is refusing requests and nothing saved can be read. */
@@ -95,8 +99,7 @@ function onceKey(e: ThreadEvent): string | null {
  */
 async function append(c: Ctx, deskId: string, ...events: ThreadEvent[]): Promise<void> {
   if (events.length === 0) return;
-  const done = await mutate<DeskDoc>(c.store, deskPath(deskId), (doc) => {
-    if (!doc) return null;
+  await change(c, deskId, (doc) => {
     const have = new Set(doc.events.map(onceKey));
     const fresh = events.filter((e) => {
       const key = onceKey(e);
@@ -104,8 +107,17 @@ async function append(c: Ctx, deskId: string, ...events: ThreadEvent[]): Promise
     });
     return fresh.length ? { ...doc, events: [...doc.events, ...fresh] } : null;
   });
-  if (!done) throw new HttpError(404, c.store.degraded?.() ? STORAGE_OFF : "This desk does not exist.");
 }
+
+/** Changes the desk's document and notes its new revision, which goes back to the page with the answer. */
+async function change(c: Ctx, deskId: string, fn: (doc: DeskDoc) => DeskDoc | null): Promise<void> {
+  const doc = await changeDesk(c.store, deskId, fn);
+  if (!doc) throw gone(c, "This desk does not exist.");
+  c.rev = Math.max(c.rev ?? 0, doc.rev ?? 0);
+}
+
+/** "Does not exist" is only true while storage answers. While it does not, say that, and as an error worth trying again. */
+const gone = (c: Ctx, message: string) => (c.store.degraded?.() ? new HttpError(503, STORAGE_OFF) : new HttpError(404, message));
 
 /* ---------- sample threads that every new desk starts with ---------- */
 
@@ -139,8 +151,14 @@ export function seededEvents(desk: Desk): ThreadEvent[] {
 /* ---------- reading ---------- */
 
 async function storedEvents(c: Ctx, deskId: string, threadId?: string): Promise<ThreadEvent[]> {
-  const events = (await getDeskDoc(c.store, deskId, c.maxAgeMs))?.events ?? [];
+  const events = (await deskDoc(c, deskId))?.events ?? [];
   return threadId ? events.filter((e) => e.threadId === threadId) : events;
+}
+
+async function deskDoc(c: Ctx, deskId: string): Promise<DeskDoc | null> {
+  const doc = await getDeskDoc(c.store, deskId, c.maxAgeMs, c.minRev);
+  if (doc) c.rev = Math.max(c.rev ?? 0, doc.rev ?? 0);
+  return doc;
 }
 
 /** A recording that was never sent is removed after this long. */
@@ -151,26 +169,33 @@ export async function listThreads(c: Ctx, desk: Desk): Promise<Thread[]> {
   const threads = buildThreads(events, desk.departments);
   // Recordings the signer never sent are not the desk's to keep.
   const stale = threads.filter((t) => !t.sent && !t.media.bundled && c.now() - t.createdAt > UNSENT_KEPT_MS);
-  await Promise.all(stale.map((t) => removeThread(c, desk, t)));
-  return stale.length ? threads.filter((t) => !stale.includes(t)) : threads;
+  if (stale.length === 0) return threads;
+  await removeThreads(c, desk, stale);
+  return threads.filter((t) => !stale.includes(t));
 }
 
 export async function loadThread(c: Ctx, desk: Desk, threadId: string): Promise<Thread> {
   const seeded = seededEvents(desk).filter((e) => e.threadId === threadId);
-  const thread = buildThread([...seeded, ...(await storedEvents(c, desk.deskId, threadId))], desk.departments);
-  if (!thread || thread.deleted) throw new HttpError(404, "This message does not exist, or it was deleted.");
+  let thread = buildThread([...seeded, ...(await storedEvents(c, desk.deskId, threadId))], desk.departments);
+  if (!thread && c.maxAgeMs) {
+    // Not in the copy this server had in memory: it may have been made a moment ago through another server.
+    const fresh: Ctx = { ...c, maxAgeMs: 0 };
+    thread = buildThread([...seeded, ...(await storedEvents(fresh, desk.deskId, threadId))], desk.departments);
+    c.rev = Math.max(c.rev ?? 0, fresh.rev ?? 0);
+  }
+  if (!thread || thread.deleted) throw gone(c, "This message does not exist, or it was deleted.");
   return thread;
 }
 
 export async function requireDesk(c: Ctx, deskId: string): Promise<Desk> {
-  const desk = await getDesk(c.store, deskId, c.maxAgeMs);
-  if (!desk) throw new HttpError(404, c.store.degraded?.() ? STORAGE_OFF : "This desk does not exist.");
+  const desk = (await deskDoc(c, deskId))?.desk;
+  if (!desk) throw gone(c, "This desk does not exist.");
   return desk;
 }
 
 export async function requireLine(c: Ctx, lineId: string): Promise<Desk> {
-  const desk = await getDeskByLine(c.store, lineId, c.maxAgeMs);
-  if (!desk) throw new HttpError(404, c.store.degraded?.() ? STORAGE_OFF : "This link does not lead to a desk.");
+  const desk = await getDeskByLine(c.store, lineId, c.maxAgeMs, c.minRev);
+  if (!desk) throw gone(c, "This link does not lead to a desk.");
   return desk;
 }
 
@@ -477,16 +502,18 @@ export async function advanceReplies(c: Ctx, desk: Desk, thread: Thread): Promis
   return current;
 }
 
-async function removeThread(c: Ctx, desk: Desk, thread: Thread): Promise<void> {
-  await mutate<DeskDoc>(c.store, deskPath(desk.deskId), (doc) => (doc ? { ...doc, events: doc.events.filter((e) => e.threadId !== thread.id) } : null));
-  if (!thread.media.bundled) await c.store.remove([thread.media.path]);
+/** Removes messages and their videos: one change to the document, however many messages. */
+async function removeThreads(c: Ctx, desk: Desk, threads: Thread[]): Promise<void> {
+  const ids = new Set(threads.map((t) => t.id));
+  await change(c, desk.deskId, (doc) => (doc.events.some((e) => ids.has(e.threadId)) ? { ...doc, events: doc.events.filter((e) => !ids.has(e.threadId)) } : null));
+  await c.store.remove(threads.filter((t) => !t.media.bundled).map((t) => t.media.path));
 }
 
 /** The signer throws away a recording they have not sent: the video and its translation are deleted. */
 export async function discardThread(c: Ctx, desk: Desk, threadId: string): Promise<void> {
   const thread = await loadThread(c, desk, threadId);
   if (thread.sent) throw new HttpError(409, "This message was already sent. Ask the desk to delete it.");
-  await removeThread(c, desk, thread);
+  await removeThreads(c, desk, [thread]);
 }
 
 export async function deleteThread(c: Ctx, desk: Desk, threadId: string): Promise<void> {
@@ -496,7 +523,7 @@ export async function deleteThread(c: Ctx, desk: Desk, threadId: string): Promis
     await append(c, desk.deskId, { type: "thread.deleted", at: c.now(), threadId });
     return;
   }
-  await removeThread(c, desk, thread);
+  await removeThreads(c, desk, [thread]);
 }
 
 /** Status of an avatar video, with a fresh short-lived link when it is ready. */

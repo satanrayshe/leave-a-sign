@@ -11,12 +11,22 @@ export class ApiProblem extends Error {
   }
 }
 
+/**
+ * The newest revision of each desk this page has been shown. It is sent with every request,
+ * so a server holding an older copy reads the store again instead of showing a step back
+ * (a sent message as unsent, a new reply gone).
+ */
+const revs = new Map<string, number>();
+const revKey = (url: string) => url.split("?")[0].split("/").slice(0, 4).join("/");
+
 export async function api<T>(url: string, init?: { method?: string; body?: unknown; signal?: AbortSignal }): Promise<T> {
   let res: Response;
+  const key = revKey(url);
+  const rev = revs.get(key);
   try {
     res = await fetch(url, {
       method: init?.method ?? (init?.body === undefined ? "GET" : "POST"),
-      headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: { ...(init?.body === undefined ? {} : { "Content-Type": "application/json" }), ...(rev ? { "x-rev": String(rev) } : {}) },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
       signal: init?.signal,
       cache: "no-store",
@@ -25,6 +35,8 @@ export async function api<T>(url: string, init?: { method?: string; body?: unkno
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ApiProblem(0, "You seem to be offline. Check your connection and try again.");
   }
+  const seen = Number(res.headers.get("x-rev")) || 0;
+  if (seen > (rev ?? 0)) revs.set(key, seen);
   const data = (await res.json().catch(() => ({}))) as { error?: string; limit?: string };
   if (!res.ok) throw new ApiProblem(res.status, data.error ?? "Something went wrong. Please try again.", data.limit);
   return data as T;
@@ -72,7 +84,8 @@ const links = new Map<string, { url: string; at: number }>();
  */
 export function steadyLink(id: string, url: string, now = Date.now()): string {
   const had = links.get(id);
-  if (had && url && now - had.at < 20 * 60_000) return had.url;
-  links.set(id, { url, at: now });
+  if (had && now - had.at < 20 * 60_000) return had.url;
+  // An answer without a link (storage refused it) is passed on but not remembered.
+  if (url) links.set(id, { url, at: now });
   return url;
 }

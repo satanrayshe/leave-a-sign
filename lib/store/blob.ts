@@ -28,12 +28,17 @@ export function createBlobStore(): Store {
   const access = "private" as const;
   // The last copy seen of each document. A poll may be answered from it; a write is always checked against the store.
   const seen = new Map<string, { at: number; doc: Doc<unknown> | null }>();
+  // Counts the writes to each path, so a read that was under way during one does not put the older copy back.
+  const written = new Map<string, number>();
+  const wrote = (p: string) => written.set(p, (written.get(p) ?? 0) + 1);
   let readToken: Awaited<ReturnType<typeof issueSignedToken>> | null = null;
   return {
     kind: "blob",
     async read<T>(p: string, maxAgeMs = 0): Promise<Doc<T> | null> {
       const kept = seen.get(p);
       if (kept && Date.now() - kept.at <= maxAgeMs) return kept.doc as Doc<T> | null;
+      const started = Date.now();
+      const before = written.get(p) ?? 0;
       const doc = await guard(async () => {
         // Documents are overwritten, so the CDN copy cannot be trusted: read the origin.
         const res = await get(p, { access, useCache: false }).catch((e) => {
@@ -43,15 +48,18 @@ export function createBlobStore(): Store {
         if (!res || res.statusCode !== 200 || !res.stream) return null;
         return { value: (await new Response(res.stream).json()) as T, tag: strongTag(res.blob.etag) };
       });
-      seen.set(p, { at: Date.now(), doc });
+      const newer = seen.get(p);
+      if ((written.get(p) ?? 0) === before && !(newer && newer.at > started)) seen.set(p, { at: started, doc });
       return doc;
     },
     async write(p, value, tag) {
       try {
         const res = await put(p, JSON.stringify(value), { access, contentType: "application/json", addRandomSuffix: false, cacheControlMaxAge: 60, ...(tag ? { ifMatch: tag } : { allowOverwrite: false }) });
+        wrote(p);
         seen.set(p, { at: Date.now(), doc: { value: structuredClone(value), tag: res.etag } });
         return res.etag;
       } catch (e) {
+        wrote(p);
         seen.delete(p);
         if (closed(e)) throw new StorageDown(e);
         if (e instanceof BlobPreconditionFailedError) throw new Conflict();
@@ -62,7 +70,10 @@ export function createBlobStore(): Store {
     },
     async remove(paths) {
       if (paths.length) await guard(() => del(paths));
-      for (const p of paths) seen.delete(p);
+      for (const p of paths) {
+        wrote(p);
+        seen.delete(p);
+      }
     },
     async uploadTarget(p, opts): Promise<UploadTarget> {
       return guard(async () => {
