@@ -1,0 +1,40 @@
+{
+  "clip": "e09",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 4,
+  "wall_seconds": 30.42,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176575,
+    "confidence": 0.609860336462366,
+    "created_at": 1798176546,
+    "error": null,
+    "id": "slrtx_1df0667688954449a2b8d2095e48bc9e",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 15.883,
+        "id": "seg_6dae0d00c2774f09a565945e41712d53",
+        "start": 0.3,
+        "text": "In winter, follow the two-hour rule: don't leave food out for more than two hours."
+      },
+      {
+        "end": 20.821,
+        "id": "seg_26c1aef54968491daf37d1196d9b189b",
+        "start": 16.717,
+        "text": "Refrigerate perishable foods like meat, fish, and chicken within two hours, or within one hour if the temperature is 90 degrees or higher."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176546,
+    "status": "completed",
+    "text": "In winter, follow the two-hour rule: don't leave food out for more than two hours. Refrigerate perishable foods like meat, fish, and chicken within two hours, or within one hour if the temperature is 90 degrees or higher.",
+    "usage": {
+      "input_seconds": 21.021
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "clip": "e08",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 35.946,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177155,
+    "confidence": 0.7946868030292912,
+    "created_at": 1798177123,
+    "error": null,
+    "id": "slrtx_3120c5793b2c4a99bd3108db8bb12c43",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 10.777,
+        "id": "seg_e4c70c94352a49b8a7fcf9966b65d9c9",
+        "start": 0.801,
+        "text": "When cooking, keep in mind that any food made from ground beef must be cooked to an internal temperature of 160 degrees Fahrenheit."
+      },
+      {
+        "end": 17.718,
+        "id": "seg_10f6935a915f4e79832a684a5ea07b20",
+        "start": 11.211,
+        "text": "One of the best ways to be sure it is fully cooked is to use a food thermometer."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177123,
+    "status": "completed",
+    "text": "When cooking, keep in mind that any food made from ground beef must be cooked to an internal temperature of 160 degrees Fahrenheit. One of the best ways to be sure it is fully cooked is to use a food thermometer.",
+    "usage": {
+      "input_seconds": 18.218
+    }
+  }
+}

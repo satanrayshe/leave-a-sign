@@ -1,0 +1,27 @@
+{
+  "clip": "h01-dark",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 23.322,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177353,
+    "confidence": null,
+    "created_at": 1798177331,
+    "error": null,
+    "id": "slrtx_f7852b943bc64d909efe0c2a0b86c59d",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [],
+    "sign_language": "ase",
+    "started_at": 1798177331,
+    "status": "completed",
+    "text": "",
+    "usage": {
+      "input_seconds": 12.412
+    }
+  }
+}

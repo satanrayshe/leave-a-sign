@@ -1,0 +1,40 @@
+{
+  "clip": "e08",
+  "requested_model": "iris.5.glimpse",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 31.565,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177152,
+    "confidence": 0.9824136877885232,
+    "created_at": 1798177125,
+    "error": null,
+    "id": "slrtx_b4afe02b7c794ea8af79d81c2365a5fa",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glimpse",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 10.511,
+        "id": "seg_50dd6b747ec14de29db11576053dc4cf",
+        "start": 0.801,
+        "text": "To cook, keep in mind that any ground beef must be cooked inside the dewfoods."
+      },
+      {
+        "end": 17.718,
+        "id": "seg_fd71c7233a464369ad66c7df81ecbbd5",
+        "start": 10.944,
+        "text": "One particular thermometer is known to be fully cooked."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177126,
+    "status": "completed",
+    "text": "To cook, keep in mind that any ground beef must be cooked inside the dewfoods. One particular thermometer is known to be fully cooked.",
+    "usage": {
+      "input_seconds": 18.218
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "clip": "h01-dark",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 24.848,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177363,
+    "confidence": 0.7455289548603522,
+    "created_at": 1798177340,
+    "error": null,
+    "id": "slrtx_51c53d5f1455439fa1c50c8d106e5045",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.933,
+        "id": "seg_628e339a75f44aa08a919150b10e51cd",
+        "start": 0.3,
+        "text": "I'm glad to see you're doing well. Water is important."
+      },
+      {
+        "end": 7.033,
+        "id": "seg_7321c80613614ceeac5cdf1700192695",
+        "start": 3.6,
+        "text": "I'm sorry."
+      },
+      {
+        "end": 11.567,
+        "id": "seg_5543bdc4125240f5bd2756b97924a570",
+        "start": 9.467,
+        "text": "I'm not going to do that."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177340,
+    "status": "completed",
+    "text": "I'm glad to see you're doing well. Water is important. I'm sorry. I'm not going to do that.",
+    "usage": {
+      "input_seconds": 12.4
+    }
+  }
+}

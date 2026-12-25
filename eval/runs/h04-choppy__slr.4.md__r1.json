@@ -1,0 +1,58 @@
+{
+  "clip": "h04-choppy",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 33.757,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177420,
+    "confidence": 0.7049017150611183,
+    "created_at": 1798177388,
+    "error": null,
+    "id": "slrtx_4be478e0c834470f907679229813497c",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 3.467,
+        "id": "seg_216229b3cb6b4b448bbd2655160030d0",
+        "start": 0.3,
+        "text": "The pressure is high."
+      },
+      {
+        "end": 8.4,
+        "id": "seg_3882bafc5a7a4568b69507ce9ce72baa",
+        "start": 4.967,
+        "text": "If the food is not for the group, it must be in the category."
+      },
+      {
+        "end": 10.233,
+        "id": "seg_1a04ffa1aecf4937b5a1dd18e1ecf083",
+        "start": 9.333,
+        "text": "Go ahead and eat."
+      },
+      {
+        "end": 15.833,
+        "id": "seg_92cb7459805e4ae3917b10319e32d270",
+        "start": 10.933,
+        "text": "The main food rumor is the only thing I know."
+      },
+      {
+        "end": 18.2,
+        "id": "seg_4d3cb303995a468ab61b436bdff3eb76",
+        "start": 17.567,
+        "text": "That's it."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177388,
+    "status": "completed",
+    "text": "The pressure is high. If the food is not for the group, it must be in the category. Go ahead and eat. The main food rumor is the only thing I know. That's it.",
+    "usage": {
+      "input_seconds": 18.267
+    }
+  }
+}

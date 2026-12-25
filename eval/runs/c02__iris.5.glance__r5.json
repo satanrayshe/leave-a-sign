@@ -1,0 +1,40 @@
+{
+  "clip": "c02",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 27.966,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176671,
+    "confidence": 0.9882313088755116,
+    "created_at": 1798176646,
+    "error": null,
+    "id": "slrtx_9b226ba1f0124f88bbac3d72f80ccd65",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 8.408,
+        "id": "seg_f18a9c02471440fd9485bdb62ca83c1f",
+        "start": 0.3,
+        "text": "Campylobacter can be found anywhere, including in the intestines of both people and animals."
+      },
+      {
+        "end": 13.347,
+        "id": "seg_5e4f09fc3bd94df599099edc56af215d",
+        "start": 8.575,
+        "text": "The bacteria pass out through feces and spread into the environment."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176646,
+    "status": "completed",
+    "text": "Campylobacter can be found anywhere, including in the intestines of both people and animals. The bacteria pass out through feces and spread into the environment.",
+    "usage": {
+      "input_seconds": 14.515
+    }
+  }
+}

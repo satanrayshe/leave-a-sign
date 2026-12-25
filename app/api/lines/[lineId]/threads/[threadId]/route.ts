@@ -1,0 +1,35 @@
+import { body, contextFor, respond } from "@/lib/http";
+import { isId } from "@/lib/ids";
+import { advanceThread, HttpError, loadThread, markRead, mediaUrl, requireLine, sendThread, signBack, signerView } from "@/lib/service";
+
+type Params = { params: Promise<{ lineId: string; threadId: string }> };
+
+type Action = { action: "send"; text: string; note?: string; name?: string } | { action: "signback"; text: string } | { action: "read" };
+
+/** The signer's view of their message. Polling this is what moves the translation along. */
+export async function GET(req: Request, { params }: Params) {
+  return respond(async () => {
+    const { lineId, threadId } = await params;
+    if (!isId(lineId) || !isId(threadId)) throw new HttpError(404, "This message does not exist.");
+    const c = contextFor(req);
+    const desk = await requireLine(c, lineId);
+    const thread = await advanceThread(c, desk, threadId);
+    return { desk: desk.name, thread: signerView(thread, await mediaUrl(c, thread)) };
+  });
+}
+
+export async function POST(req: Request, { params }: Params) {
+  return respond(async () => {
+    const { lineId, threadId } = await params;
+    if (!isId(lineId) || !isId(threadId)) throw new HttpError(404, "This message does not exist.");
+    const c = contextFor(req);
+    const desk = await requireLine(c, lineId);
+    const a = await body<Action>(req);
+    if (a.action === "send") await sendThread(c, desk, threadId, { text: String(a.text ?? ""), note: typeof a.note === "string" ? a.note : "", name: typeof a.name === "string" ? a.name : "" });
+    else if (a.action === "signback") await signBack(c, desk, threadId, String(a.text ?? ""));
+    else if (a.action === "read") await markRead(c, desk, threadId);
+    else throw new HttpError(400, "Unknown action.");
+    const thread = await loadThread(c, desk, threadId);
+    return { desk: desk.name, thread: signerView(thread, await mediaUrl(c, thread)) };
+  });
+}

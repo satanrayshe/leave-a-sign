@@ -1,0 +1,804 @@
+{
+ "e10": {
+  "iris.5.glance": {
+   "id": "slrtx_db17accf5b834d9ea5a11b818b8ff052",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "Visit the website and use the live chat, available daily from 10 to 4, Monday through Friday except federal holidays. You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854. Thank you.",
+   "confidence": 0.9073951775409284,
+   "segments": [
+    {
+     "end": 8.809,
+     "id": "seg_61d7b9fb502045918e3f74dc1b49f875",
+     "start": 0.3,
+     "text": "Visit the website and use the live chat, available daily from 10 to 4, Monday through Friday except federal holidays."
+    },
+    {
+     "end": 18.285,
+     "id": "seg_8cdc3ba51cdd4be9b48023ce4a67d749",
+     "start": 9.243,
+     "text": "You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854."
+    },
+    {
+     "end": 18.952,
+     "id": "seg_3d80cdecafcd4776b7bc55ace81aa505",
+     "start": 18.585,
+     "text": "Thank you."
+    }
+   ],
+   "usage": {
+    "input_seconds": 19.019
+   },
+   "error": null,
+   "created_at": 1798176189,
+   "completed_at": 1798176217
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_245507dca98b4dafb712aea784b6c7cf",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "There is also a live chat available on the website from 10 to 4, Monday through Friday, except federal holidays. You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854.",
+   "confidence": 0.9731251016315872,
+   "segments": [
+    {
+     "end": 8.942,
+     "id": "seg_b04d14765ee2413b8c8726520915822e",
+     "start": 0.3,
+     "text": "There is also a live chat available on the website from 10 to 4, Monday through Friday, except federal holidays."
+    },
+    {
+     "end": 18.285,
+     "id": "seg_0fc98fb2e0c3469cb37158f10597dd7e",
+     "start": 9.109,
+     "text": "You can also call the free USDA Meat and Poultry Hotline at 1-888-674-6854."
+    }
+   ],
+   "usage": {
+    "input_seconds": 19.019
+   },
+   "error": null,
+   "created_at": 1798177163,
+   "completed_at": 1798177192
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_6c66c4f70486489495a209119bc68e85",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "Governor Hogan.gov is a live chat between 10:00 AM and 4:00 PM on Fridays, but not on federal holidays. Call Free USDA Meat at 1-888-674-6854.",
+   "confidence": 0.9953750055155592,
+   "segments": [
+    {
+     "end": 19.019,
+     "id": "seg_9c6ccb62a0c5497ca04a360dd6e884bb",
+     "start": 0,
+     "text": "Governor Hogan.gov is a live chat between 10:00 AM and 4:00 PM on Fridays, but not on federal holidays. Call Free USDA Meat at 1-888-674-6854."
+    }
+   ],
+   "usage": {
+    "input_seconds": 19.019
+   },
+   "error": null,
+   "created_at": 1798177181,
+   "completed_at": 1798177208
+  },
+  "slr.4.md": {
+   "id": "slrtx_9e63336d8ea146bea3cbc6b7241fddf4",
+   "model": "slr.4.md",
+   "status": "completed",
+   "text": "This is Lin. It's all day. It's not a federal holiday. Call the Frederick USDA beef. Hailines? 888-664-6854, thanks.",
+   "confidence": 0.8475380459140578,
+   "segments": [
+    {
+     "end": 2.133,
+     "id": "seg_c9c04abdcaa4466fba41ef71c5bbc403",
+     "start": 0.3,
+     "text": "This is Lin."
+    },
+    {
+     "end": 3.933,
+     "id": "seg_3fc357ff0432434eb0d68bc03c2c8c4e",
+     "start": 3.3,
+     "text": "It's all day."
+    },
+    {
+     "end": 8.5,
+     "id": "seg_89d56edd6f4d4244a930cde1a93587dc",
+     "start": 6.8,
+     "text": "It's not a federal holiday."
+    },
+    {
+     "end": 12.1,
+     "id": "seg_42c28e24a2004c7494ca7e0436861cb0",
+     "start": 9.867,
+     "text": "Call the Frederick USDA beef."
+    },
+    {
+     "end": 14.133,
+     "id": "seg_8ae74a005d514fe385ebb9bcd1324d1a",
+     "start": 13.233,
+     "text": "Hailines?"
+    },
+    {
+     "end": 18.867,
+     "id": "seg_ce6d6f3a006a47cb89a521f94d0f2bb7",
+     "start": 15.033,
+     "text": "888-664-6854, thanks."
+    }
+   ],
+   "usage": {
+    "input_seconds": 19.033
+   },
+   "error": null,
+   "created_at": 1798177187,
+   "completed_at": 1798177208
+  }
+ },
+ "e09": {
+  "iris.5.glance": {
+   "id": "slrtx_562015fff85a43b898373cbd818c7bc6",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "In winter, follow the two-hour rule: if food has been left out for more than two hours, throw it away. Don't leave perishable foods like meat, fish, and chicken that you've already cooked out at room temperature for longer than two hours.",
+   "confidence": 0.8479169354303808,
+   "segments": [
+    {
+     "end": 11.078,
+     "id": "seg_5349f017605a4eb6aa8c6e580f982c39",
+     "start": 0.3,
+     "text": "In winter, follow the two-hour rule: if food has been left out for more than two hours, throw it away."
+    },
+    {
+     "end": 20.821,
+     "id": "seg_dd7c871f60104778b106e772e3cc0ba6",
+     "start": 11.245,
+     "text": "Don't leave perishable foods like meat, fish, and chicken that you've already cooked out at room temperature for longer than two hours."
+    }
+   ],
+   "usage": {
+    "input_seconds": 21.021
+   },
+   "error": null,
+   "created_at": 1798176188,
+   "completed_at": 1798176217
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_3e93f563a1a34017bb88a000276c5fc8",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "In winter, follow the 2-hour rule: don't leave food out for more than two hours. If the temperature is hot, 90 degrees or higher, don't leave it out for more than one hour. This applies to meat, fish, chicken, and other foods you've already cooked.",
+   "confidence": 0.9179845653437996,
+   "segments": [
+    {
+     "end": 8.675,
+     "id": "seg_b95575c99f074fbca4b1de3981426529",
+     "start": 0.3,
+     "text": "In winter, follow the 2-hour rule: don't leave food out for more than two hours."
+    },
+    {
+     "end": 15.883,
+     "id": "seg_16bb0279c1854467bcd321e0435a1415",
+     "start": 8.842,
+     "text": "If the temperature is hot, 90 degrees or higher, don't leave it out for more than one hour."
+    },
+    {
+     "end": 20.554,
+     "id": "seg_3c4941081cf04f4894c218163d977140",
+     "start": 16.717,
+     "text": "This applies to meat, fish, chicken, and other foods you've already cooked."
+    }
+   ],
+   "usage": {
+    "input_seconds": 21.021
+   },
+   "error": null,
+   "created_at": 1798177148,
+   "completed_at": 1798177181
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_da447984f7f544cd852b138282c250cc",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "In winter, follow the two-hour rule: If you leave food out for more than two hours, place it in the refrigerator for two hours or less.",
+   "confidence": 0.9875532099242564,
+   "segments": [
+    {
+     "end": 20.821,
+     "id": "seg_e993542098754369ad08e3ce083f8070",
+     "start": 0.3,
+     "text": "In winter, follow the two-hour rule: If you leave food out for more than two hours, place it in the refrigerator for two hours or less."
+    }
+   ],
+   "usage": {
+    "input_seconds": 21.021
+   },
+   "error": null,
+   "created_at": 1798177157,
+   "completed_at": 1798177184
+  },
+  "slr.4.md": {
+   "id": "slrtx_d9e0487403c84f82976b53d1a7067fd5",
+   "model": "slr.4.md",
+   "status": "completed",
+   "text": "It's cold. Follow the two-hour rule. Food left out for two hours. Refrigerate it, it's freezing. If it's hot, temperature of 90 degrees, reduce to one hour. Meat, fish, chicken, and other foods.",
+   "confidence": 0.4615441032437568,
+   "segments": [
+    {
+     "end": 1.067,
+     "id": "seg_a7aface71a4743dabc85c444f4c65830",
+     "start": 0.3,
+     "text": "It's cold."
+    },
+    {
+     "end": 3.467,
+     "id": "seg_d4c198fbf9724e4db4a6c9b4936ff4f4",
+     "start": 1.367,
+     "text": "Follow the two-hour rule."
+    },
+    {
+     "end": 6.667,
+     "id": "seg_d998b5a9cba845bd9ca78d7f7203fb45",
+     "start": 3.767,
+     "text": "Food left out for two hours."
+    },
+    {
+     "end": 9.8,
+     "id": "seg_840eb0cb3ccc49fc920a39ef2a6fe4f3",
+     "start": 7.567,
+     "text": "Refrigerate it, it's freezing."
+    },
+    {
+     "end": 15.933,
+     "id": "seg_86d3fe2b84e24224a98af04503a0ad66",
+     "start": 10.367,
+     "text": "If it's hot, temperature of 90 degrees, reduce to one hour."
+    },
+    {
+     "end": 20.867,
+     "id": "seg_5651ba9b93e84e778660ec3024581b54",
+     "start": 16.633,
+     "text": "Meat, fish, chicken, and other foods."
+    }
+   ],
+   "usage": {
+    "input_seconds": 21.033
+   },
+   "error": null,
+   "created_at": 1798177157,
+   "completed_at": 1798177193
+  }
+ },
+ "e01": {
+  "iris.5.glance": {
+   "id": "slrtx_289af649be754e9aa5a0896927fbaf57",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "E. coli, short for Escherichia coli, is a type of bacteria found in",
+   "confidence": 0.8888523080620969,
+   "segments": [
+    {
+     "end": 0.801,
+     "id": "seg_a58e911d783e4f0b9ec323f394525597",
+     "start": 0.3,
+     "text": "E."
+    },
+    {
+     "end": 9.209,
+     "id": "seg_aeebea44cc654262b2d4d05b10d437bc",
+     "start": 0.968,
+     "text": "coli, short for Escherichia coli, is a type of bacteria found in"
+    }
+   ],
+   "usage": {
+    "input_seconds": 11.011
+   },
+   "error": null,
+   "created_at": 1798176131,
+   "completed_at": 1798176159
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_0a6e832a7bde45e9ace8c8ca5f1a7950",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "Escherichia coli, or E. coli, is a bacterium commonly found in the intestines of humans and warm-blooded animals.",
+   "confidence": 0.6649876998414714,
+   "segments": [
+    {
+     "end": 6.006,
+     "id": "seg_56c5d9dcffa74a0a884465a79e9475ea",
+     "start": 0.3,
+     "text": "Escherichia coli, or E."
+    },
+    {
+     "end": 10.944,
+     "id": "seg_8fe01bf2ab92488fbf5783316ac03b61",
+     "start": 6.173,
+     "text": "coli, is a bacterium commonly found in the intestines of humans and warm-blooded animals."
+    }
+   ],
+   "usage": {
+    "input_seconds": 11.011
+   },
+   "error": null,
+   "created_at": 1798176969,
+   "completed_at": 1798176996
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_f7d34eb0a580457c9bff8a87621b156a",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "E. coli is Escherichia coli, and these bacteria are found in",
+   "confidence": 0.8889136535909814,
+   "segments": [
+    {
+     "end": 0.801,
+     "id": "seg_aa18a9f5607a469c85b85bff979cf2e0",
+     "start": 0.3,
+     "text": "E."
+    },
+    {
+     "end": 9.209,
+     "id": "seg_ef0b2fca2a5c4ae883684bfecd8fa3cf",
+     "start": 0.968,
+     "text": "coli is Escherichia coli, and these bacteria are found in"
+    }
+   ],
+   "usage": {
+    "input_seconds": 11.011
+   },
+   "error": null,
+   "created_at": 1798176969,
+   "completed_at": 1798176994
+  },
+  "slr.4.md": {
+   "id": "slrtx_0eed961dfe8045c5bf89b392d616810b",
+   "model": "slr.4.md",
+   "status": "completed",
+   "text": "E. coli E. coli is Escherichia coli. The bacteria is usually found in the intestines.",
+   "confidence": 0.5168398078522832,
+   "segments": [
+    {
+     "end": 2.267,
+     "id": "seg_d3c90d1e65d54ac391d2ab1952ecf7fa",
+     "start": 0.3,
+     "text": "E. coli"
+    },
+    {
+     "end": 5.333,
+     "id": "seg_0636430fa7b84b99aa324a20a9d28b20",
+     "start": 2.433,
+     "text": "E. coli is Escherichia coli."
+    },
+    {
+     "end": 10.933,
+     "id": "seg_ad8941b1f44245dd884285a2617e398c",
+     "start": 6.833,
+     "text": "The bacteria is usually found in the intestines."
+    }
+   ],
+   "usage": {
+    "input_seconds": 11
+   },
+   "error": null,
+   "created_at": 1798176969,
+   "completed_at": 1798177002
+  }
+ },
+ "c03": {
+  "iris.5.glance": {
+   "id": "slrtx_492c7370adaf4bef8d435d8ab6fd8428",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "You start to feel sick between 2 and 10 days after swallowing the bacteria. Symptoms include fever, stomach pain, and diarrhea.",
+   "confidence": 0.9045961483278624,
+   "segments": [
+    {
+     "end": 6.106,
+     "id": "seg_7277b9e5b8634241baace16f3761c08f",
+     "start": 0.534,
+     "text": "You start to feel sick between 2 and 10 days after swallowing the bacteria."
+    },
+    {
+     "end": 12.379,
+     "id": "seg_9dc545e8d9e547ae993dc9c1d931f22f",
+     "start": 6.807,
+     "text": "Symptoms include fever, stomach pain, and diarrhea."
+    }
+   ],
+   "usage": {
+    "input_seconds": 12.513
+   },
+   "error": null,
+   "created_at": 1798176219,
+   "completed_at": 1798176243
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_0124b7638e4a42f8953335887762843e",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "You start to feel sick 2 to 10 days after swallowing the bacteria. Symptoms include fever, stomach pain, and diarrhea.",
+   "confidence": 0.9043574808452762,
+   "segments": [
+    {
+     "end": 6.106,
+     "id": "seg_235a7db5100d45719f5b2716b45b5ef8",
+     "start": 0.534,
+     "text": "You start to feel sick 2 to 10 days after swallowing the bacteria."
+    },
+    {
+     "end": 12.379,
+     "id": "seg_50108738796d4d0a97275e8f46f52d67",
+     "start": 6.807,
+     "text": "Symptoms include fever, stomach pain, and diarrhea."
+    }
+   ],
+   "usage": {
+    "input_seconds": 12.513
+   },
+   "error": null,
+   "created_at": 1798177243,
+   "completed_at": 1798177268
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_0a4f08858e6f4dde881bc47cbcd08256",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "It starts to feel sick between 2 and 10 days after swallowing bacteria. Symptoms include fever, stomach pain, and diarrhea.",
+   "confidence": 0.9051187135052258,
+   "segments": [
+    {
+     "end": 6.106,
+     "id": "seg_1a581408ab0c408e86b61cafb6463dbc",
+     "start": 0.534,
+     "text": "It starts to feel sick between 2 and 10 days after swallowing bacteria."
+    },
+    {
+     "end": 12.379,
+     "id": "seg_6a6bab513e944008a1d8be4678feee23",
+     "start": 6.807,
+     "text": "Symptoms include fever, stomach pain, and diarrhea."
+    }
+   ],
+   "usage": {
+    "input_seconds": 12.513
+   },
+   "error": null,
+   "created_at": 1798177245,
+   "completed_at": 1798177267
+  },
+  "slr.4.md": {
+   "id": "slrtx_e4e2f50b89f6421584603961bce20914",
+   "model": "slr.4.md",
+   "status": "completed",
+   "text": "Symptoms start to appear, typically between two to ten days after swallowing the bacteria. The illness includes fever, abdominal pain, and diarrhea.",
+   "confidence": 0.7984359711335656,
+   "segments": [
+    {
+     "end": 6.267,
+     "id": "seg_b69314b0faa541c28e5a33e62cbcd81c",
+     "start": 0.3,
+     "text": "Symptoms start to appear, typically between two to ten days after swallowing the bacteria."
+    },
+    {
+     "end": 12.333,
+     "id": "seg_aef11e3e94bb4be8a3257c8a5844006f",
+     "start": 6.633,
+     "text": "The illness includes fever, abdominal pain, and diarrhea."
+    }
+   ],
+   "usage": {
+    "input_seconds": 12.5
+   },
+   "error": null,
+   "created_at": 1798177255,
+   "completed_at": 1798177286
+  }
+ },
+ "c02": {
+  "iris.5.glance": {
+   "id": "slrtx_146885261ef54c0bbc5877a75ada79f7",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "Campylobacter can be found anywhere, including in the intestines of both people and animals. The bacteria pass out through feces and spread into the environment.",
+   "confidence": 0.9882313088755116,
+   "segments": [
+    {
+     "end": 8.408,
+     "id": "seg_da3f0e39ef364e26bfb4ba2208f266cc",
+     "start": 0.3,
+     "text": "Campylobacter can be found anywhere, including in the intestines of both people and animals."
+    },
+    {
+     "end": 13.347,
+     "id": "seg_ab47f327856a4a2cbf417dfd886ebff9",
+     "start": 8.575,
+     "text": "The bacteria pass out through feces and spread into the environment."
+    }
+   ],
+   "usage": {
+    "input_seconds": 14.515
+   },
+   "error": null,
+   "created_at": 1798176194,
+   "completed_at": 1798176219
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_2b8770ac48604d71b3c7b183f5ebabaa",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "Campylobacter can be found anywhere, but it is commonly found in the intestines of both people and animals. The bacteria spread through feces into the environment.",
+   "confidence": 0.9844159808173012,
+   "segments": [
+    {
+     "end": 8.408,
+     "id": "seg_2eb2b77c03714b7797fdd35ab2389e00",
+     "start": 0.3,
+     "text": "Campylobacter can be found anywhere, but it is commonly found in the intestines of both people and animals."
+    },
+    {
+     "end": 13.347,
+     "id": "seg_67a5c2e248594e43a4e2063a3831aee4",
+     "start": 8.575,
+     "text": "The bacteria spread through feces into the environment."
+    }
+   ],
+   "usage": {
+    "input_seconds": 14.515
+   },
+   "error": null,
+   "created_at": 1798177215,
+   "completed_at": 1798177242
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_32a882341f864d4cba06fd11722afe3a",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "Opportunistic bacteria can be found anywhere, including in the intestines of both people and animals, and they can be spread through feces and the environment.",
+   "confidence": 0.8032823979110117,
+   "segments": [
+    {
+     "end": 13.347,
+     "id": "seg_24766738ab364b269bd082a2c8926b17",
+     "start": 0.3,
+     "text": "Opportunistic bacteria can be found anywhere, including in the intestines of both people and animals, and they can be spread through feces and the environment."
+    }
+   ],
+   "usage": {
+    "input_seconds": 14.515
+   },
+   "error": null,
+   "created_at": 1798177226,
+   "completed_at": 1798177250
+  },
+  "slr.4.md": {
+   "id": "slrtx_ac6f8d6588aa4ebeb541d51fb0ad599d",
+   "model": "slr.4.md",
+   "status": "failed",
+   "text": null,
+   "confidence": null,
+   "segments": [],
+   "usage": null,
+   "error": {
+    "code": "processing_failed",
+    "message": "The input could not be processed. Check that it is supported media with the content this endpoint expects.",
+    "param": null,
+    "type": "invalid_request_error"
+   },
+   "created_at": 1798177227,
+   "completed_at": 1798177258
+  }
+ },
+ "h02-hands-cut": {
+  "iris.5.glance": {
+   "id": "slrtx_51e659bb9f554980844b58ee06b783cc",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "I don't know.",
+   "confidence": 0.5,
+   "segments": [
+    {
+     "end": 1.068,
+     "id": "seg_7d9a6e29ae1c44dfb0daba0cea8d30f6",
+     "start": 0.834,
+     "text": "I don't know."
+    }
+   ],
+   "usage": {
+    "input_seconds": 9.71
+   },
+   "error": null,
+   "created_at": 1798176245,
+   "completed_at": 1798176267
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_e9c56a53e4854924aee305644c4a349a",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "I don't know.",
+   "confidence": 0.5,
+   "segments": [
+    {
+     "end": 1.068,
+     "id": "seg_1a18bec656814478a4d998d6ee1db56a",
+     "start": 0.834,
+     "text": "I don't know."
+    }
+   ],
+   "usage": {
+    "input_seconds": 9.71
+   },
+   "error": null,
+   "created_at": 1798177355,
+   "completed_at": 1798177378
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_bfdd2cc048cf4b10a3e1dc777db000ce",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "I don't know.",
+   "confidence": 0.5,
+   "segments": [
+    {
+     "end": 1.068,
+     "id": "seg_ce13d92f84ca4975bc89fed2fa76ca32",
+     "start": 0.834,
+     "text": "I don't know."
+    }
+   ],
+   "usage": {
+    "input_seconds": 9.71
+   },
+   "error": null,
+   "created_at": 1798177357,
+   "completed_at": 1798177380
+  },
+  "slr.4.md": {
+   "id": "slrtx_892a0dd27f374934a8dcf685c8c967cc",
+   "model": "slr.4.md",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 9.7
+   },
+   "error": null,
+   "created_at": 1798177357,
+   "completed_at": 1798177370
+  }
+ },
+ "h01-dark": {
+  "iris.5.glance": {
+   "id": "slrtx_a572f97452944d6a837b20494264ce2a",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 12.412
+   },
+   "error": null,
+   "created_at": 1798176245,
+   "completed_at": 1798176268
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_f7852b943bc64d909efe0c2a0b86c59d",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 12.412
+   },
+   "error": null,
+   "created_at": 1798177331,
+   "completed_at": 1798177353
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_31d3313210f14f5884b278d71f25b2d1",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 12.412
+   },
+   "error": null,
+   "created_at": 1798177334,
+   "completed_at": 1798177356
+  },
+  "slr.4.md": {
+   "id": "slrtx_51c53d5f1455439fa1c50c8d106e5045",
+   "model": "slr.4.md",
+   "status": "completed",
+   "text": "I'm glad to see you're doing well. Water is important. I'm sorry. I'm not going to do that.",
+   "confidence": 0.7455289548603522,
+   "segments": [
+    {
+     "end": 2.933,
+     "id": "seg_628e339a75f44aa08a919150b10e51cd",
+     "start": 0.3,
+     "text": "I'm glad to see you're doing well. Water is important."
+    },
+    {
+     "end": 7.033,
+     "id": "seg_7321c80613614ceeac5cdf1700192695",
+     "start": 3.6,
+     "text": "I'm sorry."
+    },
+    {
+     "end": 11.567,
+     "id": "seg_5543bdc4125240f5bd2756b97924a570",
+     "start": 9.467,
+     "text": "I'm not going to do that."
+    }
+   ],
+   "usage": {
+    "input_seconds": 12.4
+   },
+   "error": null,
+   "created_at": 1798177340,
+   "completed_at": 1798177363
+  }
+ },
+ "h05-blur": {
+  "iris.5.glance": {
+   "id": "slrtx_ec3f8d3685394a83ac1d048b876edf3c",
+   "model": "iris.5.glance",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 12.513
+   },
+   "error": null,
+   "created_at": 1798176262,
+   "completed_at": 1798176281
+  },
+  "iris.5.gaze": {
+   "id": "slrtx_18ea38b295b64ac6bdef514a093257ba",
+   "model": "iris.5.gaze",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 12.513
+   },
+   "error": null,
+   "created_at": 1798177391,
+   "completed_at": 1798177412
+  },
+  "iris.5.glimpse": {
+   "id": "slrtx_4d91e703b1d2448d9ee5298fd7354a6f",
+   "model": "iris.5.glimpse",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 12.513
+   },
+   "error": null,
+   "created_at": 1798177414,
+   "completed_at": 1798177434
+  },
+  "slr.4.md": {
+   "id": "slrtx_9e75af2d6ea54a3bb2d4150688cb2216",
+   "model": "slr.4.md",
+   "status": "completed",
+   "text": "",
+   "confidence": null,
+   "segments": [],
+   "usage": {
+    "input_seconds": 12.5
+   },
+   "error": null,
+   "created_at": 1798177422,
+   "completed_at": 1798177433
+  }
+ }
+}

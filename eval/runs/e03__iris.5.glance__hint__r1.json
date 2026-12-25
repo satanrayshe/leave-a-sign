@@ -1,0 +1,40 @@
+{
+  "clip": "e03",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 31.357,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177511,
+    "confidence": 0.9426043187694986,
+    "created_at": 1798177484,
+    "error": null,
+    "id": "slrtx_88b17b644c3f4ed7b0cefc9d7c773efa",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 0.801,
+        "id": "seg_28a0d25d06db477fa620ba5fe7fca98e",
+        "start": 0.3,
+        "text": "E."
+      },
+      {
+        "end": 16.016,
+        "id": "seg_caaff0bbd124437b953dcdb8340249b7",
+        "start": 0.968,
+        "text": "coli O157:H7 is a dangerous bacterial infection that can cause bloody diarrhea, dehydration, and hemolytic uremic syndrome."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177484,
+    "status": "completed",
+    "text": "E. coli O157:H7 is a dangerous bacterial infection that can cause bloody diarrhea, dehydration, and hemolytic uremic syndrome.",
+    "usage": {
+      "input_seconds": 16.116
+    }
+  }
+}

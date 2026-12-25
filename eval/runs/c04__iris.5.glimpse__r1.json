@@ -1,0 +1,40 @@
+{
+  "clip": "c04",
+  "requested_model": "iris.5.glimpse",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 31.304,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177298,
+    "confidence": 0.9793261521349608,
+    "created_at": 1798177269,
+    "error": null,
+    "id": "slrtx_14e606815cfd49898529b86c56267c50",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glimpse",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 4.671,
+        "id": "seg_5ff61bbb7cb84ac194f467998a31aff9",
+        "start": 0.3,
+        "text": "If your diarrhea is serious, sometimes doctors give antibiotics."
+      },
+      {
+        "end": 13.48,
+        "id": "seg_42af523e8d0643e2a2a8206d2725da49",
+        "start": 5.639,
+        "text": "Most people experience complications for a full recovery period of two to five days."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177270,
+    "status": "completed",
+    "text": "If your diarrhea is serious, sometimes doctors give antibiotics. Most people experience complications for a full recovery period of two to five days.",
+    "usage": {
+      "input_seconds": 19.82
+    }
+  }
+}

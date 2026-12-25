@@ -1,0 +1,34 @@
+{
+  "clip": "e06",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 31.74,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176479,
+    "confidence": 0.9900289586186116,
+    "created_at": 1798176451,
+    "error": null,
+    "id": "slrtx_27fff911bb5b47358eb7e19646fea289",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 20.42,
+        "id": "seg_a6622a5ef5f64db5a3a2904cbff0d7b6",
+        "start": 0.3,
+        "text": "Foods that can be contaminated include ground beef, unpasteurized milk and juice, dry-cured sausages, and raw vegetables like spinach."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176451,
+    "status": "completed",
+    "text": "Foods that can be contaminated include ground beef, unpasteurized milk and juice, dry-cured sausages, and raw vegetables like spinach.",
+    "usage": {
+      "input_seconds": 22.723
+    }
+  }
+}

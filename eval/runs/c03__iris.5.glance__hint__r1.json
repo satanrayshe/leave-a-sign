@@ -1,0 +1,40 @@
+{
+  "clip": "c03",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 27.521,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177576,
+    "confidence": 0.9045961483278624,
+    "created_at": 1798177552,
+    "error": null,
+    "id": "slrtx_87268509f36d4a0eb2f0ee7947c97fa2",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 6.106,
+        "id": "seg_031011b5ea4f4610a2c63e3224a931d2",
+        "start": 0.534,
+        "text": "You start to feel sick between 2 and 10 days after swallowing the bacteria."
+      },
+      {
+        "end": 12.379,
+        "id": "seg_a311ad6d79c749e48605928665e69d73",
+        "start": 6.807,
+        "text": "Symptoms include fever, stomach pain, and diarrhea."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177552,
+    "status": "completed",
+    "text": "You start to feel sick between 2 and 10 days after swallowing the bacteria. Symptoms include fever, stomach pain, and diarrhea.",
+    "usage": {
+      "input_seconds": 12.513
+    }
+  }
+}

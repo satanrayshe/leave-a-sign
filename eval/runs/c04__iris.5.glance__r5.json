@@ -1,0 +1,40 @@
+{
+  "clip": "c04",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 29.922,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176730,
+    "confidence": 0.9934223923958552,
+    "created_at": 1798176701,
+    "error": null,
+    "id": "slrtx_568404eb9b234822b8b43b7e66bdb644",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 4.271,
+        "id": "seg_b0de6d91557e4e38aaf6ad8983c8744e",
+        "start": 0.3,
+        "text": "If the diarrhea is serious, doctors sometimes give antibiotics."
+      },
+      {
+        "end": 13.614,
+        "id": "seg_d3dfce57a38c406bb7b976702fd72d56",
+        "start": 5.639,
+        "text": "Most people recover fully within two to five days."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176701,
+    "status": "completed",
+    "text": "If the diarrhea is serious, doctors sometimes give antibiotics. Most people recover fully within two to five days.",
+    "usage": {
+      "input_seconds": 19.82
+    }
+  }
+}

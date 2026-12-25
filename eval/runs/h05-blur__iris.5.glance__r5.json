@@ -1,0 +1,27 @@
+{
+  "clip": "h05-blur",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 20.04,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176914,
+    "confidence": null,
+    "created_at": 1798176894,
+    "error": null,
+    "id": "slrtx_6161f2a458904f6981f4b0056e512382",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [],
+    "sign_language": "ase",
+    "started_at": 1798176894,
+    "status": "completed",
+    "text": "",
+    "usage": {
+      "input_seconds": 12.513
+    }
+  }
+}

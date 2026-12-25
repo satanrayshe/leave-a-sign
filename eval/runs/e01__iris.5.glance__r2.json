@@ -1,0 +1,40 @@
+{
+  "clip": "e01",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 28.039,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176337,
+    "confidence": 0.8889589966815635,
+    "created_at": 1798176314,
+    "error": null,
+    "id": "slrtx_f40d4acc16a34a4197dd37352f0c5f16",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 0.801,
+        "id": "seg_f0fa5389beae4f1bb3895e531e2936ce",
+        "start": 0.3,
+        "text": "E."
+      },
+      {
+        "end": 9.209,
+        "id": "seg_1e7535f263b943ce8ab78a4b3bdfc9c9",
+        "start": 0.968,
+        "text": "coli, short for Escherichia coli, is a bacteria found in"
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176314,
+    "status": "completed",
+    "text": "E. coli, short for Escherichia coli, is a bacteria found in",
+    "usage": {
+      "input_seconds": 11.011
+    }
+  }
+}

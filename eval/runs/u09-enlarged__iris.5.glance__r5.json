@@ -1,0 +1,40 @@
+{
+  "clip": "u09-enlarged",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 28.286,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178338,
+    "confidence": 0.9903691793402508,
+    "created_at": 1798178314,
+    "error": null,
+    "id": "slrtx_75da2c59d13e48ce9f1f6843986832dc",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 5.072,
+        "id": "seg_202d94ec75aa4d94bb5c7b99210282fb",
+        "start": 0.3,
+        "text": "Escherichia coli (E."
+      },
+      {
+        "end": 13.213,
+        "id": "seg_2d51b58c0adb4938b7d8d16615d2280a",
+        "start": 5.239,
+        "text": "coli) bacteria are found in the intestines of both animals and people."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798178314,
+    "status": "completed",
+    "text": "Escherichia coli (E. coli) bacteria are found in the intestines of both animals and people.",
+    "usage": {
+      "input_seconds": 15.015
+    }
+  }
+}

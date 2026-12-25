@@ -1,0 +1,30 @@
+{
+  "clip": "h04-choppy",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 50.046,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176878,
+    "confidence": null,
+    "created_at": 1798176829,
+    "error": {
+      "code": "processing_failed",
+      "message": "The input could not be processed. Check that it is supported media with the content this endpoint expects.",
+      "param": null,
+      "type": "invalid_request_error"
+    },
+    "id": "slrtx_cb800bd1fcef43e68d6fc8d0c21db15b",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [],
+    "sign_language": "ase",
+    "started_at": 1798176829,
+    "status": "failed",
+    "text": null,
+    "usage": null
+  }
+}

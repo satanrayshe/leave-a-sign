@@ -1,0 +1,34 @@
+{
+  "clip": "e06",
+  "requested_model": "iris.5.glimpse",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 31.694,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177113,
+    "confidence": 0.9982968959378248,
+    "created_at": 1798177085,
+    "error": null,
+    "id": "slrtx_70c4fcfaf4144d6c8426f269f4f8aaf4",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glimpse",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 20.42,
+        "id": "seg_0521a47c87274d35b9f4c82d37c1e737",
+        "start": 0.3,
+        "text": "Ground beef, such as contaminated, unpasteurized milk, juice, and dried cured sausages, raw vegetables like spinach."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177085,
+    "status": "completed",
+    "text": "Ground beef, such as contaminated, unpasteurized milk, juice, and dried cured sausages, raw vegetables like spinach.",
+    "usage": {
+      "input_seconds": 22.723
+    }
+  }
+}

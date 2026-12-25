@@ -1,0 +1,40 @@
+{
+  "clip": "e09",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 33.211,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177567,
+    "confidence": 0.9772778699618652,
+    "created_at": 1798177538,
+    "error": null,
+    "id": "slrtx_06c04fa209c04e59b3d77f8530a8e818",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 16.55,
+        "id": "seg_9a829f1fae2345828d4827135cb3440f",
+        "start": 0.3,
+        "text": "In winter, follow the two-hour rule: if food has been left out for more than two hours, throw it away."
+      },
+      {
+        "end": 20.554,
+        "id": "seg_5cd3c34c3a444981a53538fe8423d0bf",
+        "start": 16.717,
+        "text": "This applies to meat, fish, chicken, and other foods you've already cooked."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177538,
+    "status": "completed",
+    "text": "In winter, follow the two-hour rule: if food has been left out for more than two hours, throw it away. This applies to meat, fish, chicken, and other foods you've already cooked.",
+    "usage": {
+      "input_seconds": 21.021
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "clip": "e06",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 34.53,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177095,
+    "confidence": 0.9879455141649496,
+    "created_at": 1798177064,
+    "error": null,
+    "id": "slrtx_ebd7d474ff584fdc8d1b9a5f2d79527c",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 8.275,
+        "id": "seg_76e1e8a088be4b5f9cf77d26c6bbbdbc",
+        "start": 0.3,
+        "text": "Ground beef that is not fully cooked can be contaminated with E."
+      },
+      {
+        "end": 10.41,
+        "id": "seg_811333b9e47544ab88ef0b89d830d211",
+        "start": 8.442,
+        "text": "coli O157:H7."
+      },
+      {
+        "end": 20.42,
+        "id": "seg_bbf3203520b040d1b0b4621a607a79fd",
+        "start": 11.645,
+        "text": "Other sources include unpasteurized milk, unpasteurized juices, dry-cured sausages, and raw vegetables such as spinach."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177064,
+    "status": "completed",
+    "text": "Ground beef that is not fully cooked can be contaminated with E. coli O157:H7. Other sources include unpasteurized milk, unpasteurized juices, dry-cured sausages, and raw vegetables such as spinach.",
+    "usage": {
+      "input_seconds": 22.723
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "clip": "e07",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 4,
+  "wall_seconds": 26.667,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176505,
+    "confidence": 0.43582780715253944,
+    "created_at": 1798176481,
+    "error": null,
+    "id": "slrtx_6173a34550b4461a9f45e51324621c32",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 11.078,
+        "id": "seg_b31c94edde30476b9fc22d79c53e31dc",
+        "start": 0.3,
+        "text": "Regularly wash your dishes, bowls, knives, and forks with warm water and soap."
+      },
+      {
+        "end": 12.279,
+        "id": "seg_87522414b104475998a83e4020a82e4b",
+        "start": 11.512,
+        "text": "Clean the counters and surfaces with hot water and soap too."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176481,
+    "status": "completed",
+    "text": "Regularly wash your dishes, bowls, knives, and forks with warm water and soap. Clean the counters and surfaces with hot water and soap too.",
+    "usage": {
+      "input_seconds": 12.412
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "clip": "e09",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 40.151,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177193,
+    "confidence": 0.4615441032437568,
+    "created_at": 1798177157,
+    "error": null,
+    "id": "slrtx_d9e0487403c84f82976b53d1a7067fd5",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 1.067,
+        "id": "seg_a7aface71a4743dabc85c444f4c65830",
+        "start": 0.3,
+        "text": "It's cold."
+      },
+      {
+        "end": 3.467,
+        "id": "seg_d4c198fbf9724e4db4a6c9b4936ff4f4",
+        "start": 1.367,
+        "text": "Follow the two-hour rule."
+      },
+      {
+        "end": 6.667,
+        "id": "seg_d998b5a9cba845bd9ca78d7f7203fb45",
+        "start": 3.767,
+        "text": "Food left out for two hours."
+      },
+      {
+        "end": 9.8,
+        "id": "seg_840eb0cb3ccc49fc920a39ef2a6fe4f3",
+        "start": 7.567,
+        "text": "Refrigerate it, it's freezing."
+      },
+      {
+        "end": 15.933,
+        "id": "seg_86d3fe2b84e24224a98af04503a0ad66",
+        "start": 10.367,
+        "text": "If it's hot, temperature of 90 degrees, reduce to one hour."
+      },
+      {
+        "end": 20.867,
+        "id": "seg_5651ba9b93e84e778660ec3024581b54",
+        "start": 16.633,
+        "text": "Meat, fish, chicken, and other foods."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177157,
+    "status": "completed",
+    "text": "It's cold. Follow the two-hour rule. Food left out for two hours. Refrigerate it, it's freezing. If it's hot, temperature of 90 degrees, reduce to one hour. Meat, fish, chicken, and other foods.",
+    "usage": {
+      "input_seconds": 21.033
+    }
+  }
+}

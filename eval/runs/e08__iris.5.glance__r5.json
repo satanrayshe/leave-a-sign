@@ -1,0 +1,40 @@
+{
+  "clip": "e08",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 35.365,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176552,
+    "confidence": 0.8615547589634968,
+    "created_at": 1798176521,
+    "error": null,
+    "id": "slrtx_55006fbf2550427782053eaacafa16ae",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 10.377,
+        "id": "seg_b2826abdfa5445499c12143ad79a2f8b",
+        "start": 0.801,
+        "text": "When cooking, keep in mind that any ground beef must be cooked until it reaches a safe temperature."
+      },
+      {
+        "end": 17.718,
+        "id": "seg_5aa6f36df2a74fa19b23c0bf1202a694",
+        "start": 10.944,
+        "text": "A thermometer is the only way to know it is fully cooked."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176524,
+    "status": "completed",
+    "text": "When cooking, keep in mind that any ground beef must be cooked until it reaches a safe temperature. A thermometer is the only way to know it is fully cooked.",
+    "usage": {
+      "input_seconds": 18.218
+    }
+  }
+}

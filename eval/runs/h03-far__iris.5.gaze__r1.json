@@ -1,0 +1,27 @@
+{
+  "clip": "h03-far",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 17.461,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177377,
+    "confidence": null,
+    "created_at": 1798177364,
+    "error": null,
+    "id": "slrtx_62ecc234709c43d488c2c4b790072588",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [],
+    "sign_language": "ase",
+    "started_at": 1798177364,
+    "status": "completed",
+    "text": "",
+    "usage": {
+      "input_seconds": 7.407
+    }
+  }
+}

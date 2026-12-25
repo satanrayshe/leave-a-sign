@@ -1,0 +1,40 @@
+{
+  "clip": "e08",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 33.396,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177544,
+    "confidence": 0.9421146083824168,
+    "created_at": 1798177514,
+    "error": null,
+    "id": "slrtx_804f5576984842e685d660780a0027c0",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 7.975,
+        "id": "seg_b3295fb624e9473193d5a3e315ddea86",
+        "start": 0.801,
+        "text": "When cooking, keep in mind that any ground beef must be cooked to a safe internal temperature."
+      },
+      {
+        "end": 17.718,
+        "id": "seg_77c3086a647c40c2af5f2a29ae16dfcd",
+        "start": 10.944,
+        "text": "Use a thermometer to know it is fully cooked."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177514,
+    "status": "completed",
+    "text": "When cooking, keep in mind that any ground beef must be cooked to a safe internal temperature. Use a thermometer to know it is fully cooked.",
+    "usage": {
+      "input_seconds": 18.218
+    }
+  }
+}

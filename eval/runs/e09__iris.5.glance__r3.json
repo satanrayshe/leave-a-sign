@@ -1,0 +1,46 @@
+{
+  "clip": "e09",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 33.163,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176571,
+    "confidence": 0.922143283305712,
+    "created_at": 1798176541,
+    "error": null,
+    "id": "slrtx_eb4ef3b7ef9d4e58a9b7534976668e2b",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 8.675,
+        "id": "seg_0541529a5f1446f890409b185ccb952d",
+        "start": 0.3,
+        "text": "In winter, follow the two-hour rule: don't leave food out for more than two hours."
+      },
+      {
+        "end": 15.883,
+        "id": "seg_1dcff74d76dd41828bdd2fde1d3933f4",
+        "start": 8.842,
+        "text": "If the temperature is 90 degrees or higher, don't leave it out for more than one hour."
+      },
+      {
+        "end": 20.554,
+        "id": "seg_01c3c53350a74136860748aa9c5d2a03",
+        "start": 16.717,
+        "text": "This applies to meat, fish, chicken, and other foods that you've already cooked."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176542,
+    "status": "completed",
+    "text": "In winter, follow the two-hour rule: don't leave food out for more than two hours. If the temperature is 90 degrees or higher, don't leave it out for more than one hour. This applies to meat, fish, chicken, and other foods that you've already cooked.",
+    "usage": {
+      "input_seconds": 21.021
+    }
+  }
+}

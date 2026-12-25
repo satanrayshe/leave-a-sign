@@ -1,0 +1,34 @@
+{
+  "clip": "c06",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 34.542,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177352,
+    "confidence": 0.85,
+    "created_at": 1798177322,
+    "error": null,
+    "id": "slrtx_6e17a0e49d6348eba4f67215ed2e9dac",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 13.067,
+        "id": "seg_93a89c6d8d604204ab57b75ce8cd9225",
+        "start": 0.433,
+        "text": "Protect yourself and your family from campylobacteriosis by keeping things clean, separating food, cooking thoroughly, and keeping food cold."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177322,
+    "status": "completed",
+    "text": "Protect yourself and your family from campylobacteriosis by keeping things clean, separating food, cooking thoroughly, and keeping food cold.",
+    "usage": {
+      "input_seconds": 14.033
+    }
+  }
+}

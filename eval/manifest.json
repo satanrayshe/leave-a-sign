@@ -1,0 +1,461 @@
+{
+  "sources": {
+    "ecoli": {
+      "title": "(ASL) - What is E. coli?",
+      "publisher": "USDA Food Safety and Inspection Service",
+      "licence": "Public domain (work of the U.S. federal government)",
+      "page": "https://commons.wikimedia.org/wiki/File:(ASL)_-_What_is_E._coli.webm",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/%28ASL%29_-_What_is_E._coli.webm"
+    },
+    "campy": {
+      "title": "(ASL) - Campylobacter",
+      "publisher": "USDA Food Safety and Inspection Service",
+      "licence": "Public domain (work of the U.S. federal government)",
+      "page": "https://commons.wikimedia.org/wiki/File:(ASL)_-_Campylobacter_2011.webm",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/%28ASL%29_-_Campylobacter_2011.webm"
+    }
+  },
+  "mask": "drawbox=x=0:y=ih*0.80:w=iw:h=ih*0.20:color=black:t=fill",
+  "clips": [
+    {
+      "id": "e01",
+      "source": "ecoli",
+      "start": 29.0,
+      "end": 40.0,
+      "kind": "clean",
+      "reference": "What is E. coli? E. coli is short for Escherichia coli. E. coli is a type of bacteria that normally lives in the intestines of animals and humans."
+    },
+    {
+      "id": "e02",
+      "source": "ecoli",
+      "start": 42.6,
+      "end": 50.0,
+      "kind": "clean",
+      "reference": "There are hundreds of different kinds, or strains, of E. coli, some of which are harmful, but most of which are not."
+    },
+    {
+      "id": "e03",
+      "source": "ecoli",
+      "start": 50.4,
+      "end": 66.5,
+      "kind": "clean",
+      "reference": "E. coli O157:H7 is a potentially deadly bacterium that can cause bloody diarrhea, dehydration and hemolytic uremic syndrome, HUS."
+    },
+    {
+      "id": "e04",
+      "source": "ecoli",
+      "start": 71.3,
+      "end": 81.0,
+      "kind": "clean",
+      "reference": "HUS is a disease that destroys red blood cells. It is the most common cause of sudden, short-term acute kidney failure in children."
+    },
+    {
+      "id": "e05",
+      "source": "ecoli",
+      "start": 82.6,
+      "end": 101.0,
+      "kind": "clean",
+      "reference": "Pregnant women, young kids, infants, older adults, persons with HIV infection or undergoing chemotherapy have weakened immune systems and are thus most susceptible to foodborne illness caused by E. coli O157:H7 and other pathogens."
+    },
+    {
+      "id": "e06",
+      "source": "ecoli",
+      "start": 100.3,
+      "end": 123.0,
+      "kind": "clean",
+      "reference": "Eating contaminated undercooked ground beef can cause E. coli O157:H7 infection. Consuming contaminated unpasteurized milk, juices, dried cured sausage, and raw vegetables like spinach have also been linked to E. coli illnesses."
+    },
+    {
+      "id": "e07",
+      "source": "ecoli",
+      "start": 139.6,
+      "end": 152.0,
+      "kind": "clean",
+      "reference": "Wash hands often with soap and warm water. Use clean dishes, spoons, knives, and forks. Wash countertops with hot soapy water and clean up spills right away."
+    },
+    {
+      "id": "e08",
+      "source": "ecoli",
+      "start": 171.3,
+      "end": 189.5,
+      "kind": "clean",
+      "reference": "Cook. You should only eat ground beef or ground beef products that have been cooked to a safe internal temperature of 160 degrees Fahrenheit. The only way to be sure ground beef has been thoroughly cooked is to use a food thermometer to measure the internal temperature."
+    },
+    {
+      "id": "e09",
+      "source": "ecoli",
+      "start": 196.0,
+      "end": 217.0,
+      "kind": "clean",
+      "reference": "Chill. Follow the two-hour rule: refrigerate or freeze foods within two hours. In hot weather conditions above 90 degrees Fahrenheit, refrigerate or freeze within one hour. Don't leave meat, fish, poultry or cooked food sitting out."
+    },
+    {
+      "id": "e10",
+      "source": "ecoli",
+      "start": 251.5,
+      "end": 270.5,
+      "kind": "clean",
+      "reference": "Live chat with Karen is also available from 10 AM to 4 PM, Monday through Friday, Eastern Time, except for federal holidays. You may also call our toll-free USDA Meat and Poultry Hotline at 1-888-674-6854."
+    },
+    {
+      "id": "c01",
+      "source": "campy",
+      "start": 25.0,
+      "end": 38.0,
+      "kind": "clean",
+      "reference": "What is Campylobacter? Campylobacter bacteria is the second most commonly reported cause of foodborne illness and one of the most common bacterial causes of diarrheal illness in the United States."
+    },
+    {
+      "id": "c02",
+      "source": "campy",
+      "start": 53.7,
+      "end": 68.2,
+      "kind": "clean",
+      "reference": "Campylobacter organisms can be found everywhere in the environment and are commonly found in the intestinal tracts of animals and some humans. These bacteria pass through the body in the feces and cycle through the environment."
+    },
+    {
+      "id": "c03",
+      "source": "campy",
+      "start": 88.8,
+      "end": 101.3,
+      "kind": "clean",
+      "reference": "Symptoms of Campylobacter infection usually occur within two to ten days after the bacteria are ingested and include fever, abdominal cramps and diarrhea that is often bloody."
+    },
+    {
+      "id": "c04",
+      "source": "campy",
+      "start": 102.8,
+      "end": 122.6,
+      "kind": "clean",
+      "reference": "In some cases, physicians prescribe antibiotics when diarrhea is severe. While most people who contract campylobacteriosis recover completely within two to five days, some Campylobacter infections can be fatal, resulting in an estimated 124 deaths each year."
+    },
+    {
+      "id": "c05",
+      "source": "campy",
+      "start": 124.6,
+      "end": 136.5,
+      "kind": "clean",
+      "reference": "Complications can include meningitis, urinary tract infections, reactive arthritis, and rarely Guillain-Barre syndrome, which is an unusual type of paralysis."
+    },
+    {
+      "id": "c06",
+      "source": "campy",
+      "start": 143.2,
+      "end": 157.2,
+      "kind": "clean",
+      "reference": "To protect yourself and your family from campylobacteriosis, it is important to keep these simple steps in mind: clean, separate, cook and chill. Remember to always be food safe."
+    },
+    {
+      "id": "h01-dark",
+      "source": "ecoli",
+      "start": 139.6,
+      "end": 152.0,
+      "kind": "hard",
+      "filter": "eq=brightness=-0.55:contrast=0.5",
+      "note": "Very dark room (e07 darkened)",
+      "reference": "Wash hands often with soap and warm water. Use clean dishes, spoons, knives, and forks. Wash countertops with hot soapy water and clean up spills right away."
+    },
+    {
+      "id": "h02-hands-cut",
+      "source": "ecoli",
+      "start": 71.3,
+      "end": 81.0,
+      "kind": "hard",
+      "filter": "crop=iw:ih*0.42:0:0,pad=iw:ih/0.42:0:0:black",
+      "note": "Camera too high: only the head is in frame (e04 cropped)",
+      "reference": "HUS is a disease that destroys red blood cells. It is the most common cause of sudden, short-term acute kidney failure in children."
+    },
+    {
+      "id": "h03-far",
+      "source": "ecoli",
+      "start": 42.6,
+      "end": 50.0,
+      "kind": "hard",
+      "filter": "scale=iw*0.22:-2,pad=854:480:(ow-iw)/2:(oh-ih)/2:black",
+      "note": "Signer far from the camera (e02 at 22% size)",
+      "reference": "There are hundreds of different kinds, or strains, of E. coli, some of which are harmful, but most of which are not."
+    },
+    {
+      "id": "h04-choppy",
+      "source": "ecoli",
+      "start": 171.3,
+      "end": 189.5,
+      "kind": "hard",
+      "filter": "fps=4",
+      "note": "Choppy connection, 4 frames a second (e08)",
+      "reference": "Cook. You should only eat ground beef or ground beef products that have been cooked to a safe internal temperature of 160 degrees Fahrenheit. The only way to be sure ground beef has been thoroughly cooked is to use a food thermometer to measure the internal temperature."
+    },
+    {
+      "id": "h05-blur",
+      "source": "campy",
+      "start": 88.8,
+      "end": 101.3,
+      "kind": "hard",
+      "filter": "gblur=sigma=9",
+      "note": "Smeared lens (c03 blurred)",
+      "reference": "Symptoms of Campylobacter infection usually occur within two to ten days after the bacteria are ingested and include fever, abdominal cramps and diarrhea that is often bloody."
+    },
+    {
+      "id": "h06-cut-mid",
+      "source": "ecoli",
+      "start": 30.0,
+      "end": 45.0,
+      "kind": "hard",
+      "note": "Recording starts and stops mid-sentence",
+      "reference": "E. coli is short for Escherichia coli. E. coli is a type of bacteria that normally lives in the intestines of animals and humans. There are hundreds of different kinds, or strains, of E. coli."
+    },
+    {
+      "id": "h07-no-signing",
+      "source": "ecoli",
+      "start": 0.0,
+      "end": 5.0,
+      "kind": "hard",
+      "filter": "loop=loop=60:size=1:start=30,trim=duration=8,setpts=N/FRAME_RATE/TB",
+      "note": "Nobody signing: a frozen frame for 8 seconds",
+      "reference": ""
+    },
+    {
+      "id": "h08-tiny-clip",
+      "source": "ecoli",
+      "start": 171.3,
+      "end": 173.0,
+      "kind": "hard",
+      "note": "Stopped after 1.7 seconds: one sign only",
+      "reference": "Cook."
+    },
+    {
+      "id": "h09-small-640",
+      "source": "ecoli",
+      "start": 30.0,
+      "end": 45.0,
+      "kind": "small",
+      "filter": "scale=640:-2",
+      "note": "Same recording as h06, sent at 640x360",
+      "reference": "E. coli is short for Escherichia coli. E. coli is a type of bacteria that normally lives in the intestines of animals and humans. There are hundreds of different kinds, or strains, of E. coli."
+    },
+    {
+      "id": "h10-small-480",
+      "source": "campy",
+      "start": 53.7,
+      "end": 68.2,
+      "kind": "small",
+      "filter": "scale=480:-2",
+      "note": "c02 sent at 480x270",
+      "reference": "Campylobacter organisms can be found everywhere in the environment and are commonly found in the intestinal tracts of animals and some humans. These bacteria pass through the body in the feces and cycle through the environment."
+    },
+    {
+      "id": "s03-small-480",
+      "source": "ecoli",
+      "start": 50.4,
+      "end": 66.5,
+      "kind": "small",
+      "filter": "scale=480:-2",
+      "note": "e03 sent at 480x270",
+      "reference": "E. coli O157:H7 is a potentially deadly bacterium that can cause bloody diarrhea, dehydration and hemolytic uremic syndrome, HUS."
+    },
+    {
+      "id": "s04-small-480",
+      "source": "campy",
+      "start": 102.8,
+      "end": 122.6,
+      "kind": "small",
+      "filter": "scale=480:-2",
+      "note": "c04 sent at 480x270",
+      "reference": "In some cases, physicians prescribe antibiotics when diarrhea is severe. While most people who contract campylobacteriosis recover completely within two to five days, some Campylobacter infections can be fatal, resulting in an estimated 124 deaths each year."
+    },
+    {
+      "id": "s05-small-640",
+      "source": "ecoli",
+      "start": 82.6,
+      "end": 101.0,
+      "kind": "small",
+      "filter": "scale=640:-2",
+      "note": "e05 sent at 640x360",
+      "reference": "Pregnant women, young kids, infants, older adults, persons with HIV infection or undergoing chemotherapy have weakened immune systems and are thus most susceptible to foodborne illness caused by E. coli O157:H7 and other pathogens."
+    },
+    {
+      "id": "s10-small-480",
+      "source": "ecoli",
+      "start": 251.5,
+      "end": 270.5,
+      "kind": "small",
+      "filter": "scale=480:-2",
+      "note": "e10 sent at 480x270 (second signer)",
+      "reference": "Live chat with Karen is also available from 10 AM to 4 PM, Monday through Friday, Eastern Time, except for federal holidays. You may also call our toll-free USDA Meat and Poultry Hotline at 1-888-674-6854."
+    },
+    {
+      "id": "u09-enlarged",
+      "source": "ecoli",
+      "start": 30.0,
+      "end": 45.0,
+      "kind": "enlarged",
+      "pair": "h09-small-640",
+      "filter": "scale=640:-2,scale=1280:-2",
+      "note": "The small clip h09-small-640 enlarged to 1280 wide, as the app does before sending",
+      "reference": "E. coli is short for Escherichia coli. E. coli is a type of bacteria that normally lives in the intestines of animals and humans. There are hundreds of different kinds, or strains, of E. coli."
+    },
+    {
+      "id": "u10-enlarged",
+      "source": "campy",
+      "start": 53.7,
+      "end": 68.2,
+      "kind": "enlarged",
+      "pair": "h10-small-480",
+      "filter": "scale=480:-2,scale=1280:-2",
+      "note": "The small clip h10-small-480 enlarged to 1280 wide, as the app does before sending",
+      "reference": "Campylobacter organisms can be found everywhere in the environment and are commonly found in the intestinal tracts of animals and some humans. These bacteria pass through the body in the feces and cycle through the environment."
+    },
+    {
+      "id": "u03-enlarged",
+      "source": "ecoli",
+      "start": 50.4,
+      "end": 66.5,
+      "kind": "enlarged",
+      "pair": "s03-small-480",
+      "filter": "scale=480:-2,scale=1280:-2",
+      "note": "The small clip s03-small-480 enlarged to 1280 wide, as the app does before sending",
+      "reference": "E. coli O157:H7 is a potentially deadly bacterium that can cause bloody diarrhea, dehydration and hemolytic uremic syndrome, HUS."
+    },
+    {
+      "id": "u04-enlarged",
+      "source": "campy",
+      "start": 102.8,
+      "end": 122.6,
+      "kind": "enlarged",
+      "pair": "s04-small-480",
+      "filter": "scale=480:-2,scale=1280:-2",
+      "note": "The small clip s04-small-480 enlarged to 1280 wide, as the app does before sending",
+      "reference": "In some cases, physicians prescribe antibiotics when diarrhea is severe. While most people who contract campylobacteriosis recover completely within two to five days, some Campylobacter infections can be fatal, resulting in an estimated 124 deaths each year."
+    },
+    {
+      "id": "u05-enlarged",
+      "source": "ecoli",
+      "start": 82.6,
+      "end": 101.0,
+      "kind": "enlarged",
+      "pair": "s05-small-640",
+      "filter": "scale=640:-2,scale=1280:-2",
+      "note": "The small clip s05-small-640 enlarged to 1280 wide, as the app does before sending",
+      "reference": "Pregnant women, young kids, infants, older adults, persons with HIV infection or undergoing chemotherapy have weakened immune systems and are thus most susceptible to foodborne illness caused by E. coli O157:H7 and other pathogens."
+    },
+    {
+      "id": "u10b-enlarged",
+      "source": "ecoli",
+      "start": 251.5,
+      "end": 270.5,
+      "kind": "enlarged",
+      "pair": "s10-small-480",
+      "filter": "scale=480:-2,scale=1280:-2",
+      "note": "The small clip s10-small-480 enlarged to 1280 wide, as the app does before sending",
+      "reference": "Live chat with Karen is also available from 10 AM to 4 PM, Monday through Friday, Eastern Time, except for federal holidays. You may also call our toll-free USDA Meat and Poultry Hotline at 1-888-674-6854."
+    },
+    {
+      "id": "x01",
+      "source": "ecoli",
+      "start": 125.0,
+      "end": 137.6,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "To protect yourself and your family from E. coli O157:H7 infection, it is important to keep these simple steps in mind: clean, separate, cook, and chill."
+    },
+    {
+      "id": "x02",
+      "source": "ecoli",
+      "start": 151.8,
+      "end": 161.5,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "When preparing raw meat or poultry, remember to thoroughly wash all surfaces that have come in contact with raw meat or its juices with hot, soapy water."
+    },
+    {
+      "id": "x03",
+      "source": "ecoli",
+      "start": 161.6,
+      "end": 170.8,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "Separate. Keep other food that will not be cooked away from raw meat, fish and poultry to avoid cross-contamination."
+    },
+    {
+      "id": "x04",
+      "source": "ecoli",
+      "start": 190.0,
+      "end": 194.5,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "Remember that color is not a reliable indicator of doneness."
+    },
+    {
+      "id": "x05",
+      "source": "ecoli",
+      "start": 218.8,
+      "end": 226.8,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "Remember to always be food safe and clean, separate, cook and chill to reduce your risk of foodborne illness."
+    },
+    {
+      "id": "x06",
+      "source": "ecoli",
+      "start": 230.0,
+      "end": 251.4,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "You can learn more about the topic in this videocast by visiting the FSIS website at www.fsis.usda.gov. You can get answers to food safety questions online from our virtual representative, Ask Karen, at askkaren.gov."
+    },
+    {
+      "id": "x07",
+      "source": "ecoli",
+      "start": 270.4,
+      "end": 285.0,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "Thank you for watching this videocast. Let us know what you think of this videocast by sending your comments to signfsis@fsis.usda.gov."
+    },
+    {
+      "id": "y01",
+      "source": "campy",
+      "start": 40.0,
+      "end": 53.4,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "The strain associated with most reported human infections is Campylobacter jejuni. It may be present in the body without causing perceptible illness."
+    },
+    {
+      "id": "y02",
+      "source": "campy",
+      "start": 68.2,
+      "end": 86.6,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "Infection caused by Campylobacter bacteria is called campylobacteriosis and is usually caused by consuming unpasteurized milk, raw or undercooked meat or poultry, other contaminated foods and water, as well as by direct contact with contaminated feces from infected animals."
+    },
+    {
+      "id": "y03",
+      "source": "campy",
+      "start": 162.0,
+      "end": 182.9,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "You can learn more about the topic in this videocast by visiting the FSIS website at www.fsis.usda.gov. You can get answers to food safety questions online from our virtual representative, Ask Karen, at askkaren.gov."
+    },
+    {
+      "id": "y04",
+      "source": "campy",
+      "start": 183.2,
+      "end": 202.0,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "Live chat with Karen is also available from 10 AM to 4 PM, Monday through Friday, Eastern Time, except for federal holidays. You may also call our toll-free USDA Meat and Poultry Hotline at 1-888-674-6854."
+    },
+    {
+      "id": "y05",
+      "source": "campy",
+      "start": 202.2,
+      "end": 216.9,
+      "kind": "heldout",
+      "note": "Cut after the gate thresholds were fixed",
+      "reference": "Thank you for watching this videocast. Let us know what you think of this videocast by sending your comments to signfsis@fsis.usda.gov."
+    }
+  ]
+}

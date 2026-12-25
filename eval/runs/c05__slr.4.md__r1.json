@@ -1,0 +1,34 @@
+{
+  "clip": "c05",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 31.365,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177328,
+    "confidence": 0.75,
+    "created_at": 1798177301,
+    "error": null,
+    "id": "slrtx_38f0c236c6f2416995df12144e62cf08",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 11.2,
+        "id": "seg_77f1472f98174bc0ac8e233366f9dbc2",
+        "start": 0.3,
+        "text": "Campylobacter can also cause meningitis, urinary tract infections, and reactive arthritis."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177301,
+    "status": "completed",
+    "text": "Campylobacter can also cause meningitis, urinary tract infections, and reactive arthritis.",
+    "usage": {
+      "input_seconds": 11.9
+    }
+  }
+}

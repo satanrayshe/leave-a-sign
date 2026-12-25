@@ -1,0 +1,40 @@
+{
+  "clip": "c03",
+  "requested_model": "iris.5.glimpse",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 23.333,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177267,
+    "confidence": 0.9051187135052258,
+    "created_at": 1798177245,
+    "error": null,
+    "id": "slrtx_0a4f08858e6f4dde881bc47cbcd08256",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glimpse",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 6.106,
+        "id": "seg_1a581408ab0c408e86b61cafb6463dbc",
+        "start": 0.534,
+        "text": "It starts to feel sick between 2 and 10 days after swallowing bacteria."
+      },
+      {
+        "end": 12.379,
+        "id": "seg_6a6bab513e944008a1d8be4678feee23",
+        "start": 6.807,
+        "text": "Symptoms include fever, stomach pain, and diarrhea."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177245,
+    "status": "completed",
+    "text": "It starts to feel sick between 2 and 10 days after swallowing bacteria. Symptoms include fever, stomach pain, and diarrhea.",
+    "usage": {
+      "input_seconds": 12.513
+    }
+  }
+}

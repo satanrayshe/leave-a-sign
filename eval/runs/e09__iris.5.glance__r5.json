@@ -1,0 +1,40 @@
+{
+  "clip": "e09",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 30.432,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176582,
+    "confidence": 0.9709616810406978,
+    "created_at": 1798176556,
+    "error": null,
+    "id": "slrtx_d069e89d300740ebb357be9c52bdc9a5",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 16.683,
+        "id": "seg_7e60506fdc754d23a9852ca50d8348dc",
+        "start": 0.3,
+        "text": "In winter, follow the two-hour rule: if food is left out for more than two hours, throw it away."
+      },
+      {
+        "end": 20.554,
+        "id": "seg_39a3cecb77014b569cfab786a041b544",
+        "start": 16.85,
+        "text": "This applies to meats, fish, chicken, and other foods that you've already cooked."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176556,
+    "status": "completed",
+    "text": "In winter, follow the two-hour rule: if food is left out for more than two hours, throw it away. This applies to meats, fish, chicken, and other foods that you've already cooked.",
+    "usage": {
+      "input_seconds": 21.021
+    }
+  }
+}

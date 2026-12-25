@@ -1,0 +1,46 @@
+{
+  "clip": "e01",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 37.716,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177002,
+    "confidence": 0.5168398078522832,
+    "created_at": 1798176969,
+    "error": null,
+    "id": "slrtx_0eed961dfe8045c5bf89b392d616810b",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.267,
+        "id": "seg_d3c90d1e65d54ac391d2ab1952ecf7fa",
+        "start": 0.3,
+        "text": "E. coli"
+      },
+      {
+        "end": 5.333,
+        "id": "seg_0636430fa7b84b99aa324a20a9d28b20",
+        "start": 2.433,
+        "text": "E. coli is Escherichia coli."
+      },
+      {
+        "end": 10.933,
+        "id": "seg_ad8941b1f44245dd884285a2617e398c",
+        "start": 6.833,
+        "text": "The bacteria is usually found in the intestines."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176969,
+    "status": "completed",
+    "text": "E. coli E. coli is Escherichia coli. The bacteria is usually found in the intestines.",
+    "usage": {
+      "input_seconds": 11
+    }
+  }
+}

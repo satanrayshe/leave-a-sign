@@ -1,0 +1,34 @@
+{
+  "clip": "e04",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 5,
+  "wall_seconds": 33.129,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176427,
+    "confidence": 0.9952742925559186,
+    "created_at": 1798176395,
+    "error": null,
+    "id": "slrtx_8347d20bd260433389f8ba2a09e30e46",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 9.476,
+        "id": "seg_1c82e4caa162495eb13ccbe41ce8e76f",
+        "start": 0.3,
+        "text": "The disease destroys red blood cells, and children who get it suffer sudden, short-term, serious kidney failure."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176405,
+    "status": "completed",
+    "text": "The disease destroys red blood cells, and children who get it suffer sudden, short-term, serious kidney failure.",
+    "usage": {
+      "input_seconds": 9.71
+    }
+  }
+}

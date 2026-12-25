@@ -1,0 +1,40 @@
+{
+  "clip": "c03",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 34.601,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177286,
+    "confidence": 0.7984359711335656,
+    "created_at": 1798177255,
+    "error": null,
+    "id": "slrtx_e4e2f50b89f6421584603961bce20914",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 6.267,
+        "id": "seg_b69314b0faa541c28e5a33e62cbcd81c",
+        "start": 0.3,
+        "text": "Symptoms start to appear, typically between two to ten days after swallowing the bacteria."
+      },
+      {
+        "end": 12.333,
+        "id": "seg_aef11e3e94bb4be8a3257c8a5844006f",
+        "start": 6.633,
+        "text": "The illness includes fever, abdominal pain, and diarrhea."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177255,
+    "status": "completed",
+    "text": "Symptoms start to appear, typically between two to ten days after swallowing the bacteria. The illness includes fever, abdominal pain, and diarrhea.",
+    "usage": {
+      "input_seconds": 12.5
+    }
+  }
+}

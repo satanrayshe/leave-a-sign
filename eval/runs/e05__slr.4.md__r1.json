@@ -1,0 +1,34 @@
+{
+  "clip": "e05",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 34.577,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177092,
+    "confidence": 0.85,
+    "created_at": 1798177059,
+    "error": null,
+    "id": "slrtx_cac2d3004e274013800cc010ad00cd50",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 17.6,
+        "id": "seg_5ba52428e9284c26ae9f9a7976277592",
+        "start": 0.3,
+        "text": "Women, children, infants, young adults, and older adults with weakened immune systems are easily affected by foodborne illnesses from E. coli and other pathogens."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177060,
+    "status": "completed",
+    "text": "Women, children, infants, young adults, and older adults with weakened immune systems are easily affected by foodborne illnesses from E. coli and other pathogens.",
+    "usage": {
+      "input_seconds": 18.433
+    }
+  }
+}

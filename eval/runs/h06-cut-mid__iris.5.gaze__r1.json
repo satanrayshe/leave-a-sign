@@ -1,0 +1,40 @@
+{
+  "clip": "h06-cut-mid",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 31.002,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177463,
+    "confidence": 0.9399957994365976,
+    "created_at": 1798177435,
+    "error": null,
+    "id": "slrtx_caca14aa4ca2400d9ceab28437e02dca",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 5.072,
+        "id": "seg_789200839927400da7ec17d91898f3a4",
+        "start": 0.3,
+        "text": "Escherichia coli, or E."
+      },
+      {
+        "end": 12.813,
+        "id": "seg_ec83e3935a6e4bebb51f41ec80f1f2b6",
+        "start": 5.239,
+        "text": "coli, is a bacterium found in the intestines of both animals and people."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177436,
+    "status": "completed",
+    "text": "Escherichia coli, or E. coli, is a bacterium found in the intestines of both animals and people.",
+    "usage": {
+      "input_seconds": 15.015
+    }
+  }
+}

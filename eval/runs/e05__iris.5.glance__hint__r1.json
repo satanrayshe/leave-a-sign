@@ -1,0 +1,46 @@
+{
+  "clip": "e05",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 31.547,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177537,
+    "confidence": 0.9660661804874012,
+    "created_at": 1798177509,
+    "error": null,
+    "id": "slrtx_5fc36cee7d0644498c7a91931f58f981",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.603,
+        "id": "seg_4df0ca354f284048b60e8a32af9a309c",
+        "start": 1.435,
+        "text": "Women and poor children."
+      },
+      {
+        "end": 14.047,
+        "id": "seg_3bef1095297d4c0391f6274d757cbefd",
+        "start": 3.804,
+        "text": "Older adults, people with HIV, and people undergoing chemo have weak immune systems that are easily affected by infections from E."
+      },
+      {
+        "end": 17.518,
+        "id": "seg_d2a4aa27193248509ac1647942b748be",
+        "start": 14.214,
+        "text": "coli and other pathogens."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177509,
+    "status": "completed",
+    "text": "Women and poor children. Older adults, people with HIV, and people undergoing chemo have weak immune systems that are easily affected by infections from E. coli and other pathogens.",
+    "usage": {
+      "input_seconds": 18.418
+    }
+  }
+}

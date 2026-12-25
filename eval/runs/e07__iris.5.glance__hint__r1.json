@@ -1,0 +1,40 @@
+{
+  "clip": "e07",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 26.778,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177536,
+    "confidence": 0.4390254874046612,
+    "created_at": 1798177511,
+    "error": null,
+    "id": "slrtx_c144b34698bb49d3a94ff5edf4b5914f",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 11.211,
+        "id": "seg_48830adcb7a4476fa3a02e925cca2809",
+        "start": 0.3,
+        "text": "Regularly wash dishes, utensils, knives, and forks with warm water and soap."
+      },
+      {
+        "end": 12.279,
+        "id": "seg_ef7cb5915518440db6cbbf5e0007629e",
+        "start": 11.512,
+        "text": "Clean the counters and surfaces with hot water and soap."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177511,
+    "status": "completed",
+    "text": "Regularly wash dishes, utensils, knives, and forks with warm water and soap. Clean the counters and surfaces with hot water and soap.",
+    "usage": {
+      "input_seconds": 12.412
+    }
+  }
+}

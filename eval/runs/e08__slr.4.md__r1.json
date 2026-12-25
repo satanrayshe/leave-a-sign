@@ -1,0 +1,40 @@
+{
+  "clip": "e08",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 38.447,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177159,
+    "confidence": 0.8246211251235321,
+    "created_at": 1798177125,
+    "error": null,
+    "id": "slrtx_711c4eebd31c459cb6130f3f2d31e4a7",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 8.533,
+        "id": "seg_9d408dab7eda4dccac7ea45bc0edaa4e",
+        "start": 0.3,
+        "text": "Any food containing ground beef must be cooked in the oven to the proper temperature."
+      },
+      {
+        "end": 18.133,
+        "id": "seg_48899a03c51f42c29cb7712bde6debf2",
+        "start": 10.567,
+        "text": "You know the food is fully cooked when the thermometer shows it has reached the correct temperature."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177126,
+    "status": "completed",
+    "text": "Any food containing ground beef must be cooked in the oven to the proper temperature. You know the food is fully cooked when the thermometer shows it has reached the correct temperature.",
+    "usage": {
+      "input_seconds": 18.233
+    }
+  }
+}

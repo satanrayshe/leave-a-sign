@@ -1,0 +1,27 @@
+{
+  "clip": "s05-small-640",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 27.878,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798178221,
+    "confidence": null,
+    "created_at": 1798178196,
+    "error": null,
+    "id": "slrtx_e6c54b7db6ed4214a338a490f4e5497e",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [],
+    "sign_language": "ase",
+    "started_at": 1798178196,
+    "status": "completed",
+    "text": "",
+    "usage": {
+      "input_seconds": 18.418
+    }
+  }
+}

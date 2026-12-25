@@ -1,0 +1,361 @@
+/**
+ * Everything the routes do, in one place: the signer's side, the desk's side, and the
+ * calls to Sign-Speak. Routes only parse input and call these.
+ */
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { getDesk, getDeskByLine, type Desk } from "./desk";
+import { randomId } from "./ids";
+import { LIMITS, spend } from "./limits";
+import { nextModel } from "./pipeline/ladder";
+import { createReplay } from "./replay";
+import { sampleById, SAMPLES } from "./samples";
+import { createSignSpeak, SignSpeakError, type MediaInput, type Segment, type SignSpeak } from "./signspeak";
+import { getStore } from "./store";
+import type { Store, UploadTarget } from "./store/types";
+import { buildThread, buildThreads, type DeskStatus, type Thread, type ThreadEvent } from "./threads";
+import recorded from "./fixtures/recorded.json";
+import type { Topic, Urgency } from "./pipeline/triage";
+
+export class HttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+let api: SignSpeak | null = null;
+export const isReplay = () => !process.env.SIGN_SPEAK_API_KEY;
+export function getApi(): SignSpeak {
+  if (!api) api = process.env.SIGN_SPEAK_API_KEY ? createSignSpeak({ apiKey: process.env.SIGN_SPEAK_API_KEY }) : createReplay();
+  return api;
+}
+/** Tests swap in their own client and store. */
+export function setApiForTests(next: SignSpeak | null) {
+  api = next;
+}
+
+export interface Ctx {
+  store: Store;
+  api: SignSpeak;
+  /** Hashed visitor address, for the daily allowance. */
+  visitor: string;
+  /** Public origin of this deployment, so Sign-Speak can fetch bundled sample clips. */
+  origin: string;
+  now: () => number;
+}
+
+export function ctx(visitor: string, origin: string): Ctx {
+  return { store: getStore(), api: getApi(), visitor, origin, now: Date.now };
+}
+
+const MIME_EXT: Record<string, string> = { "video/webm": "webm", "video/mp4": "mp4", "video/quicktime": "mov" };
+const threadPrefix = (deskId: string, threadId?: string) => `desks/${deskId}/threads/${threadId ? `${threadId}/` : ""}`;
+
+async function append(c: Ctx, deskId: string, event: ThreadEvent): Promise<void> {
+  await c.store.putJson(`${threadPrefix(deskId, event.threadId)}${event.at}-${randomId(5)}-${event.type}.json`, event);
+}
+
+/* ---------- sample threads that every new desk starts with ---------- */
+
+type Recorded = { model: string; status: string; text: string | null; confidence: number | null; segments: Segment[]; usage: { input_seconds: number } | null };
+const table = recorded as unknown as Record<string, Record<string, Recorded>>;
+
+
+/**
+ * Sample messages already "sent" to a new desk, built from recorded IRIS 5 responses.
+ * They are not stored: they are derived from the desk's creation time on every read.
+ */
+export function seededEvents(desk: Desk): ThreadEvent[] {
+  const out: ThreadEvent[] = [];
+  SAMPLES.filter((s) => s.seeded).forEach((s, i) => {
+    const r = table[s.id]?.["iris.5.glance"];
+    if (!r || r.status !== "completed") return;
+    const threadId = `sample-${s.id}`;
+    const at = desk.createdAt - (i + 1) * 47 * 60_000;
+    out.push(
+      { type: "thread.created", at, threadId, lineId: desk.lineId, from: { name: `Sample: ${s.title}`, contact: "" }, source: "sample", media: { path: `/samples/${s.id}.mp4`, bundled: true, mime: "video/mp4" }, sample: s },
+      { type: "translation.requested", at: at + 1000, threadId, jobId: `seed-${s.id}`, model: r.model, hint: false },
+      { type: "translation.completed", at: at + 28_000, threadId, jobId: `seed-${s.id}`, model: r.model, text: r.text ?? "", confidence: r.confidence, segments: r.segments, inputSeconds: r.usage?.input_seconds ?? null },
+      { type: "signer.sent", at: at + 55_000, threadId, text: r.text ?? "", edited: false, note: "" },
+    );
+  });
+  return out;
+}
+
+/* ---------- reading ---------- */
+
+async function storedEvents(c: Ctx, deskId: string, threadId?: string): Promise<ThreadEvent[]> {
+  const paths = await c.store.list(threadPrefix(deskId, threadId));
+  const docs = await Promise.all(paths.map((p) => c.store.getJson<ThreadEvent>(p)));
+  return docs.filter((d): d is ThreadEvent => Boolean(d));
+}
+
+export async function listThreads(c: Ctx, desk: Desk): Promise<Thread[]> {
+  const events = [...seededEvents(desk), ...(await storedEvents(c, desk.deskId))];
+  return buildThreads(events, desk.departments);
+}
+
+export async function loadThread(c: Ctx, desk: Desk, threadId: string): Promise<Thread> {
+  const seeded = seededEvents(desk).filter((e) => e.threadId === threadId);
+  const thread = buildThread([...seeded, ...(await storedEvents(c, desk.deskId, threadId))], desk.departments);
+  if (!thread || thread.deleted) throw new HttpError(404, "This message does not exist, or it was deleted.");
+  return thread;
+}
+
+export async function requireDesk(c: Ctx, deskId: string): Promise<Desk> {
+  const desk = await getDesk(c.store, deskId);
+  if (!desk) throw new HttpError(404, "This desk does not exist.");
+  return desk;
+}
+
+export async function requireLine(c: Ctx, lineId: string): Promise<Desk> {
+  const desk = await getDeskByLine(c.store, lineId);
+  if (!desk) throw new HttpError(404, "This link does not lead to a desk.");
+  return desk;
+}
+
+export async function mediaUrl(c: Ctx, thread: Thread): Promise<string> {
+  return thread.media.bundled ? thread.media.path : c.store.readUrl(thread.media.path, 30 * 60);
+}
+
+/* ---------- the signer's side ---------- */
+
+export interface StartInput {
+  name?: string;
+  contact?: string;
+  source: "camera" | "upload" | "sample";
+  mime?: string;
+  bytes?: number;
+  sampleId?: string;
+}
+
+export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promise<{ threadId: string; upload: UploadTarget | null }> {
+  const threadId = randomId(16);
+  const from = { name: (input.name ?? "").trim().slice(0, 60), contact: (input.contact ?? "").trim().slice(0, 120) };
+  const at = c.now();
+
+  if (input.source === "sample") {
+    const sample = sampleById(input.sampleId ?? "");
+    if (!sample) throw new HttpError(400, "Unknown sample clip.");
+    await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: "sample", media: { path: `/samples/${sample.id}.mp4`, bundled: true, mime: "video/mp4" }, sample });
+    return { threadId, upload: null };
+  }
+
+  const mime = (input.mime ?? "").split(";")[0].trim().toLowerCase();
+  const ext = MIME_EXT[mime];
+  if (!ext) throw new HttpError(415, "Please use a WebM, MP4 or MOV video.");
+  if (!input.bytes || input.bytes <= 0) throw new HttpError(400, "The video is empty.");
+  if (input.bytes > LIMITS.maxUploadBytes) throw new HttpError(413, `The video is too large. The limit is ${Math.round(LIMITS.maxUploadBytes / 1024 / 1024)} MB, about one minute of signing.`);
+
+  const mediaPath = `desks/${desk.deskId}/media/${threadId}.${ext}`;
+  const upload = await c.store.uploadTarget(mediaPath, { contentType: mime, maxBytes: LIMITS.maxUploadBytes });
+  await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: input.source, media: { path: mediaPath, mime, bytes: input.bytes } });
+  return { threadId, upload };
+}
+
+async function signSpeakInput(c: Ctx, thread: Thread): Promise<MediaInput> {
+  if (thread.media.bundled) {
+    if (c.store.kind === "blob") return { url: new URL(thread.media.path, c.origin).toString() };
+    const bytes = await fs.readFile(path.join(process.cwd(), "public", thread.media.path));
+    return { data: bytes.toString("base64"), mime_type: thread.media.mime };
+  }
+  if (c.store.kind === "blob") return { url: await c.store.readUrl(thread.media.path, 15 * 60) };
+  const bytes = await c.store.readBytes(thread.media.path);
+  if (!bytes) throw new HttpError(409, "The video has not finished uploading.");
+  return { data: bytes.toString("base64"), mime_type: thread.media.mime };
+}
+
+async function requestTranslation(c: Ctx, desk: Desk, thread: Thread, model: string): Promise<void> {
+  await spend(c.store, "translate", c.visitor, c.now());
+  const hint = desk.vocabulary ? `${desk.name}. ${desk.vocabulary}` : "";
+  const job = await c.api.createTranslation({
+    model,
+    input: await signSpeakInput(c, thread),
+    hint: hint || undefined,
+    metadata: thread.sample?.id ? { sample: thread.sample.id } : undefined,
+    idempotencyKey: `${thread.id}-${model}`,
+  });
+  await append(c, desk.deskId, { type: "translation.requested", at: c.now(), threadId: thread.id, jobId: job.id, model, hint: Boolean(hint) });
+}
+
+/**
+ * Moves a thread forward: starts the translation, collects the finished Sign-Speak job,
+ * and retries once on another model if the job failed. Safe to call as often as the page polls.
+ */
+export async function advanceThread(c: Ctx, desk: Desk, threadId: string): Promise<Thread> {
+  let thread = await loadThread(c, desk, threadId);
+  if (thread.stage === "sent") return thread;
+
+  let changed = false;
+  for (const attempt of thread.attempts.filter((a) => a.outcome === "running")) {
+    const job = await c.api.getTranslation(attempt.jobId);
+    if (job.status === "completed") {
+      await append(c, desk.deskId, { type: "translation.completed", at: c.now(), threadId, jobId: job.id, model: attempt.model, text: job.text ?? "", confidence: job.confidence, segments: job.segments, inputSeconds: job.usage?.input_seconds ?? null });
+      changed = true;
+    } else if (job.status === "failed" || job.status === "canceled") {
+      await append(c, desk.deskId, { type: "translation.failed", at: c.now(), threadId, jobId: job.id, model: attempt.model, code: job.error?.code ?? job.status, message: job.error?.message ?? "The job did not finish." });
+      changed = true;
+    }
+  }
+  if (changed) thread = await loadThread(c, desk, threadId);
+
+  const model = nextModel(desk.model, thread.attempts);
+  if (model && !thread.translation) {
+    if (!thread.media.bundled) {
+      const size = await c.store.size(thread.media.path);
+      if (size === null) return thread; // upload still in flight
+      if (size > LIMITS.maxUploadBytes) throw new HttpError(413, "The video is too large.");
+    }
+    await requestTranslation(c, desk, thread, model);
+    thread = await loadThread(c, desk, threadId);
+  }
+  return thread;
+}
+
+export async function sendThread(c: Ctx, desk: Desk, threadId: string, input: { text: string; note?: string; name?: string }): Promise<Thread> {
+  const thread = await loadThread(c, desk, threadId);
+  if (thread.stage === "translating") throw new HttpError(409, "The translation is not ready yet.");
+  if (thread.sent) return thread;
+  const text = input.text.trim().slice(0, 4000);
+  const note = (input.note ?? "").trim().slice(0, 1000);
+  if (!text && !note) throw new HttpError(400, "There is nothing to send yet. Sign again, or type your message.");
+  const edited = text !== (thread.translation?.text ?? "");
+  const name = (input.name ?? "").trim().slice(0, 60);
+  await append(c, desk.deskId, { type: "signer.sent", at: c.now(), threadId, text, edited, note, name: name || undefined });
+  return loadThread(c, desk, threadId);
+}
+
+async function generate(c: Ctx, desk: Desk, text: string, key: string): Promise<string> {
+  await spend(c.store, "generate", c.visitor, c.now());
+  const job = await c.api.createGeneration({ model: "slg.3.md", text: text.slice(0, 1500), avatar: desk.avatar, idempotencyKey: key });
+  return job.id;
+}
+
+/** The signer asks to watch the English signed back before sending it. */
+export async function signBack(c: Ctx, desk: Desk, threadId: string, text: string): Promise<Thread> {
+  const thread = await loadThread(c, desk, threadId);
+  const clean = text.trim();
+  if (!clean) throw new HttpError(400, "There is no text to sign back.");
+  if (thread.signback?.text === clean) return thread;
+  const genId = await generate(c, desk, clean, `signback-${threadId}-${randomUUID()}`);
+  await append(c, desk.deskId, { type: "signback.requested", at: c.now(), threadId, genId, text: clean });
+  return loadThread(c, desk, threadId);
+}
+
+export async function markRead(c: Ctx, desk: Desk, threadId: string): Promise<void> {
+  const thread = await loadThread(c, desk, threadId);
+  await Promise.all(thread.replies.filter((r) => !r.readAt).map((r) => append(c, desk.deskId, { type: "signer.read", at: c.now(), threadId, replyId: r.id })));
+}
+
+/* ---------- the desk's side ---------- */
+
+export async function correctSentence(c: Ctx, desk: Desk, threadId: string, sentenceIndex: number, text: string): Promise<Thread> {
+  const thread = await loadThread(c, desk, threadId);
+  const clean = text.trim().slice(0, 2000);
+  if (!clean) throw new HttpError(400, "A correction cannot be empty.");
+  const sentence = thread.translation?.sentences[sentenceIndex];
+  const usesSentences = thread.sent && !thread.sent.edited && sentence;
+  const segmentId = usesSentences ? sentence.ids[0] : "";
+  let feedbackSent = false;
+  // Corrections to the model's own words go back to Sign-Speak. Seeded samples have no live segment to rate.
+  if (segmentId && !thread.attempts[0]?.jobId.startsWith("seed-")) {
+    try {
+      await c.api.sendFeedback({ segment_id: segmentId, rating: "bad", correction: clean });
+      feedbackSent = true;
+    } catch {
+      feedbackSent = false;
+    }
+  }
+  await append(c, desk.deskId, { type: "desk.corrected", at: c.now(), threadId, sentenceIndex: usesSentences ? sentenceIndex : 0, segmentId, text: clean, feedbackSent });
+  return loadThread(c, desk, threadId);
+}
+
+export async function setTriage(c: Ctx, desk: Desk, threadId: string, patch: { topic?: Topic; urgency?: Urgency; department?: string }): Promise<Thread> {
+  await loadThread(c, desk, threadId);
+  await append(c, desk.deskId, { type: "desk.triaged", at: c.now(), threadId, ...patch });
+  return loadThread(c, desk, threadId);
+}
+
+export async function setStatus(c: Ctx, desk: Desk, threadId: string, status: DeskStatus): Promise<Thread> {
+  await loadThread(c, desk, threadId);
+  await append(c, desk.deskId, { type: "desk.status", at: c.now(), threadId, status });
+  return loadThread(c, desk, threadId);
+}
+
+export async function addNote(c: Ctx, desk: Desk, threadId: string, text: string): Promise<Thread> {
+  await loadThread(c, desk, threadId);
+  const clean = text.trim().slice(0, 1000);
+  if (!clean) throw new HttpError(400, "The note is empty.");
+  await append(c, desk.deskId, { type: "desk.note", at: c.now(), threadId, text: clean });
+  return loadThread(c, desk, threadId);
+}
+
+export async function reply(c: Ctx, desk: Desk, threadId: string, text: string, withAsl: boolean): Promise<{ thread: Thread; aslError: string | null }> {
+  const thread = await loadThread(c, desk, threadId);
+  if (!thread.sent) throw new HttpError(409, "This message has not been sent to the desk.");
+  const clean = text.trim().slice(0, 1500);
+  if (!clean) throw new HttpError(400, "The reply is empty.");
+  const replyId = randomId(10);
+  let genId: string | null = null;
+  let aslError: string | null = null;
+  if (withAsl) {
+    // The text reply always goes out. If the ASL video cannot be made, the desk is told why.
+    try {
+      genId = await generate(c, desk, clean, `reply-${replyId}`);
+    } catch (e) {
+      aslError = e instanceof Error ? e.message : "The ASL video could not be made.";
+    }
+  }
+  await append(c, desk.deskId, { type: "desk.replied", at: c.now(), threadId, replyId, text: clean, genId });
+  return { thread: await loadThread(c, desk, threadId), aslError };
+}
+
+export async function deleteThread(c: Ctx, desk: Desk, threadId: string): Promise<void> {
+  const thread = await loadThread(c, desk, threadId);
+  if (threadId.startsWith("sample-")) {
+    // Seeded samples are derived, not stored, so deletion is itself recorded.
+    await append(c, desk.deskId, { type: "thread.deleted", at: c.now(), threadId });
+    return;
+  }
+  await c.store.deletePrefix(threadPrefix(desk.deskId, threadId));
+  if (!thread.media.bundled) await c.store.deletePrefix(thread.media.path);
+}
+
+/** Status of an avatar video, with a fresh short-lived link when it is ready. */
+export async function generationStatus(c: Ctx, genId: string): Promise<{ status: string; url: string | null; seconds: number | null; error: string | null }> {
+  try {
+    const g = await c.api.getGeneration(genId);
+    return { status: g.status, url: g.output?.url ?? null, seconds: g.output?.duration_sec ?? null, error: g.error?.message ?? null };
+  } catch (e) {
+    if (e instanceof SignSpeakError) return { status: "failed", url: null, seconds: null, error: e.message };
+    throw e;
+  }
+}
+
+/* ---------- what each side is allowed to see ---------- */
+
+/** The signer sees their own message and the replies, never the desk's notes or sorting. */
+export function signerView(thread: Thread, media: string) {
+  return {
+    id: thread.id,
+    createdAt: thread.createdAt,
+    stage: thread.stage,
+    source: thread.source,
+    sample: thread.sample ?? null,
+    media,
+    attempts: thread.attempts.map((a) => ({ model: a.model, outcome: a.outcome })),
+    translation: thread.translation ? { text: thread.translation.text, model: thread.translation.model, confidence: thread.translation.confidence, sentences: thread.translation.sentences } : null,
+    gate: thread.gate ?? null,
+    details: thread.triage.details,
+    needsLiveHelp: thread.triage.needsLiveHelp,
+    sent: thread.sent ?? null,
+    signback: thread.signback ?? null,
+    replies: thread.replies,
+  };
+}
+export type SignerThread = ReturnType<typeof signerView>;
+
+export type DeskThread = Thread & { mediaUrl: string };

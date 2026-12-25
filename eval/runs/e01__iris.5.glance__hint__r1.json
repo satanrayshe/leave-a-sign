@@ -1,0 +1,40 @@
+{
+  "clip": "e01",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 28.018,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177508,
+    "confidence": 0.8889589966815635,
+    "created_at": 1798177484,
+    "error": null,
+    "id": "slrtx_11ae03a6987f4f19a2fbd25757c2fb55",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 0.801,
+        "id": "seg_40a4d7384d5245c7803ad06e002e1b69",
+        "start": 0.3,
+        "text": "E."
+      },
+      {
+        "end": 9.209,
+        "id": "seg_4c404b844c2a4bc4bff8a93df32d7aff",
+        "start": 0.968,
+        "text": "coli, short for Escherichia coli, is a bacteria found in"
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177484,
+    "status": "completed",
+    "text": "E. coli, short for Escherichia coli, is a bacteria found in",
+    "usage": {
+      "input_seconds": 11.011
+    }
+  }
+}

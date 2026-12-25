@@ -1,0 +1,34 @@
+{
+  "clip": "e10",
+  "requested_model": "iris.5.glimpse",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 29.887,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177208,
+    "confidence": 0.9953750055155592,
+    "created_at": 1798177181,
+    "error": null,
+    "id": "slrtx_6c66c4f70486489495a209119bc68e85",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glimpse",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 19.019,
+        "id": "seg_9c6ccb62a0c5497ca04a360dd6e884bb",
+        "start": 0,
+        "text": "Governor Hogan.gov is a live chat between 10:00 AM and 4:00 PM on Fridays, but not on federal holidays. Call Free USDA Meat at 1-888-674-6854."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177182,
+    "status": "completed",
+    "text": "Governor Hogan.gov is a live chat between 10:00 AM and 4:00 PM on Fridays, but not on federal holidays. Call Free USDA Meat at 1-888-674-6854.",
+    "usage": {
+      "input_seconds": 19.019
+    }
+  }
+}

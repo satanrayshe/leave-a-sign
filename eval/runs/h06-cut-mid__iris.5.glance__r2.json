@@ -1,0 +1,34 @@
+{
+  "clip": "h06-cut-mid",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 2,
+  "wall_seconds": 28.373,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176929,
+    "confidence": 0.9984328118189012,
+    "created_at": 1798176904,
+    "error": null,
+    "id": "slrtx_b341a43b08ad49ae8981d126aba98336",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 12.813,
+        "id": "seg_5a784db72dcd474b9bbdcfd2ff3ca0a3",
+        "start": 0.3,
+        "text": "Escherichia coli bacteria are found in the intestines of both animals and people."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176904,
+    "status": "completed",
+    "text": "Escherichia coli bacteria are found in the intestines of both animals and people.",
+    "usage": {
+      "input_seconds": 15.015
+    }
+  }
+}

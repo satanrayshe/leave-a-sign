@@ -1,0 +1,34 @@
+{
+  "clip": "c02",
+  "requested_model": "iris.5.glimpse",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 28.477,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177250,
+    "confidence": 0.8032823979110117,
+    "created_at": 1798177226,
+    "error": null,
+    "id": "slrtx_32a882341f864d4cba06fd11722afe3a",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glimpse",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 13.347,
+        "id": "seg_24766738ab364b269bd082a2c8926b17",
+        "start": 0.3,
+        "text": "Opportunistic bacteria can be found anywhere, including in the intestines of both people and animals, and they can be spread through feces and the environment."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177226,
+    "status": "completed",
+    "text": "Opportunistic bacteria can be found anywhere, including in the intestines of both people and animals, and they can be spread through feces and the environment.",
+    "usage": {
+      "input_seconds": 14.515
+    }
+  }
+}

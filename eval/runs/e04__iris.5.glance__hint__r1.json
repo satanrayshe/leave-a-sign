@@ -1,0 +1,34 @@
+{
+  "clip": "e04",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 28.046,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177510,
+    "confidence": 0.9982527711309812,
+    "created_at": 1798177484,
+    "error": null,
+    "id": "slrtx_f5a46b9c055143aa8a3def2ab620e327",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 9.476,
+        "id": "seg_9e5a8e75a00345818023e2d2fdc9a933",
+        "start": 0.3,
+        "text": "The disease destroys red blood cells, and children who get it develop sudden, short-term but serious kidney failure."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177484,
+    "status": "completed",
+    "text": "The disease destroys red blood cells, and children who get it develop sudden, short-term but serious kidney failure.",
+    "usage": {
+      "input_seconds": 9.71
+    }
+  }
+}

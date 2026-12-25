@@ -1,0 +1,46 @@
+{
+  "clip": "e05",
+  "requested_model": "iris.5.gaze",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 33.159,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177082,
+    "confidence": 0.980750717080896,
+    "created_at": 1798177053,
+    "error": null,
+    "id": "slrtx_fe9e396bc52741c49f00c119dad47b2b",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.gaze",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 2.603,
+        "id": "seg_49e047db1dbf454b9f4bb3483b4a739b",
+        "start": 1.435,
+        "text": "Women and children."
+      },
+      {
+        "end": 14.047,
+        "id": "seg_46083b3e4d13488cbb71d61f73d0f99f",
+        "start": 3.804,
+        "text": "Older adults, people with HIV, and people undergoing chemotherapy have weakened immune systems that are easily affected by illnesses from E."
+      },
+      {
+        "end": 17.518,
+        "id": "seg_7cd35a746fdf4709888b450bb6c7f354",
+        "start": 14.214,
+        "text": "coli and other pathogens."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177053,
+    "status": "completed",
+    "text": "Women and children. Older adults, people with HIV, and people undergoing chemotherapy have weakened immune systems that are easily affected by illnesses from E. coli and other pathogens.",
+    "usage": {
+      "input_seconds": 18.418
+    }
+  }
+}

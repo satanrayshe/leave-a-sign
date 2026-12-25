@@ -1,0 +1,34 @@
+{
+  "clip": "h02-hands-cut",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 23.485,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176815,
+    "confidence": 0.5,
+    "created_at": 1798176792,
+    "error": null,
+    "id": "slrtx_bb69e2e487b74f84bb8812062e26cd32",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 1.068,
+        "id": "seg_940f0a5864684487b05a4c4d78d264ab",
+        "start": 0.834,
+        "text": "I don't know."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176792,
+    "status": "completed",
+    "text": "I don't know.",
+    "usage": {
+      "input_seconds": 9.71
+    }
+  }
+}

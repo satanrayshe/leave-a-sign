@@ -1,0 +1,46 @@
+{
+  "clip": "e02",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 23.36,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176361,
+    "confidence": 0.9500732260319554,
+    "created_at": 1798176340,
+    "error": null,
+    "id": "slrtx_e9b6cc89aa4548bb8e6355df08846d66",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 3.403,
+        "id": "seg_a8b531271253411685236374d672e6b7",
+        "start": 0.634,
+        "text": "There are over 100 different types of E."
+      },
+      {
+        "end": 4.071,
+        "id": "seg_68594042d7e742d8b10baa9c56f36a63",
+        "start": 3.57,
+        "text": "coli."
+      },
+      {
+        "end": 7.14,
+        "id": "seg_cfe732104b9b42f3b2e5f1a663cffd3d",
+        "start": 4.238,
+        "text": "Some are extremely dangerous, but most are minor."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176341,
+    "status": "completed",
+    "text": "There are over 100 different types of E. coli. Some are extremely dangerous, but most are minor.",
+    "usage": {
+      "input_seconds": 7.407
+    }
+  }
+}

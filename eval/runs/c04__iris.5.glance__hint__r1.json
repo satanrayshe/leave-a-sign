@@ -1,0 +1,40 @@
+{
+  "clip": "c04",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 31.508,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177595,
+    "confidence": 0.9934223923958552,
+    "created_at": 1798177567,
+    "error": null,
+    "id": "slrtx_8f14a88364964f359331448c07deb7c0",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 4.271,
+        "id": "seg_72a6038348414067829b781d2ee40215",
+        "start": 0.3,
+        "text": "If the diarrhea is serious, doctors sometimes give antibiotics."
+      },
+      {
+        "end": 13.614,
+        "id": "seg_5d35155e5e5b43c3a9319e0d7db5e560",
+        "start": 5.639,
+        "text": "Most people recover fully within two to five days."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177567,
+    "status": "completed",
+    "text": "If the diarrhea is serious, doctors sometimes give antibiotics. Most people recover fully within two to five days.",
+    "usage": {
+      "input_seconds": 19.82
+    }
+  }
+}

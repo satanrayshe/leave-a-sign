@@ -1,0 +1,40 @@
+{
+  "clip": "h09-small-640",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 31.284,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177686,
+    "confidence": 0.698212002188447,
+    "created_at": 1798177659,
+    "error": null,
+    "id": "slrtx_c5bd999646d9415bb51e460fc80b5a94",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 11.867,
+        "id": "seg_7154e359ec5d41eca419c7a33012bc0d",
+        "start": 0.3,
+        "text": "Escherichia coli is the bacteria that they are most likely to find in the intestines of both animals."
+      },
+      {
+        "end": 14.267,
+        "id": "seg_a45ef2581b664fd7aeae73dfef9c6f92",
+        "start": 13.367,
+        "text": "They have over 100."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177659,
+    "status": "completed",
+    "text": "Escherichia coli is the bacteria that they are most likely to find in the intestines of both animals. They have over 100.",
+    "usage": {
+      "input_seconds": 15
+    }
+  }
+}

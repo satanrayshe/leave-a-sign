@@ -1,0 +1,40 @@
+{
+  "clip": "h06-cut-mid",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 31.526,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177468,
+    "confidence": 0.834865258589672,
+    "created_at": 1798177438,
+    "error": null,
+    "id": "slrtx_a20a029628684c8e94c2e3fd19b26e96",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 9.2,
+        "id": "seg_fcf6ea5efa964bfc93a888083f30ed61",
+        "start": 0.3,
+        "text": "Escherichia coli, or E. coli, is a bacteria that is usually found in the intestines."
+      },
+      {
+        "end": 14.933,
+        "id": "seg_bb8aa93fc5d64b45b5498be259ecbdba",
+        "start": 9.367,
+        "text": "Both animals and humans have over 100 different species of bacteria in their intestines."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177438,
+    "status": "completed",
+    "text": "Escherichia coli, or E. coli, is a bacteria that is usually found in the intestines. Both animals and humans have over 100 different species of bacteria in their intestines.",
+    "usage": {
+      "input_seconds": 15
+    }
+  }
+}

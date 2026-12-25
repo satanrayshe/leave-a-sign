@@ -1,0 +1,40 @@
+{
+  "clip": "e08",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 30.089,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176535,
+    "confidence": 0.8664620243784602,
+    "created_at": 1798176508,
+    "error": null,
+    "id": "slrtx_199166c36d9a4870937c671920956d61",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 7.975,
+        "id": "seg_afab6c4fae7d48a1a7f018dfb53b0233",
+        "start": 0.801,
+        "text": "When cooking, keep in mind that any ground beef must be cooked to a safe internal temperature."
+      },
+      {
+        "end": 17.718,
+        "id": "seg_77423064eb2e4d7587e9bcdec55bfd3e",
+        "start": 10.944,
+        "text": "A thermometer is the only way to know it is fully cooked."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176508,
+    "status": "completed",
+    "text": "When cooking, keep in mind that any ground beef must be cooked to a safe internal temperature. A thermometer is the only way to know it is fully cooked.",
+    "usage": {
+      "input_seconds": 18.218
+    }
+  }
+}

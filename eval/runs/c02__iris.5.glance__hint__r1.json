@@ -1,0 +1,30 @@
+{
+  "clip": "c02",
+  "requested_model": "iris.5.glance",
+  "hint": "Food safety helpline. Terms: E. coli O157:H7, Escherichia coli, hemolytic uremic syndrome (HUS), Campylobacter, campylobacteriosis, Guillain-Barre syndrome, USDA Meat and Poultry Hotline, Ask Karen.",
+  "repeat": 1,
+  "wall_seconds": 3.62,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177548,
+    "confidence": null,
+    "created_at": 1798177547,
+    "error": {
+      "code": "unsupported_media",
+      "message": "The file is not a supported video or audio format.",
+      "param": null,
+      "type": "invalid_request_error"
+    },
+    "id": "slrtx_b2ac3a5771c3493c82df62d6b2114682",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [],
+    "sign_language": "ase",
+    "started_at": 1798177548,
+    "status": "failed",
+    "text": null,
+    "usage": null
+  }
+}

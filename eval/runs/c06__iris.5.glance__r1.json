@@ -1,0 +1,40 @@
+{
+  "clip": "c06",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 24.017,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176244,
+    "confidence": 0.9973599986973312,
+    "created_at": 1798176220,
+    "error": null,
+    "id": "slrtx_b35176f65d4a485c9b5657320f8b6c45",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 6.907,
+        "id": "seg_c6fc9239c8fd4ad1aeb1475d5eacfad8",
+        "start": 0.801,
+        "text": "Protect yourself and your family from Campylobacteriosis."
+      },
+      {
+        "end": 12.779,
+        "id": "seg_9c2c3acee8f04f58a103be8497cb6a0d",
+        "start": 7.074,
+        "text": "It's important to clean, separate, cook, and chill."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798176221,
+    "status": "completed",
+    "text": "Protect yourself and your family from Campylobacteriosis. It's important to clean, separate, cook, and chill.",
+    "usage": {
+      "input_seconds": 14.014
+    }
+  }
+}

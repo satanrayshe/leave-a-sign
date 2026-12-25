@@ -1,0 +1,27 @@
+{
+  "clip": "h07-no-signing",
+  "requested_model": "iris.5.glance",
+  "hint": null,
+  "repeat": 3,
+  "wall_seconds": 13.735,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798176952,
+    "confidence": null,
+    "created_at": 1798176940,
+    "error": null,
+    "id": "slrtx_16f88b78272446d6b51d5beb2a013098",
+    "language": "en",
+    "metadata": null,
+    "model": "iris.5.glance",
+    "object": "sign.translation",
+    "segments": [],
+    "sign_language": "ase",
+    "started_at": 1798176941,
+    "status": "completed",
+    "text": "",
+    "usage": {
+      "input_seconds": 7.007
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "clip": "e06",
+  "requested_model": "slr.4.md",
+  "hint": null,
+  "repeat": 1,
+  "wall_seconds": 37.957,
+  "response": {
+    "caption_file": null,
+    "completed_at": 1798177121,
+    "confidence": 0.8356005814644447,
+    "created_at": 1798177087,
+    "error": null,
+    "id": "slrtx_aec2e5c0c28b4ea4b05a0b10fa79f747",
+    "language": "en",
+    "metadata": null,
+    "model": "slr.4.md",
+    "object": "sign.translation",
+    "segments": [
+      {
+        "end": 5.333,
+        "id": "seg_95cceb44a0534dd9991ca777200cbcd5",
+        "start": 0.3,
+        "text": "Ground beef can be contaminated."
+      },
+      {
+        "end": 15.6,
+        "id": "seg_ff991dd8e5a34644925479ebf7351935",
+        "start": 5.633,
+        "text": "It can be contaminated by E. coli O157:H7, as well as unpasteurized milk or juice."
+      },
+      {
+        "end": 22.367,
+        "id": "seg_264ffcd647834dc0bda60b7db19e5abf",
+        "start": 16,
+        "text": "Dry cured sausages, raw vegetables like spinach, can also be contaminated."
+      }
+    ],
+    "sign_language": "ase",
+    "started_at": 1798177087,
+    "status": "completed",
+    "text": "Ground beef can be contaminated. It can be contaminated by E. coli O157:H7, as well as unpasteurized milk or juice. Dry cured sausages, raw vegetables like spinach, can also be contaminated.",
+    "usage": {
+      "input_seconds": 22.733
+    }
+  }
+}
