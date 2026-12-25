@@ -7,7 +7,7 @@ type Params = { params: Promise<{ lineId: string; threadId: string }> };
 /** The sample messages every desk starts with belong to the desk, not to a visitor of its public link. */
 const ownThread = (id: unknown): id is string => isId(id) && !id.startsWith("sample-");
 
-type Action = { action: "send"; text: string; note?: string; name?: string } | { action: "signback"; text: string } | { action: "read" } | { action: "discard" };
+type Action = { action: "send"; text: string; note?: string; name?: string; contact?: string } | { action: "signback"; text: string } | { action: "read" } | { action: "discard" };
 
 /** The signer's view of their message. Polling this is what moves the translation along. */
 export async function GET(req: Request, { params }: Params) {
@@ -30,7 +30,7 @@ export async function POST(req: Request, { params }: Params) {
     const c = contextFor(req);
     const desk = await requireLine(c, lineId);
     const a = await body<Action>(req);
-    if (a.action === "send") await sendThread(c, desk, threadId, { text: String(a.text ?? ""), note: typeof a.note === "string" ? a.note : "", name: typeof a.name === "string" ? a.name : "" });
+    if (a.action === "send") await sendThread(c, desk, threadId, { text: String(a.text ?? ""), note: typeof a.note === "string" ? a.note : "", name: typeof a.name === "string" ? a.name : "", contact: typeof a.contact === "string" ? a.contact : "" });
     else if (a.action === "signback") await signBack(c, desk, threadId, String(a.text ?? ""));
     else if (a.action === "read") await markRead(c, desk, threadId);
     else if (a.action === "discard") {

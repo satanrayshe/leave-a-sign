@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Hand, PencilLine, PhoneCall, RotateCcw, TriangleAlert, Upload, Video } from "lucide-react";
 import { toast } from "sonner";
+import { Agree, useAgreed } from "@/components/app/agree";
+import { triage } from "@/lib/pipeline/triage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -74,6 +76,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
   const [liveSamples, setLiveSamples] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const uploading = useRef<AbortController | null>(null);
+  const [agreed, setAgreed] = useAgreed();
   const { mine, add } = useMine(lineId);
 
   useEffect(() => {
@@ -102,6 +105,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
     [],
   );
 
+  const sent = Boolean(thread?.sent);
   // Polling moves the translation along on the server, then watches for replies.
   useEffect(() => {
     if (view !== "thread" || !threadId || upload !== null) return;
@@ -113,7 +117,8 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
         if (stop) return;
         setThread(t);
         const waitingForAsl = t.replies.some((r) => r.asl === "checking");
-        timer = setTimeout(tick, t.stage === "translating" ? 2500 : waitingForAsl ? 4000 : t.stage === "sent" ? 12_000 : 60_000);
+        // A sent message is watched closely for its reply. A page nobody is looking at waits; coming back to it asks at once.
+        timer = setTimeout(tick, t.stage === "translating" ? 2500 : document.hidden ? 60_000 : waitingForAsl ? 4000 : t.stage === "sent" ? 6000 : 60_000);
       } catch (e) {
         if (stop) return;
         if (e instanceof ApiProblem && e.status === 404) {
@@ -126,18 +131,26 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       }
     };
     tick();
+    const onShow = () => {
+      if (document.hidden) return;
+      clearTimeout(timer);
+      tick();
+    };
+    document.addEventListener("visibilitychange", onShow);
     return () => {
       stop = true;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onShow);
     };
-  }, [view, threadId, lineId, upload, openThread]);
+    // Sending changes how often to ask, so the watch starts again at that moment.
+  }, [view, threadId, lineId, upload, openThread, sent]);
 
   const start = async (source: "camera" | "upload" | "sample", payload: { blob?: Blob; mime?: string; sampleId?: string }) => {
     setBusy(true);
     let started: string | null = null;
     try {
       const res = await api<{ threadId: string; upload: { url: string; headers: Record<string, string> } | null }>(`/api/lines/${lineId}/threads`, {
-        body: { source, mime: payload.mime, bytes: payload.blob?.size, sampleId: payload.sampleId, live: source === "sample" && liveSamples },
+        body: { source, mime: payload.mime, bytes: payload.blob?.size, sampleId: payload.sampleId, live: source === "sample" && liveSamples, agreed },
       });
       add(res.threadId);
       started = res.threadId;
@@ -229,9 +242,12 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
             })}
           </ol>
 
-          <div className="mt-7 grid gap-3">
+          <Agree agreed={agreed} onChange={setAgreed} what="Your video is sent to Sign-Speak to be translated." className="mt-6" />
+
+          <div className="mt-3 grid gap-3">
             <button
               type="button"
+              disabled={!agreed}
               onClick={() => setView("camera")}
               className="group flex items-center gap-4 rounded-2xl bg-primary p-4 pr-6 text-left text-primary-foreground transition-transform duration-[var(--t-press)] hover:brightness-110 active:scale-[0.985]"
             >
@@ -245,7 +261,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
             </button>
 
             <input ref={fileRef} type="file" accept="video/webm,video/mp4,video/quicktime" className="sr-only" tabIndex={-1} onChange={(e) => onFile(e.target.files?.[0])} />
-            <Button variant="outline" disabled={busy} className="h-14 justify-start gap-3 rounded-2xl bg-card px-4 text-base" onClick={() => fileRef.current?.click()}>
+            <Button variant="outline" disabled={busy || !agreed} className="h-14 justify-start gap-3 rounded-2xl bg-card px-4 text-base" onClick={() => fileRef.current?.click()}>
               <Upload aria-hidden className="size-5" />
               {enlarging !== null && enlarging > 0 ? `Enlarging a small video so it can be read: ${Math.round(enlarging * 100)}%` : "Upload a video you already recorded"}
             </Button>
@@ -281,7 +297,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
                       .filter((s) => (s.signer ?? "person") === kind)
                       .map((s) => (
                         <li key={s.id}>
-                          <button type="button" disabled={busy} onClick={() => start("sample", { sampleId: s.id })} className="group block w-full rounded-xl text-left transition-transform duration-[var(--t-press)] active:scale-[0.98] disabled:opacity-60">
+                          <button type="button" disabled={busy || !agreed} onClick={() => start("sample", { sampleId: s.id })} className="group block w-full rounded-xl text-left transition-transform duration-[var(--t-press)] active:scale-[0.98] disabled:opacity-60">
                             <span className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-muted ring-1 ring-border">
                               <video src={`/samples/${s.id}.mp4#t=${kind === "avatar" ? 1 : 2}`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden tabIndex={-1} />
                               <span className="tabular absolute bottom-1 right-1 rounded bg-foreground/80 px-1.5 py-0.5 text-[0.7rem] font-medium text-primary-foreground">{s.seconds}s</span>
@@ -404,6 +420,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
   const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
   const [waited, setWaited] = useState(0);
   const translating = upload !== null || !thread || thread.stage === "translating";
@@ -415,6 +432,11 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
     return () => clearInterval(id);
   }, [translating]);
 
+  // What is marked for checking follows the words on the page: after a fix, the fixed words.
+  const fixed = Boolean(thread?.translation) && text.trim() !== "" && text !== thread?.translation?.text;
+  const review = useMemo(() => (fixed ? triage(text) : null), [fixed, text]);
+  const details = review?.details ?? thread?.details ?? [];
+  const needsLiveHelp = review?.needsLiveHelp ?? thread?.needsLiveHelp ?? false;
   // The box starts from IRIS 5's words. After that it belongs to the signer: closing the editor keeps their fix.
   const translated = thread?.translation?.text;
   useEffect(() => {
@@ -580,7 +602,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
             className="pop mt-5"
             onSubmit={(e) => {
               e.preventDefault();
-              act({ action: "send", text, name });
+              act({ action: "send", text, name, contact });
             }}
           >
             <Label htmlFor="typed" className="text-base">
@@ -643,20 +665,20 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         </Notice>
       )}
 
-      {thread.needsLiveHelp && (
-        <Notice tone="stop" title="This sounds like an emergency" className="pop mt-4">
+      {needsLiveHelp && (
+        <Notice tone="stop" title="This line cannot take emergencies" className="pop mt-4">
           <p className="flex items-start gap-2">
             <PhoneCall aria-hidden className="mt-1 size-4 shrink-0" />
-            <span>This line is not watched all the time. For an emergency, contact 911 by text or through your video relay service now.</span>
+            <span>Your message mentions one. Nobody watches this line all the time, and a machine translation is not safe for it. Text 911 or call through your video relay service now.</span>
           </p>
         </Notice>
       )}
 
-      {thread.details.length > 0 && !editing && (
+      {details.length > 0 && !editing && (
         <div className="mt-4">
           <p className="text-base font-semibold">Are these right?</p>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {thread.details.map((d, i) => (
+            {details.map((d, i) => (
               <li key={`${d.index}-${i}`} className="tabular rounded-md border border-flag bg-flag-wash px-2.5 py-1 text-base font-semibold text-flag-ink">
                 {d.text}
               </li>
@@ -677,6 +699,10 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
           Your name, so the desk knows who is writing <span className="font-normal text-muted-foreground">(optional)</span>
         </Label>
         <Input id="who" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} className="mt-1.5 h-11 max-w-xs bg-card text-base" />
+        <Label htmlFor="reach" className="mt-3 block text-sm">
+          How the desk can reach you: videophone number or email <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Input id="reach" value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} className="mt-1.5 h-11 max-w-xs bg-card text-base" />
       </div>
 
       <div className="mt-5 flex flex-wrap gap-3">
@@ -685,7 +711,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
             <RotateCcw aria-hidden /> Sign again
           </Button>
         )}
-        <Button variant={weak && !editing ? "outline" : "default"} disabled={busy || !text.trim()} className={cn("h-12 px-6 text-base", weak && !editing && "bg-card")} onClick={() => act({ action: "send", text, name })}>
+        <Button variant={weak && !editing ? "outline" : "default"} disabled={busy || !text.trim()} className={cn("h-12 px-6 text-base", weak && !editing && "bg-card")} onClick={() => act({ action: "send", text, name, contact })}>
           <Check aria-hidden /> {editing ? "Send my words" : check ? "Send it anyway" : "Yes, send it"}
         </Button>
         {!thread.signback && !replay && (

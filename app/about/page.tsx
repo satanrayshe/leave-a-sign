@@ -1,3 +1,4 @@
+import { SIGN_SPEAK_EULA, SIGN_SPEAK_PRIVACY } from "@/lib/terms";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Hand } from "lucide-react";
@@ -25,10 +26,16 @@ export default function About() {
         <section aria-labelledby="p1">
           <h2 id="p1" className="text-2xl font-bold">What happens to a video</h2>
           <ul className="mt-3 list-disc space-y-2 pl-6">
+            <li>
+              Before recording, the signer agrees to Sign-Speak&apos;s{" "}
+              <a href={SIGN_SPEAK_EULA} className="underline underline-offset-4">End User License Agreement</a> and{" "}
+              <a href={SIGN_SPEAK_PRIVACY} className="underline underline-offset-4">Privacy Policy</a>, because the video is sent to Sign-Speak. The person who opens a desk agrees to the same. The server sends nothing to Sign-Speak without it.
+            </li>
             <li>Only video is recorded. The microphone is never requested.</li>
             <li>The recording goes straight from the browser to private storage. It has no public address.</li>
             <li>Sign-Speak receives a link that expires after 15 minutes, translates the video, and returns English text. Sign-Speak keeps job results for 30 days under its own terms.</li>
             <li>Nothing reaches the desk until the signer presses send.</li>
+            <li>The signer can add a name and a videophone number or email. Both are optional, are shown only to the desk, and are deleted with the message.</li>
             <li>If the signer chooses to sign again or goes back without sending, that video and its translation are deleted at once. A recording left unsent for 24 hours is deleted the next time the desk or its link is used.</li>
             <li>Staff can delete a message. That removes the video, the text and the history from our storage at once.</li>
             <li>There are no accounts and no tracking. A desk is reached by its private link, and the address of the visitor is stored only as a one-way hash to count the daily allowance.</li>
@@ -39,7 +46,7 @@ export default function About() {
           <h2 id="p2" className="text-2xl font-bold">What this is not</h2>
           <ul className="mt-3 list-disc space-y-2 pl-6">
             <li>It is not an interpreter. Machine translation of ASL makes mistakes, including confident ones. For appointments, medical or legal decisions, use a qualified interpreter.</li>
-            <li>It is not for emergencies. Messages that mention one are flagged, and staff are told to call back through a relay service.</li>
+            <li>It is not for emergencies, and Sign-Speak&apos;s terms do not allow its use for medical ones. A message that mentions one is not handled here: the signer is told to text 911 or call through a relay service, and staff are told to call back, not to answer by message.</li>
             <li>
               The confidence score is one number for a whole video and is not a probability. In our tests it dropped when a translation was garbled, and stayed high when a detail was left out or swapped. That is why the signer approves the English, details are marked for checking, and the video is always shown beside the text.{" "}
               <a href="https://github.com/satanrayshe/leave-a-sign/blob/main/eval/RESULTS.md" className="underline underline-offset-4">

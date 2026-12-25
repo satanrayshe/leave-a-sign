@@ -12,19 +12,19 @@ Built for the IRIS 5 Hackathon, 25 to 30 December 2026. Everything in this repos
 
 ## The job
 
-A clinic, a landlord or a pharmacy can be reached by phone or in written English. A relay call reaches them only while someone picks up, and it does not always work then: when deaf and hearing callers phoned 445 Idaho clinics for a new-patient appointment, hearing callers got one 64.4% of the time and deaf callers 49.1% ([Schniedewind, Lindsay and Snow, JAMA Network Open, 2021](https://doi.org/10.1001/jamanetworkopen.2020.32207)). A voicemail left through a relay interpreter is in someone else's words. Signed video mail works between people who sign. A front desk that does not sign is left with email and web forms, which ask the customer to write in English.
+A clinic, a landlord or a pharmacy can be reached by phone or in written English. A relay call reaches them only while someone picks up. Getting through is also not the same as getting served: in a call audit of 445 Idaho clinics, simulated patients who could hear were offered a new-patient appointment 64.4% of the time and simulated patients who were deaf 49.1%. The deaf callers also asked for an ASL interpreter at the visit, and 48.2% of their unsuccessful requests were tied to that ([Schniedewind, Lindsay and Snow, JAMA Network Open, 2021](https://doi.org/10.1001/jamanetworkopen.2020.32207)). The study measures access to appointments. It does not test relay calls or message lines. A voicemail left through a relay interpreter is in someone else's words. Signed video mail works between people who sign. A front desk that does not sign is left with email and web forms, which ask the customer to write in English.
 
 Leave a Sign takes over one whole job from the front desk: **receive a signed message, make sure it was understood, get it to the right person, and answer it in ASL.**
 
 | Step | Who | What happens |
 |---|---|---|
-| 1 | Customer | Opens the business's link, records up to 45 seconds of ASL (or uploads a video). No account and no sound. |
+| 1 | Customer | Opens the business's link, agrees to Sign-Speak's end-user terms (its EULA and Privacy Policy, as its API terms ask; the server sends nothing to Sign-Speak without this), and records up to 45 seconds of ASL or uploads a video. No account and no sound. |
 | 2 | IRIS 5 | Translates the video. Small videos are enlarged in the browser first, because IRIS 5 returns nothing for them otherwise. |
-| 3 | Customer | Sees the English **before it is sent**. Days, times, amounts and numbers are marked. They can fix a word, sign again, or watch the English signed back by the avatar. If nothing could be read, they are told why and what to change. |
-| 4 | Desk | The message arrives with its video, sorted by topic and urgency, sent to a department. Messages that mention an emergency go to the top with a warning not to handle them by message, and the signer is told to text 911 or use relay. Doubtful translations are held for a check. |
+| 3 | Customer | Sees the English **before it is sent**. Days, times, amounts and numbers are marked. They can fix a word (the marks follow the fix), sign again, or watch the English signed back by the avatar. They can leave a name and a videophone number or email. If nothing could be read, they are told why and what to change. |
+| 4 | Desk | The message arrives with its video, sorted by topic and urgency, sent to a department. The line does not take emergencies: a message that mentions one is put at the top with a warning not to handle it by message, staff see the contact the signer left, and the signer is told to text 911 or use relay. Doubtful translations are held for a check. |
 | 5 | Staff | Read it, correct a sentence if the video says otherwise (the correction goes to Sign-Speak as feedback), add notes, reply. |
 | 6 | IRIS 5 | Reads the ASL reply video back before the customer is shown it. If a day or a number did not survive, staff and the customer are both told which one. |
-| 7 | Customer | Gets the written reply at once, and the ASL video once it has been checked. |
+| 7 | Customer | Gets the written reply within a few seconds on the open page (it asks every 6 seconds), and the ASL video once it has been checked. |
 | 8 | Desk | History for every message, export (text, captions, CSV, JSON), hold-to-delete, usage and spend. |
 
 ## What we measured
@@ -43,7 +43,7 @@ All numbers come from `eval/RESULTS.md`, which is generated from the raw API res
 
 Three findings shaped the product:
 
-1. **Confidence does not find omissions.** On held-out clips the median confidence of runs with a strict error was 0.989, and of correct runs 0.980. The gate catches garbled output, and that is all it is used for. Review by the signer, marked details and the video beside the text do the rest. How many errors signers catch at that step is not measured here: that needs Deaf participants.
+1. **Confidence does not find omissions.** On held-out clips, taking both tiers together (Gaze and Glance, 120 runs), the median confidence of runs with a strict error was 0.989, and of correct runs 0.980. The gate catches garbled output, and that is all it is used for. Review by the signer, marked details and the video beside the text do the rest, and marking has a limit of its own: of the 42 Gaze and avatar runs with a strict error, 29 only leave something out, and a mark cannot point at what is not there. How many errors signers catch at that step is not measured here: that needs Deaf participants.
 2. **Frame size decides whether anything comes back.** The same clips that returned nothing at 480 px wide translated once enlarged to 1280. The recorder and the uploader do this in the browser.
 3. **Browser recordings are rejected as they are.** Chrome's MediaRecorder writes WebM with no duration, and the API answers `unsupported_media`. The recorder writes the duration into the file before upload (`lib/webm.ts`).
 
@@ -67,14 +67,14 @@ Every billable `POST` (translations and generations) carries an idempotency key,
 | Criterion | Evidence | Where |
 |---|---|---|
 | Impact on the Deaf community (30%) | The signer approves the English before anything is sent, can sign again, gets replies in ASL that were checked first, and their video always travels with the text. An unsent recording is deleted. Need cited above. | `components/app/signer.tsx`, `lib/pipeline/triage.ts`, `/about` on the live site |
-| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log; 95 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
+| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log; 100 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
 | Innovation (20%) | Read-back of ASL replies through IRIS 5; enlarging small videos; a confidence gate whose limits are measured instead of assumed. | `lib/pipeline/readback.ts`, `lib/enlarge.ts`, `lib/pipeline/gate.ts`, `eval/RESULTS.md` |
 | Accessibility and UX (15%) | No sound anywhere; videos shown whole, never cropped; Atkinson Hyperlegible; large targets; keyboard operable including hold-to-delete; animations off and no autoplay under reduced motion; phone and desktop layouts. | `app/globals.css`, `components/app/hold-button.tsx`, `components/app/recorder.tsx`, `components/app/quiet-video.tsx` |
 | Demonstration (10%) | A full live run on the deployed site, recorded as the message's own history; video linked from the submission. | `docs/live-run.json` |
 
 ## Run it
 
-Replay mode needs no key and no account. It serves recorded IRIS 5 responses for the sample clips, so the whole flow can be clicked through. Timed from a clean clone on a laptop: clone 6 s, `npm ci` 19 s with a warm npm cache, first page 3 s after `npm run dev`. Allow a few minutes on a cold cache.
+Replay mode needs no key and no account. It serves recorded IRIS 5 responses for the sample clips, so the whole flow can be clicked through. Timed from a clean clone on a laptop with an empty npm cache: clone 5 s, `npm ci` 46 s, first page 3 s after `npm run dev`, so about a minute in all. With a warm cache `npm ci` took 19 s.
 
 ```bash
 git clone https://github.com/satanrayshe/leave-a-sign
@@ -93,7 +93,7 @@ npm run dev
 Checks:
 
 ```bash
-npm test             # 95 tests: pipeline, exports, API client, the whole job against a scripted API
+npm test             # 100 tests: pipeline, exports, API client, the whole job against a scripted API
 npm run lint
 npm run typecheck
 npm run eval:score   # rebuilds eval/RESULTS.md from eval/runs

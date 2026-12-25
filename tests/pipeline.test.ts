@@ -127,6 +127,18 @@ describe("triage", () => {
     expect(t.needsLiveHelp).toBe(false);
   });
 
+  it("marks the details of whatever text it is given, so a fixed word replaces the wrong one", () => {
+    const words = (text: string) => triage(text).details.map((d) => d.text);
+    expect(words("Move my appointment from Tuesday at 3 PM to Wednesday.")).toEqual(["Tuesday", "3 PM", "Wednesday"]);
+    expect(words("Move my appointment from Tuesday at 3 PM to Friday.")).toEqual(["Tuesday", "3 PM", "Friday"]);
+  });
+
+  it("marks a hyphenated amount whole, not a bare digit", () => {
+    const words = triage("In winter, follow the 2-hour rule: don't leave food out for more than two hours.").details.map((d) => d.text);
+    expect(words).toContain("2-hour");
+    expect(words).not.toContain("2");
+  });
+
   it("routes an emergency to live help instead of a reply", () => {
     const t = triage("I smell gas in my apartment.");
     expect(t.urgency).toBe("emergency");

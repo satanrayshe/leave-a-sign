@@ -70,7 +70,7 @@ export default function Home() {
           <div className="enter">
             <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-[3.4rem]">A message line your Deaf customers can sign to.</h1>
             <p className="mt-5 max-w-xl text-xl leading-relaxed text-muted-foreground">
-              They record a message in ASL. Your front desk reads it in English, with the video beside it and every doubtful part marked. Your reply goes back in text and in ASL.
+              They record a message in ASL. Your front desk reads it in English, with the video beside it and the days, times and numbers marked for checking. Your reply goes back in text and in ASL.
             </p>
             <OpenDesk className="mt-8" />
             <p className="mt-3 text-sm text-muted-foreground">No account. You get a private inbox with sample messages, and a customer link you can sign to from your phone.</p>
@@ -182,7 +182,7 @@ export default function Home() {
           <h2 id="why-h" className="text-3xl font-bold tracking-tight">Why a message line</h2>
           <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
             <p className="text-lg leading-relaxed text-muted-foreground">
-              A relay call reaches a business only while someone there picks up, and it does not always work then. When deaf and hearing callers phoned <strong className="text-foreground">445 Idaho clinics</strong> for a new-patient appointment, hearing callers got one <strong className="text-foreground">64.4%</strong> of the time and deaf callers <strong className="text-foreground">49.1%</strong>.
+              A relay call reaches a business only while someone there picks up, and getting through is not the same as getting served. In a call audit of <strong className="text-foreground">445 Idaho clinics</strong>, simulated patients who could hear were offered a new-patient appointment <strong className="text-foreground">64.4%</strong> of the time and simulated patients who were deaf <strong className="text-foreground">49.1%</strong>. The deaf callers also asked for an interpreter at the visit. The study measures access to appointments, not relay calls.
               <a href="https://doi.org/10.1001/jamanetworkopen.2020.32207" className="ml-1 whitespace-nowrap text-sm underline underline-offset-2">
                 Schniedewind et al., JAMA Network Open, 2021
               </a>

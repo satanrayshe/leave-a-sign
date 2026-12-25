@@ -32,7 +32,7 @@ export interface Sample extends SampleInfo {
 
 export const SAMPLES: Sample[] = [
   { id: "v01", title: "Move my appointment", shows: "IRIS 5 reads Friday as Wednesday at 98% confidence. Only the signer can fix that", seconds: 4, seeded: true, fix: ["Wednesday", "Friday"], ...AVATAR, script: "Hello. I need to move my appointment from Tuesday to Friday at 3 PM. Thank you." },
-  { id: "v04", title: "I need help now", shows: "An urgent message goes to the top with a warning", seconds: 4, seeded: true, ...AVATAR, script: "I have chest pain and I feel dizzy. I need help now." },
+  { id: "v04", title: "I need help now", shows: "\"Chest pain\" came back as \"I'm in pain\". It is still flagged, and the signer is sent to 911", seconds: 4, seeded: true, ...AVATAR, script: "I have chest pain and I feel dizzy. I need help now." },
   { id: "v02", title: "A bill that looks wrong", shows: "A clear message with an amount to verify", seconds: 5, seeded: true, ...AVATAR, script: "I got a bill for 240 dollars. I think it is wrong. I already paid last month." },
   { id: "e10", title: "Opening hours and a phone number", shows: "A real signer: times and a phone number to verify", seconds: 19, seeded: true, ...PERSON, page: ECOLI },
   { id: "v03", title: "Broken heater", shows: "A repair request, sent to maintenance", seconds: 5, seeded: true, ...AVATAR, script: "The heater in my apartment is broken. It has been cold for two days. Please send someone." },

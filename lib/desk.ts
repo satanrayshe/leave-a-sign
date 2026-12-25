@@ -14,6 +14,8 @@ export interface Desk {
   avatar: string;
   departments: Partial<Record<Topic, string>>;
   createdAt: number;
+  /** When the person who opened the desk agreed to the Sign-Speak end-user terms. */
+  agreedAt?: number;
 }
 
 export const MODELS = [
@@ -48,6 +50,7 @@ export async function createDesk(store: Store, now = Date.now()): Promise<Desk> 
     avatar: "v2-subject-2",
     departments: {},
     createdAt: now,
+    agreedAt: now,
   };
   await Promise.all([
     store.putJson(`${deskPrefix(desk.deskId)}${now}-created.json`, desk),
@@ -64,12 +67,24 @@ export async function getDesk(store: Store, deskId: string): Promise<Desk | null
   return docs.reduce<Desk | null>((desk, doc) => (doc ? ({ ...(desk ?? {}), ...doc } as Desk) : desk), null);
 }
 
+/** The signer's page asks for its desk on every poll. A desk's settings rarely change, so the answer is kept for a few seconds. */
+const byLine = new WeakMap<Store, Map<string, { at: number; desk: Desk }>>();
+const LINE_KEPT_MS = 15_000;
+
 export async function getDeskByLine(store: Store, lineId: string): Promise<Desk | null> {
+  const kept = byLine.get(store)?.get(lineId);
+  if (kept && Date.now() - kept.at < LINE_KEPT_MS) return kept.desk;
   const line = await store.getJson<{ deskId: string }>(`lines/${lineId}.json`);
-  return line ? getDesk(store, line.deskId) : null;
+  const desk = line ? await getDesk(store, line.deskId) : null;
+  if (desk) {
+    if (!byLine.has(store)) byLine.set(store, new Map());
+    byLine.get(store)!.set(lineId, { at: Date.now(), desk });
+  }
+  return desk;
 }
 
 export async function updateDesk(store: Store, deskId: string, patch: DeskPatch, now = Date.now()): Promise<void> {
+  byLine.get(store)?.clear();
   const clean: DeskPatch = {};
   if (typeof patch.name === "string") clean.name = patch.name.trim().slice(0, 60) || "Our desk";
   if (typeof patch.vocabulary === "string") clean.vocabulary = patch.vocabulary.trim().slice(0, 400);

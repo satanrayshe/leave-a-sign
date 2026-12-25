@@ -38,11 +38,11 @@ interface Base {
 }
 
 export type ThreadEvent =
-  | (Base & { type: "thread.created"; lineId: string; from: { name: string; contact: string }; source: "camera" | "upload" | "sample"; media: MediaRef; sample?: SampleInfo; live?: boolean })
+  | (Base & { type: "thread.created"; lineId: string; from: { name: string; contact: string }; source: "camera" | "upload" | "sample"; media: MediaRef; agreedAt?: number; sample?: SampleInfo; live?: boolean })
   | (Base & { type: "translation.requested"; jobId: string; model: string; hint: boolean; recorded?: boolean })
   | (Base & { type: "translation.completed"; jobId: string; model: string; text: string; confidence: number | null; segments: Segment[]; inputSeconds: number | null })
   | (Base & { type: "translation.failed"; jobId: string; model: string; code: string; message: string })
-  | (Base & { type: "signer.sent"; text: string; edited: boolean; note: string; name?: string })
+  | (Base & { type: "signer.sent"; text: string; edited: boolean; note: string; name?: string; contact?: string })
   | (Base & { type: "signback.requested"; genId: string; text: string })
   | (Base & { type: "desk.corrected"; sentenceIndex: number; segmentId: string; text: string; feedbackSent: boolean })
   | (Base & { type: "desk.triaged"; topic?: Topic; urgency?: Urgency; department?: string })
@@ -98,6 +98,8 @@ export interface Thread {
   lineId: string;
   createdAt: number;
   updatedAt: number;
+  /** When the signer agreed to Sign-Speak's end-user terms. Without it no video or text of theirs is sent there. */
+  agreedAt?: number;
   from: { name: string; contact: string };
   source: "camera" | "upload" | "sample";
   media: MediaRef;
@@ -137,6 +139,7 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
     lineId: first.lineId,
     createdAt: first.at,
     updatedAt: first.at,
+    agreedAt: first.agreedAt,
     from: first.from,
     source: first.source,
     media: first.media,
@@ -185,6 +188,7 @@ export function buildThread(events: ThreadEvent[], departments: Partial<Record<T
         if (!t.sent) {
           t.sent = { at: e.at, text: e.text, edited: e.edited, note: e.note };
           if (e.name) t.from = { ...t.from, name: e.name };
+          if (e.contact) t.from = { ...t.from, contact: e.contact };
           t.timeline.push({ at: e.at, who: "signer", label: e.edited ? "Signer fixed the words and sent" : "Signer approved and sent" });
         }
         break;

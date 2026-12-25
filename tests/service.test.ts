@@ -75,7 +75,7 @@ function fakeApi(script: Array<Partial<SignTranslation>>) {
 }
 
 /** A bundled sample sent to the (scripted) live API instead of its recorded response. */
-const startLive = (c: svc.Ctx, desk: Awaited<ReturnType<typeof createDesk>>, sampleId: string) => svc.startThread(c, desk, { source: "sample", sampleId, live: true });
+const startLive = (c: svc.Ctx, desk: Awaited<ReturnType<typeof createDesk>>, sampleId: string) => svc.startThread(c, desk, { agreed: true, source: "sample", sampleId, live: true });
 
 const GOOD = { status: "completed" as const, text: "I need to move my appointment to Friday at 3 PM.", confidence: 0.96, segments: [{ id: "seg_a", start: 0.4, end: 9.2, text: "I need to move my appointment to Friday at 3 PM." }] };
 
@@ -87,7 +87,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     await updateDesk(c.store, desk.deskId, { vocabulary: "Dr. Okafor, physiotherapy" }, tick());
     const d = (await getDesk(c.store, desk.deskId))!;
 
-    const { threadId, upload } = await svc.startThread(c, d, { source: "camera", mime: "video/webm;codecs=vp9", bytes: 5000 });
+    const { threadId, upload } = await svc.startThread(c, d, { agreed: true, source: "camera", mime: "video/webm;codecs=vp9", bytes: 5000 });
     expect(upload?.method).toBe("PUT");
 
     // Nothing is sent to Sign-Speak until the upload has landed.
@@ -212,17 +212,17 @@ describe("the whole job, against the file store and a scripted API", () => {
   it("rejects the wrong file type, an empty file and an oversized file before any upload", async () => {
     const c = context(fakeApi([]).api);
     const desk = await createDesk(c.store, tick());
-    await expect(svc.startThread(c, desk, { source: "upload", mime: "image/png", bytes: 10 })).rejects.toMatchObject({ status: 415 });
-    await expect(svc.startThread(c, desk, { source: "upload", mime: "video/mp4", bytes: 0 })).rejects.toMatchObject({ status: 400 });
-    await expect(svc.startThread(c, desk, { source: "upload", mime: "video/mp4", bytes: LIMITS.maxUploadBytes + 1 })).rejects.toMatchObject({ status: 413 });
-    await expect(svc.startThread(c, desk, { source: "sample", sampleId: "nope" })).rejects.toMatchObject({ status: 400 });
+    await expect(svc.startThread(c, desk, { agreed: true, source: "upload", mime: "image/png", bytes: 10 })).rejects.toMatchObject({ status: 415 });
+    await expect(svc.startThread(c, desk, { agreed: true, source: "upload", mime: "video/mp4", bytes: 0 })).rejects.toMatchObject({ status: 400 });
+    await expect(svc.startThread(c, desk, { agreed: true, source: "upload", mime: "video/mp4", bytes: LIMITS.maxUploadBytes + 1 })).rejects.toMatchObject({ status: 413 });
+    await expect(svc.startThread(c, desk, { agreed: true, source: "sample", sampleId: "nope" })).rejects.toMatchObject({ status: 400 });
   });
 
   it("refuses a video longer than the limit before any paid call", async () => {
     const f = fakeApi([GOOD]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId, upload } = await svc.startThread(c, desk, { source: "upload", mime: "video/webm", bytes: 4000 });
+    const { threadId, upload } = await svc.startThread(c, desk, { agreed: true, source: "upload", mime: "video/webm", bytes: 4000 });
     expect(upload).not.toBeNull();
     // A WebM header that declares ten minutes.
     const ten = Buffer.alloc(8);
@@ -239,11 +239,49 @@ describe("the whole job, against the file store and a scripted API", () => {
     expect(f.created).toHaveLength(0);
   });
 
+  it("starts nothing until the signer has agreed to the Sign-Speak terms", async () => {
+    const f = fakeApi([GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    await expect(svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 })).rejects.toMatchObject({ status: 400, message: expect.stringMatching(/agree/) });
+    await expect(svc.startThread(c, desk, { source: "sample", sampleId: "e10", live: true })).rejects.toMatchObject({ status: 400 });
+    expect(await c.store.list("media/")).toHaveLength(0);
+  });
+
+  it("sends nothing to Sign-Speak for a message that carries no agreement", async () => {
+    const f = fakeApi([GOOD]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    // A message stored before the agreement step existed.
+    const at = tick();
+    await c.store.putJson(`desks/${desk.deskId}/threads/oldthread000000aa/${at}-aaaaa-thread.created.json`, { type: "thread.created", at, threadId: "oldthread000000aa", lineId: desk.lineId, from: { name: "", contact: "" }, source: "camera", media: { path: `media/${desk.lineId}/oldthread000000aa.webm`, mime: "video/webm", bytes: 16 } });
+    await land(`media/${desk.lineId}/oldthread000000aa.webm`);
+    await expect(svc.advanceThread(c, desk, "oldthread000000aa")).rejects.toMatchObject({ status: 403 });
+    expect(f.created).toHaveLength(0);
+    expect(await usageToday(c.store, "translate", "visitor1", clock)).toEqual({ everyone: 0, visitor: 0 });
+  });
+
+  it("marks the details of the words the signer fixed, and gives the desk the contact they left", async () => {
+    const f = fakeApi([{ status: "completed", text: "I need to move my appointment from Tuesday at 3 PM to Wednesday.", confidence: 0.95 }]);
+    const c = context(f.api);
+    const desk = await createDesk(c.store, tick());
+    const { threadId } = await startLive(c, desk, "v01");
+    await svc.advanceThread(c, desk, threadId);
+    const before = await svc.advanceThread(c, desk, threadId);
+    expect(before.triage.details.map((d) => d.text)).toContain("Wednesday");
+    const t = await svc.sendThread(c, desk, threadId, { text: "I need to move my appointment from Tuesday at 3 PM to Friday.", name: "Dana", contact: "VP 208-555-0134" });
+    const marked = t.triage.details.map((d) => d.text);
+    expect(marked).toContain("Friday");
+    expect(marked).not.toContain("Wednesday");
+    expect(t.sent?.edited).toBe(true);
+    expect(t.from).toEqual({ name: "Dana", contact: "VP 208-555-0134" });
+  });
+
   it("refuses a video whose length cannot be read, before any paid call", async () => {
     const f = fakeApi([GOOD]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "upload", mime: "video/mp4", bytes: 4000 });
+    const { threadId } = await svc.startThread(c, desk, { agreed: true, source: "upload", mime: "video/mp4", bytes: 4000 });
     const file = path.join(dir, `media/${desk.lineId}/${threadId}.mp4`);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, "no header in here");
@@ -258,7 +296,7 @@ describe("the whole job, against the file store and a scripted API", () => {
     const f = fakeApi([GOOD]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId, upload } = await svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 });
+    const { threadId, upload } = await svc.startThread(c, desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 });
     await land(`media/${desk.lineId}/${threadId}.webm`);
     await svc.advanceThread(c, desk, threadId);
     const t = await svc.advanceThread(c, desk, threadId);
@@ -302,13 +340,13 @@ describe("the whole job, against the file store and a scripted API", () => {
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
     const media = (id: string) => `media/${desk.lineId}/${id}.webm`;
-    const one = await svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 });
+    const one = await svc.startThread(c, desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 });
     await land(media(one.threadId));
     await svc.discardThread(c, desk, one.threadId);
     expect(await c.store.size(media(one.threadId))).toBeNull();
     await expect(svc.loadThread(c, desk, one.threadId)).rejects.toThrow(/does not exist/);
 
-    const two = await svc.startThread(c, desk, { source: "camera", mime: "video/webm", bytes: 16 });
+    const two = await svc.startThread(c, desk, { agreed: true, source: "camera", mime: "video/webm", bytes: 16 });
     await land(media(two.threadId));
     expect((await svc.listThreads(c, desk)).some((t) => t.id === two.threadId)).toBe(true);
     clock += svc.UNSENT_KEPT_MS + 1000;
@@ -343,7 +381,7 @@ describe("bundled samples", () => {
     const f = fakeApi([GOOD]);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "v01" });
+    const { threadId } = await svc.startThread(c, desk, { agreed: true, source: "sample", sampleId: "v01" });
     await svc.advanceThread(c, desk, threadId);
     const t = await svc.advanceThread(c, desk, threadId);
     expect(f.created).toHaveLength(0);
@@ -480,7 +518,7 @@ describe("spending cap", () => {
     const f = spentApi(99, 999);
     const c = context(f.api);
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "e10" });
+    const { threadId } = await svc.startThread(c, desk, { agreed: true, source: "sample", sampleId: "e10" });
     await svc.advanceThread(c, desk, threadId);
     expect((await svc.advanceThread(c, desk, threadId)).translation?.text).toContain("1-888-674-6854");
   });
@@ -499,7 +537,7 @@ describe("replay mode (no key)", () => {
   it("answers a bundled sample with the recorded IRIS 5 response", async () => {
     const c = context(createReplay());
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "sample", sampleId: "e10" });
+    const { threadId } = await svc.startThread(c, desk, { agreed: true, source: "sample", sampleId: "e10" });
     await svc.advanceThread(c, desk, threadId);
     const t = await svc.advanceThread(c, desk, threadId);
     expect(t.translation?.text).toContain("1-888-674-6854");
@@ -510,7 +548,7 @@ describe("replay mode (no key)", () => {
   it("says plainly that an upload needs a key", async () => {
     const c = context(createReplay());
     const desk = await createDesk(c.store, tick());
-    const { threadId } = await svc.startThread(c, desk, { source: "upload", mime: "video/mp4", bytes: 100 });
+    const { threadId } = await svc.startThread(c, desk, { agreed: true, source: "upload", mime: "video/mp4", bytes: 100 });
     await land(`media/${desk.lineId}/${threadId}.mp4`);
     for (let i = 0; i < 4; i++) await svc.advanceThread(c, desk, threadId);
     const t = await svc.loadThread(c, desk, threadId);

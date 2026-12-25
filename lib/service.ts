@@ -17,6 +17,7 @@ import { createSignSpeak, SignSpeakError, type MediaInput, type Segment, type Si
 import { getStore } from "./store";
 import type { Store, UploadTarget } from "./store/types";
 import { buildThread, buildThreads, type DeskStatus, type Thread, type ThreadEvent } from "./threads";
+import { NOT_AGREED } from "./terms";
 import recorded from "./fixtures/recorded.json";
 import type { Topic, Urgency } from "./pipeline/triage";
 
@@ -151,9 +152,12 @@ export interface StartInput {
   sampleId?: string;
   /** For a sample: call the live API instead of looking up the recorded response. */
   live?: boolean;
+  /** The signer ticked the agreement to Sign-Speak's end-user terms. Nothing starts without it. */
+  agreed?: boolean;
 }
 
 export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promise<{ threadId: string; upload: UploadTarget | null }> {
+  if (input.agreed !== true) throw new HttpError(400, NOT_AGREED);
   const threadId = randomId(16);
   const from = { name: (input.name ?? "").trim().slice(0, 60), contact: (input.contact ?? "").trim().slice(0, 120) };
   const at = c.now();
@@ -161,7 +165,7 @@ export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promis
   if (input.source === "sample") {
     const sample = sampleById(input.sampleId ?? "");
     if (!sample) throw new HttpError(400, "Unknown sample clip.");
-    await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: "sample", media: { path: `/samples/${sample.id}.mp4`, bundled: true, mime: "video/mp4" }, sample, live: Boolean(input.live) });
+    await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: "sample", media: { path: `/samples/${sample.id}.mp4`, bundled: true, mime: "video/mp4" }, sample, live: Boolean(input.live), agreedAt: at });
     return { threadId, upload: null };
   }
 
@@ -176,7 +180,7 @@ export async function startThread(c: Ctx, desk: Desk, input: StartInput): Promis
   await listThreads(c, desk).catch(() => {});
   const mediaPath = `media/${desk.lineId}/${threadId}.${ext}`;
   const upload = await c.store.uploadTarget(mediaPath, { contentType: mime, maxBytes: LIMITS.maxUploadBytes });
-  await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: input.source, media: { path: mediaPath, mime, bytes: input.bytes } });
+  await append(c, desk.deskId, { type: "thread.created", at, threadId, lineId: desk.lineId, from, source: input.source, media: { path: mediaPath, mime, bytes: input.bytes }, agreedAt: at });
   return { threadId, upload };
 }
 
@@ -209,6 +213,8 @@ async function requestTranslation(c: Ctx, desk: Desk, thread: Thread, model: str
     await append(c, desk.deskId, { type: "translation.requested", at: c.now(), threadId: thread.id, jobId: job.id, model: job.model, hint: false, recorded: true });
     return;
   }
+  // No video goes to Sign-Speak unless the signer agreed to its end-user terms when starting this message.
+  if (!thread.agreedAt) throw new HttpError(403, NOT_AGREED);
   await charge(c, "translate", `${thread.id}-${model}`);
   const hint = desk.vocabulary ? `${desk.name}. ${desk.vocabulary}` : "";
   let job;
@@ -273,7 +279,7 @@ export async function advanceThread(c: Ctx, desk: Desk, threadId: string): Promi
   return thread;
 }
 
-export async function sendThread(c: Ctx, desk: Desk, threadId: string, input: { text: string; note?: string; name?: string }): Promise<Thread> {
+export async function sendThread(c: Ctx, desk: Desk, threadId: string, input: { text: string; note?: string; name?: string; contact?: string }): Promise<Thread> {
   const thread = await loadThread(c, desk, threadId);
   if (thread.stage === "translating") throw new HttpError(409, "The translation is not ready yet.");
   if (thread.sent) return thread;
@@ -282,11 +288,13 @@ export async function sendThread(c: Ctx, desk: Desk, threadId: string, input: { 
   if (!text && !note) throw new HttpError(400, "There is nothing to send yet. Sign again, or type your message.");
   const edited = text !== (thread.translation?.text ?? "");
   const name = (input.name ?? "").trim().slice(0, 60);
-  await append(c, desk.deskId, { type: "signer.sent", at: c.now(), threadId, text, edited, note, name: name || undefined });
+  const contact = (input.contact ?? "").trim().slice(0, 120);
+  await append(c, desk.deskId, { type: "signer.sent", at: c.now(), threadId, text, edited, note, name: name || undefined, contact: contact || undefined });
   return loadThread(c, desk, threadId);
 }
 
-async function generate(c: Ctx, desk: Desk, text: string, key: string): Promise<string> {
+async function generate(c: Ctx, desk: Desk, text: string, key: string, agreedAt: number | undefined): Promise<string> {
+  if (!agreedAt) throw new HttpError(403, NOT_AGREED);
   await charge(c, "generate");
   const job = await c.api.createGeneration({ model: "slg.3.md", text: text.slice(0, 1500), avatar: desk.avatar, idempotencyKey: key });
   return job.id;
@@ -299,7 +307,7 @@ export async function signBack(c: Ctx, desk: Desk, threadId: string, text: strin
   if (!clean) throw new HttpError(400, "There is no text to sign back.");
   if (thread.signback?.text === clean) return thread;
   // The key is derived from the text, so asking twice for the same words cannot bill twice.
-  const genId = await generate(c, desk, clean, `signback-${threadId}-${createHash("sha256").update(clean).digest("hex").slice(0, 16)}`);
+  const genId = await generate(c, desk, clean, `signback-${threadId}-${createHash("sha256").update(clean).digest("hex").slice(0, 16)}`, thread.agreedAt);
   await append(c, desk.deskId, { type: "signback.requested", at: c.now(), threadId, genId, text: clean });
   return loadThread(c, desk, threadId);
 }
@@ -363,9 +371,9 @@ export async function reply(c: Ctx, desk: Desk, threadId: string, text: string, 
   if (withAsl) {
     // The text reply always goes out. If the ASL video cannot be made, the desk is told why.
     try {
-      genId = await generate(c, desk, clean, `reply-${replyId}`);
+      genId = await generate(c, desk, clean, `reply-${replyId}`, desk.agreedAt);
     } catch (e) {
-      aslError = e instanceof Error ? e.message : "The ASL video could not be made.";
+      aslError = !desk.agreedAt ? "This desk was opened before the Sign-Speak terms step was added. Open a new desk to send ASL replies." : e instanceof Error ? e.message : "The ASL video could not be made.";
     }
   }
   await append(c, desk.deskId, { type: "desk.replied", at: c.now(), threadId, replyId, text: clean, genId });

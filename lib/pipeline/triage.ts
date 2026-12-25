@@ -123,7 +123,7 @@ const DETAIL_PATTERNS: Array<[Detail["kind"], RegExp]> = [
   ["link", /\b(?:https?:\/\/|www\.)[\w-]+(?:\.[\w-]+)+(?:\/[^\s,;)]*)?|\b[\w-]+\.(?:gov|com|org|net|edu)\b/gi],
   ["time", /\b\d{1,2}(?::\d{2})?\s?(?:a\.m\.|p\.m\.|am\b|pm\b)|\b\d{1,2}:\d{2}\b|\b(?:noon|midnight)\b|\bfrom \d{1,2} to \d{1,2}\b/gi],
   ["date", /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:tomorrow|yesterday|next week|this week|last week)\b|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? \d{1,2}(?:st|nd|rd|th)?\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/gi],
-  ["amount", /\b\d+(?:\.\d+)?\s?(?:mg|ml|mcg|degrees?|°\s?[FC]?|percent|%|hours?|minutes?|days?|weeks?|months?|years?|times?|tablets?|pills?)\b/gi],
+  ["amount", /\b\d+(?:\.\d+)?[- ]?(?:mg|ml|mcg|degrees?|°\s?[FC]?|percent|%|hours?|minutes?|days?|weeks?|months?|years?|times?|tablets?|pills?)\b/gi],
   ["amount", /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half an?)[- ](?:hours?|minutes?|days?|weeks?|months?|years?|times?|tablets?|pills?)\b/gi],
   ["number", /\b\d+(?:[.,:]\d+)*\b/g],
 ];

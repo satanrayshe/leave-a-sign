@@ -114,6 +114,7 @@ export function ThreadPane({ deskId, desk, thread, replay, onChange, onDeleted }
       [
         `Message to ${desk.name}`,
         `From: ${thread.from.name || "Unnamed signer"}`,
+        ...(thread.from.contact ? [`Reach them at: ${thread.from.contact}`] : []),
         `Received: ${new Date(thread.sent?.at ?? thread.createdAt).toLocaleString()}`,
         `Model: ${thread.translation?.model ?? "none"}, confidence ${thread.translation?.confidence ?? "n/a"}`,
         "",
@@ -129,6 +130,7 @@ export function ThreadPane({ deskId, desk, thread, replay, onChange, onDeleted }
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold leading-tight">{thread.from.name || "Unnamed signer"}</h1>
+          {thread.from.contact && <p className="text-base">Reach them at: <span className="font-semibold">{thread.from.contact}</span></p>}
           <p className="tabular text-sm text-muted-foreground">
             Sent {new Date(thread.sent?.at ?? thread.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} at {clock(thread.sent?.at ?? thread.createdAt)}
             {thread.source === "sample" && " · sample clip"}
@@ -216,7 +218,8 @@ export function ThreadPane({ deskId, desk, thread, replay, onChange, onDeleted }
           <PhoneCall aria-hidden className="mt-0.5 size-5 shrink-0 text-stop" />
           <div>
             <p className="font-semibold">Do not handle this by message</p>
-            <p className="text-[0.95rem]">It may be an emergency. Call the signer back through a video relay service or bring in a live interpreter now. A machine translation is not safe to act on alone here.</p>
+            <p className="text-[0.95rem]">It may be an emergency, and this line is not for those. Call the signer back through a video relay service or bring in a live interpreter now. A machine translation is not safe to act on alone here.</p>
+            <p className="mt-1 text-[0.95rem] font-semibold">{thread.from.contact ? `They left this to reach them: ${thread.from.contact}` : "They left no videophone number or email."}</p>
           </div>
         </div>
       )}
