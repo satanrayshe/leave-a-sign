@@ -12,7 +12,7 @@ Built for the IRIS 5 Hackathon, 25 to 30 December 2026. Everything in this repos
 
 ## The job
 
-A clinic, a landlord or a pharmacy can be reached by phone or in written English. A relay call reaches them only while someone picks up. Getting through is also not the same as getting served: in a call audit of 445 Idaho clinics, simulated patients who could hear were offered a new-patient appointment 64.4% of the time and simulated patients who were deaf 49.1%. The deaf callers also asked for an ASL interpreter at the visit, and 48.2% of their unsuccessful requests were tied to that ([Schniedewind, Lindsay and Snow, JAMA Network Open, 2021](https://doi.org/10.1001/jamanetworkopen.2020.32207)). The study measures access to appointments. It does not test relay calls or message lines. A voicemail left through a relay interpreter is in someone else's words. Signed video mail works between people who sign. A front desk that does not sign is left with email and web forms, which ask the customer to write in English.
+A clinic, a landlord or a pharmacy can be reached by phone or in written English. Getting through is not the same as getting served: in a call audit of 445 Idaho clinics, simulated patients who could hear were offered a new-patient appointment 64.4% of the time and simulated patients who were deaf 49.1%. The deaf callers also asked for an ASL interpreter at the visit, and 48.2% of their unsuccessful requests were tied to that ([Schniedewind, Lindsay and Snow, JAMA Network Open, 2021](https://doi.org/10.1001/jamanetworkopen.2020.32207)). The study measures access to appointments. It does not test relay calls or message lines. A voicemail left through a relay interpreter is in someone else's words. Signed video mail works between people who sign. A front desk that does not sign is left with email and web forms, which ask the customer to write in English.
 
 Leave a Sign takes over one whole job from the front desk: **receive a signed message, make sure it was understood, get it to the right person, and answer it in ASL.**
 
@@ -27,7 +27,7 @@ Leave a Sign takes over one whole job from the front desk: **receive a signed me
 | 7 | Customer | Gets the written reply within a few seconds on the open page, and the ASL video once it has been checked. The page asks every 6 seconds for the first minute, then less often, and after ten minutes it stops and shows a "Check for a reply" button. |
 | 8 | Desk | History for every message, export (text, captions, CSV, JSON), hold-to-delete, usage and spend. |
 
-## What we measured
+## What was measured
 
 All numbers come from `eval/RESULTS.md`, which is generated from the raw API responses in `eval/runs/` by `npm run eval:score`. CI fails if the file and the runs disagree. Grading is strict: a run counts as correct only if every fact a member of staff would act on is present and nothing contradicts it. The misses are listed run by run at the end of that file.
 
@@ -47,7 +47,7 @@ Three findings shaped the product:
 2. **Frame size decides whether anything comes back.** The same clips that returned nothing at 480 px wide translated once enlarged to 1280. The recorder and the uploader do this in the browser.
 3. **Browser recordings are rejected as they are.** Chrome's MediaRecorder writes WebM with no duration, and the API answers `unsupported_media`. The recorder writes the duration into the file before upload (`lib/webm.ts`).
 
-Things we tried and removed because they did not hold up (a second reading, a cross-check between model tiers, a fallback to `slr.4.md` that invented text for a dark video) are in section 7 of the results.
+Things I tried and removed because they did not hold up (a second reading, a cross-check between model tiers, a fallback to `slr.4.md` that invented text for a dark video) are in section 7 of the results.
 
 ## Where IRIS 5 and the rest of the Sign-Speak API fit
 
@@ -67,7 +67,7 @@ Every billable `POST` (translations and generations) carries an idempotency key,
 | Criterion | Evidence | Where |
 |---|---|---|
 | Impact on the Deaf community (30%) | The signer approves the English before anything is sent, can sign again, gets replies in ASL that were checked first, and their video always travels with the text. An unsent recording is deleted. Need cited above. | `components/app/signer.tsx`, `lib/pipeline/triage.ts`, `/about` on the live site |
-| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log with versioned writes; 115 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
+| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log with versioned writes; 125 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
 | Innovation (20%) | Read-back of ASL replies through IRIS 5; enlarging small videos; a confidence gate whose limits are measured instead of assumed. | `lib/pipeline/readback.ts`, `lib/enlarge.ts`, `lib/pipeline/gate.ts`, `eval/RESULTS.md` |
 | Accessibility and UX (15%) | No sound anywhere; videos shown whole, never cropped; Atkinson Hyperlegible; large targets; keyboard operable including hold-to-delete; animations off and no autoplay under reduced motion; phone and desktop layouts. | `app/globals.css`, `components/app/hold-button.tsx`, `components/app/recorder.tsx`, `components/app/quiet-video.tsx` |
 | Demonstration (10%) | A full live run on the deployed site, recorded as the message's own history; video linked from the submission. | `docs/live-run.json` |
@@ -93,7 +93,7 @@ npm run dev
 Checks:
 
 ```bash
-npm test             # 115 tests: pipeline, exports, API client, the whole job against a scripted API
+npm test             # 125 tests: pipeline, exports, API client, the whole job against a scripted API
 npm run lint
 npm run typecheck
 npm run eval:score   # rebuilds eval/RESULTS.md from eval/runs

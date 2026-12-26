@@ -37,7 +37,7 @@ export default function About() {
             <li>Nothing reaches the desk until the signer presses send.</li>
             <li>The signer can add a name and a videophone number or email. Both are optional, are shown only to the desk, and are deleted with the message.</li>
             <li>If the signer chooses to sign again or goes back without sending, that video and its translation are deleted at once. A recording left unsent for 24 hours is deleted the next time the desk or its link is used.</li>
-            <li>Staff can delete a message. That removes the video, the text and the history from our storage at once.</li>
+            <li>Staff can delete a message. That removes the video, the text and the history from storage at once.</li>
             <li>There are no accounts and no tracking. A desk is reached by its private link, and the address of the visitor is stored only as a one-way hash to count the daily allowance.</li>
           </ul>
         </section>
@@ -45,16 +45,16 @@ export default function About() {
         <section aria-labelledby="p2">
           <h2 id="p2" className="text-2xl font-bold">What this is not</h2>
           <ul className="mt-3 list-disc space-y-2 pl-6">
-            <li>It is not an interpreter. Machine translation of ASL makes mistakes, including confident ones. For appointments, medical or legal decisions, use a qualified interpreter.</li>
+            <li>It is not an interpreter. Machine translation of ASL makes mistakes, including confident ones. For the appointment itself, and for medical or legal decisions, use a qualified interpreter. This line is for the messages around it, such as moving the time.</li>
             <li>It is not for emergencies, and Sign-Speak&apos;s terms do not allow its use for medical ones. A message that mentions one is not handled here: the signer is told to text 911 or call through a relay service, and staff are told to call back, not to answer by message.</li>
             <li>
-              The confidence score is one number for a whole video and is not a probability. In our tests it dropped when a translation was garbled, and stayed high when a detail was left out or swapped. That is why the signer approves the English, details are marked for checking, and the video is always shown beside the text.{" "}
+              The confidence score is one number for a whole video and is not a probability. In my tests it dropped when a translation was garbled, and was usually still high when a detail was left out or swapped. That is why the signer approves the English, details are marked for checking, and the video is always shown beside the text.{" "}
               <a href="https://github.com/satanrayshe/leave-a-sign/blob/main/eval/RESULTS.md" className="underline underline-offset-4">
                 Test results
               </a>
             </li>
-            <li>The ASL replies are signed by an avatar. Our read-back test found that a day or a number does not always survive, so every reply is sent as text too, and staff are warned when a detail did not come back.</li>
-            <li>We are not Deaf, and no Deaf signer has tested this yet. That is the first thing it needs.</li>
+            <li>The ASL replies are signed by an avatar. My read-back test found that a day or a number does not always survive, so every reply is sent as text too, and staff are warned when a detail did not come back.</li>
+            <li>I am not Deaf, and no Deaf signer has tested this yet. That is the first thing it needs.</li>
             <li>IRIS 5 reads American Sign Language only.</li>
           </ul>
         </section>
@@ -74,7 +74,7 @@ export default function About() {
         <section aria-labelledby="p4">
           <h2 id="p4" className="text-2xl font-bold">Sample clips</h2>
           <p className="mt-3">
-            <strong>Real signers.</strong> Cut from ASL videos published by the U.S. Department of Agriculture. Works of the U.S. federal government are in the public domain. The burned-in English captions are covered, so the model reads only the signing. Three clips were also darkened, cropped or blurred by us to show what happens with a poor recording. The signers are USDA presenters; they are not customers of anyone and have nothing to do with this project.
+            <strong>Real signers.</strong> Cut from ASL videos published by the U.S. Department of Agriculture. Works of the U.S. federal government are in the public domain. The burned-in English captions are covered, so the model reads only the signing. Three clips were also darkened, cropped or blurred for this demo to show what happens with a poor recording. The signers are USDA presenters; they are not customers of anyone and have nothing to do with this project.
           </p>
           <ul className="mt-3 list-disc space-y-2 pl-6">
             {sources.map((s) => (
@@ -87,7 +87,7 @@ export default function About() {
             ))}
           </ul>
           <p className="mt-3">
-            <strong>Everyday messages.</strong> We could not find openly licensed videos of people signing things like &ldquo;please move my appointment&rdquo;. So we wrote five such messages in English and had the Sign-Speak avatar sign them. No person appears in those clips, and the interface says so wherever one is shown.
+            <strong>Everyday messages.</strong> I could not find openly licensed videos of people signing things like &ldquo;please move my appointment&rdquo;. So I wrote five such messages in English and had the Sign-Speak avatar sign them. No person appears in those clips, and the interface says so wherever one is shown.
           </p>
           <p className="mt-3">The ASL reply videos are also signed by the Sign-Speak avatar.</p>
         </section>

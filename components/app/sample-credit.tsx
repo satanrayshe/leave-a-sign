@@ -6,7 +6,7 @@ export function SampleCredit({ sample }: { sample: SampleInfo }) {
     <p className="mt-3 rounded-lg bg-muted p-2.5 text-xs leading-relaxed text-muted-foreground">
       {sample.signer === "avatar" ? (
         <>
-          Sample message. We wrote it in English and the Sign-Speak avatar signed it, so no person appears in this video. The script was: <span className="font-medium text-foreground">“{sample.script}”</span>
+          Sample message. It was written in English for this demo and the Sign-Speak avatar signed it, so no person appears in this video. The script was: <span className="font-medium text-foreground">“{sample.script}”</span>
         </>
       ) : (
         <>

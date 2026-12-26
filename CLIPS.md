@@ -1,7 +1,7 @@
 # Video clips: where they come from and what was done to them
 
 Nobody connected with this project appears in any clip. This file records every source, its
-licence, and each change we made. The machine-readable version is `eval/manifest.json`.
+licence, and each change made to it. The machine-readable version is `eval/manifest.json`.
 
 ## 1. Real signers: USDA Food Safety and Inspection Service
 
@@ -14,7 +14,7 @@ The signers are presenters in official public-information videos. They are not c
 anyone, they did not take part in this project, and nothing here should be read as their
 endorsement of it.
 
-What we changed:
+What was changed:
 
 - **Cut** into clips of 2 to 21 seconds. Start and end times for each clip are in `eval/manifest.json`.
 - **Captions covered.** The originals have English captions burned into the bottom of the
@@ -31,8 +31,8 @@ What we changed:
 
 ## 2. Everyday messages: Sign-Speak avatar
 
-We could not find openly licensed videos of people signing everyday customer messages. The
-five `v..` clips were made by us: we wrote a short English message and asked the Sign-Speak
+I could not find openly licensed videos of people signing everyday customer messages. The
+five `v..` clips were made for this project: I wrote a short English message and asked the Sign-Speak
 API (`POST /v1/sign/generations`, model `slg.3.md`) to sign it. They are computer-generated.
 No person appears in them. The scripts and generation ids are in `eval/manifest.json`, and
 the app shows the script next to each of these clips.

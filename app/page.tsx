@@ -120,7 +120,7 @@ export default function Home() {
             <div>
               <h2 id="doubt-h" className="max-w-xl text-3xl font-bold tracking-tight">IRIS 5 was {Math.round((wrong.confidence ?? 0) * 100)}% confident. The day was still wrong.</h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                On the right, the avatar was asked to sign <strong className="text-foreground">Friday</strong>. IRIS 5 read <strong className="text-foreground">Wednesday</strong>. We tested the confidence score on real signers too:
+                On the right, the avatar was asked to sign <strong className="text-foreground">Friday</strong>. IRIS 5 read <strong className="text-foreground">Wednesday</strong>. The confidence score was tested on real signers too:
                 {heldOut && (
                   <>
                     {" "}
@@ -182,7 +182,7 @@ export default function Home() {
           <h2 id="why-h" className="text-3xl font-bold tracking-tight">Why a message line</h2>
           <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
             <p className="text-lg leading-relaxed text-muted-foreground">
-              A relay call reaches a business only while someone there picks up, and getting through is not the same as getting served. In a call audit of <strong className="text-foreground">445 Idaho clinics</strong>, simulated patients who could hear were offered a new-patient appointment <strong className="text-foreground">64.4%</strong> of the time and simulated patients who were deaf <strong className="text-foreground">49.1%</strong>. The deaf callers also asked for an interpreter at the visit. The study measures access to appointments, not relay calls.
+              Reaching a business is not the same as getting served. In a call audit of <strong className="text-foreground">445 Idaho clinics</strong>, simulated patients who could hear were offered a new-patient appointment <strong className="text-foreground">64.4%</strong> of the time and simulated patients who were deaf <strong className="text-foreground">49.1%</strong>. The deaf callers also asked for an interpreter at the visit. The study measures access to appointments, not relay calls.
               <a href="https://doi.org/10.1001/jamanetworkopen.2020.32207" className="ml-1 whitespace-nowrap text-sm underline underline-offset-2">
                 Schniedewind et al., JAMA Network Open, 2021
               </a>

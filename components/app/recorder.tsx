@@ -18,7 +18,7 @@ export interface Recording {
 const MIME_CHOICES = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
 const DARK_LUMA = 45;
 /**
- * IRIS 5 returned nothing for our 640x360 and 480x270 test clips and read the same clips
+ * IRIS 5 returned nothing for the 640x360 and 480x270 test clips and read the same clips
  * correctly once they were enlarged (eval/RESULTS.md). So a small camera picture is drawn
  * onto a larger canvas and the canvas is what gets recorded.
  */

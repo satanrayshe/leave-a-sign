@@ -17,6 +17,7 @@ import { api, ApiProblem, clock, putWithProgress, steadyLink } from "@/lib/clien
 import { enlargeIfSmall } from "@/lib/enlarge";
 import { useWatch } from "@/lib/watch";
 import { SampleCredit } from "@/components/app/sample-credit";
+import { showsEmergencyNotice, signerScreen } from "@/lib/signer-view";
 import type { Sample } from "@/lib/samples";
 import type { SignerThread } from "@/lib/service";
 import { cn } from "@/lib/utils";
@@ -73,6 +74,8 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
   const [recording, setRecording] = useState<Recording | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [threadId, setThreadId] = useState<string | null>(initialThread ?? null);
+  // The message this page started itself, as opposed to one opened from a saved link.
+  const [startedId, setStartedId] = useState<string | null>(null);
   const [thread, setThread] = useState<SignerThread | null>(null);
   const [upload, setUpload] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -149,6 +152,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       });
       add(res.threadId);
       started = res.threadId;
+      setStartedId(res.threadId);
       if (res.upload && payload.blob) {
         setUpload(0);
         openThread(res.threadId);
@@ -283,7 +287,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
               <h2 id="samples-h" className="text-base font-semibold">
                 No camera, or you do not sign? Send a sample clip.
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">Each one shows the answer IRIS 5 gave when we ran it. Your own recordings always go to the live API.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Each one shows the answer IRIS 5 gave when it was run for this demo. Your own recordings always go to the live API.</p>
               {!line.replay && (
                 <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-sm">
                   <input type="checkbox" checked={liveSamples} onChange={(e) => setLiveSamples(e.target.checked)} className="size-4 accent-[var(--primary)]" />
@@ -294,7 +298,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
                 <div key={kind} className="mt-4">
                   <h3 className="text-sm font-semibold">{kind === "avatar" ? "Everyday messages" : "Real signers"}</h3>
                   <p className="text-xs text-muted-foreground">
-                    {kind === "avatar" ? "Written by us and signed by the Sign-Speak avatar. No person appears in these." : "From public-domain USDA food-safety videos. Three were darkened, cropped or blurred by us."}
+                    {kind === "avatar" ? "Written for this demo and signed by the Sign-Speak avatar. No person appears in these." : "From public-domain USDA food-safety videos. Three were darkened, cropped or blurred by us."}
                   </p>
                   <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {line.samples
@@ -373,7 +377,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       )}
 
       {view === "thread" && (
-        <ThreadView lineId={lineId} thread={thread} upload={upload} onThread={showThread} onAgain={leave} deskName={line?.name ?? "the desk"} replay={line?.replay ?? false} paused={paused} onCheck={checkNow} />
+        <ThreadView lineId={lineId} thread={thread} upload={upload} fresh={startedId !== null && startedId === threadId} onThread={showThread} onAgain={leave} deskName={line?.name ?? "the desk"} replay={line?.replay ?? false} paused={paused} onCheck={checkNow} />
       )}
     </Shell>
   );
@@ -420,14 +424,15 @@ function Notice({ tone, title, children, className }: { tone: "flag" | "stop" | 
   );
 }
 
-function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, replay, paused, onCheck }: { lineId: string; thread: SignerThread | null; upload: number | null; onThread: (t: SignerThread) => void; onAgain: () => void; deskName: string; replay: boolean; paused: boolean; onCheck: () => void }) {
+function ThreadView({ lineId, thread, upload, fresh, onThread, onAgain, deskName, replay, paused, onCheck }: { lineId: string; thread: SignerThread | null; upload: number | null; fresh: boolean; onThread: (t: SignerThread) => void; onAgain: () => void; deskName: string; replay: boolean; paused: boolean; onCheck: () => void }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
   const [waited, setWaited] = useState(0);
-  const translating = upload !== null || !thread || thread.stage === "translating";
+  const screen = signerScreen({ upload, thread, startedHere: fresh });
+  const translating = screen === "translating";
 
   useEffect(() => {
     if (!translating) return;
@@ -473,7 +478,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
     const current = tried.find((a) => a.outcome === "running");
     const failedBefore = tried.filter((a) => a.outcome === "empty" || a.outcome === "failed");
     const label = upload !== null ? `Uploading ${Math.round(upload * 100)}%` : current ? `${modelName(current.model)} is reading your signing` : "Getting ready";
-    // Translations took 10 to 35 seconds in our runs. The bar shows honest elapsed time against that.
+    // Translations took 10 to 35 seconds in the test runs. The bar shows honest elapsed time against that.
     const fraction = upload !== null ? upload * 0.25 : 0.25 + 0.7 * Math.min(1, waited / 35);
     return (
       <div className="enter">
@@ -518,6 +523,20 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
     );
   }
 
+  /* ---- a saved link, before the message has loaded: no claim about what is happening to it ---- */
+  if (!thread) {
+    return (
+      <div className="enter" role="status">
+        <h1 className="text-2xl font-bold">Opening your message</h1>
+        <div className="mt-6 space-y-3" aria-hidden>
+          <div className="shimmer h-7 w-11/12 rounded-md" />
+          <div className="shimmer h-7 w-full rounded-md" />
+          <div className="shimmer h-7 w-2/3 rounded-md" />
+        </div>
+      </div>
+    );
+  }
+
   /* ---- sent: the conversation ---- */
   if (thread.stage === "sent" && thread.sent) {
     return (
@@ -525,6 +544,14 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         <p className="inline-flex items-center gap-2 rounded-full bg-ok-wash px-3 py-1 text-sm font-semibold text-ok">
           <Check aria-hidden className="size-4" /> Sent to {deskName}
         </p>
+        {showsEmergencyNotice("sent", thread.needsLiveHelp) && (
+          <Notice tone="stop" title="This line cannot take emergencies" className="mt-4">
+            <p className="flex items-start gap-2">
+              <PhoneCall aria-hidden className="mt-1 size-4 shrink-0" />
+              <span>Your message mentions one. It was sent, but nobody watches this line all the time, and a machine translation is not safe for it. Text 911 or call through your video relay service now.</span>
+            </p>
+          </Notice>
+        )}
         <h1 className="mt-3 text-2xl font-bold">Your message</h1>
         <div className="mt-3 grid gap-4 sm:grid-cols-[11rem_1fr]">
           <video src={thread.media} controls playsInline muted className="aspect-[4/3] w-full rounded-xl bg-foreground object-contain" />
@@ -693,7 +720,7 @@ function ThreadView({ lineId, thread, upload, onThread, onAgain, deskName, repla
         </Notice>
       )}
 
-      {needsLiveHelp && (
+      {showsEmergencyNotice("review", needsLiveHelp) && (
         <Notice tone="stop" title="This line cannot take emergencies" className="pop mt-4">
           <p className="flex items-start gap-2">
             <PhoneCall aria-hidden className="mt-1 size-4 shrink-0" />

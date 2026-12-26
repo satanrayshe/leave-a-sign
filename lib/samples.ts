@@ -2,9 +2,9 @@
  * Sample clips, so the line and the desk can be tried without signing.
  *
  * Two kinds, always labelled in the interface:
- *  - "avatar": an everyday customer message that we wrote in English and had signed by the
+ *  - "avatar": an everyday customer message written in English for this demo and signed by the
  *    Sign-Speak signing avatar. No person appears in these. They show the job (appointments,
- *    bills, repairs) because we could not find openly licensed videos of people signing such messages.
+ *    bills, repairs) because no openly licensed videos of people signing such messages were found.
  *  - "person": a real signer, cut from a public-domain ASL video published by the
  *    U.S. Department of Agriculture. These are also the clips the numbers in eval/RESULTS.md come from.
  *
@@ -40,9 +40,9 @@ export const SAMPLES: Sample[] = [
   { id: "e09", title: "The two-hour rule", shows: "A real signer: \"hot weather\" is read as \"winter\" at 92% confidence", seconds: 21, seeded: false, ...PERSON, page: ECOLI },
   { id: "v05", title: "Medicine running out", shows: "A same-day request", seconds: 5, seeded: false, ...AVATAR, script: "My medicine will run out tomorrow. I need a refill. My pharmacy is on Oak Street." },
   { id: "e01", title: "What is E. coli?", shows: "A real signer: a correct translation that IRIS 5 was unsure of, so it is held for a check", seconds: 11, seeded: false, ...PERSON, page: ECOLI },
-  { id: "h02-hands-cut", title: "Camera too high", shows: "Hands out of frame: three wrong words, held back", seconds: 10, seeded: false, ...PERSON, page: ECOLI, note: "Cropped by us so only the signer's head is in frame." },
-  { id: "h01-dark", title: "Room too dark", shows: "Nothing is recognized, so nothing is sent", seconds: 12, seeded: false, ...PERSON, page: ECOLI, note: "Darkened by us." },
-  { id: "h05-blur", title: "Smeared lens", shows: "Nothing is recognized: the signer gets advice instead", seconds: 13, seeded: false, ...PERSON, page: CAMPY, note: "Blurred by us." },
+  { id: "h02-hands-cut", title: "Camera too high", shows: "Hands out of frame: three wrong words, held back", seconds: 10, seeded: false, ...PERSON, page: ECOLI, note: "Cropped for this demo so only the signer's head is in frame." },
+  { id: "h01-dark", title: "Room too dark", shows: "Nothing is recognized, so nothing is sent", seconds: 12, seeded: false, ...PERSON, page: ECOLI, note: "Darkened for this demo." },
+  { id: "h05-blur", title: "Smeared lens", shows: "Nothing is recognized: the signer gets advice instead", seconds: 13, seeded: false, ...PERSON, page: CAMPY, note: "Blurred for this demo." },
 ];
 
 export const sampleById = (id: string) => SAMPLES.find((s) => s.id === id);
