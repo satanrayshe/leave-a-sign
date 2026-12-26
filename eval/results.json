@@ -248,6 +248,48 @@
    "conf": 0.924707818913785
   }
  ],
+ "gate_by_error_type": {
+  "heldout": {
+   "omissionOnly": {
+    "runs": 41,
+    "passed": 40,
+    "passedClips": 6,
+    "passedConfidence": "0.98 to 1.00",
+    "held": 1,
+    "heldClips": 1,
+    "heldConfidence": "0.86"
+   },
+   "wrongStatement": {
+    "runs": 15,
+    "passed": 6,
+    "passedClips": 2,
+    "passedConfidence": "0.98 to 1.00",
+    "held": 9,
+    "heldClips": 1,
+    "heldConfidence": "0.71 to 0.86"
+   }
+  },
+  "heldout_tuning_avatar": {
+   "omissionOnly": {
+    "runs": 87,
+    "passed": 73,
+    "passedClips": 12,
+    "passedConfidence": "0.90 to 1.00",
+    "held": 14,
+    "heldClips": 4,
+    "heldConfidence": "0.41 to 0.89"
+   },
+   "wrongStatement": {
+    "runs": 28,
+    "passed": 13,
+    "passedClips": 5,
+    "passedConfidence": "0.92 to 1.00",
+    "held": 15,
+    "heldClips": 3,
+    "heldConfidence": "0.61 to 0.86"
+   }
+  }
+ },
  "confidence_overlap": {
   "errors": {
    "n": 56,

@@ -147,7 +147,22 @@ for (const [kind, name] of [["heldout", "Held-out"], ["clean", "Tuning (threshol
 }
 results.gate_rows = gateRows;
 P();
-P("**The gate catches garbled translations and misses omissions.** When IRIS 5 writes something that is wrong in kind (`x04`: \"If you notice the color of your food changing, do not eat it\" for \"color is not a reliable indicator of doneness\"), confidence drops and the gate holds it. When IRIS 5 leaves a detail out or swaps one (a number, a day, an email address), confidence stays above 0.95 and the gate passes it. A threshold cannot fix that: the errors and the correct runs overlap.");
+// What the gate did with each kind of error, counted from the runs (Gaze and Glance, no hint).
+const bothTiers = (kinds: string[]) => kinds.flatMap((k) => [...sel(k, "iris.5.gaze"), ...sel(k, "iris.5.glance")]).filter((r) => r.graded && r.text && !r.correct);
+const confRange = (rs: Run[]) => {
+  const cs = rs.filter((r) => r.confidence !== null).map((r) => r.confidence as number).sort((a, b) => a - b);
+  return cs.length ? (cs.length === 1 || cs[0].toFixed(2) === cs[cs.length - 1].toFixed(2) ? cs[0].toFixed(2) : `${cs[0].toFixed(2)} to ${cs[cs.length - 1].toFixed(2)}`) : "n/a";
+};
+function byErrorType(kinds: string[]) {
+  const errs = bothTiers(kinds);
+  const part = (rs: Run[]) => { const passed = rs.filter((r) => r.verdict === "clear"), held = rs.filter((r) => r.verdict !== "clear"); const nClips = (xs: Run[]) => new Set(xs.map((r) => r.clip.id)).size; return { runs: rs.length, passed: passed.length, passedClips: nClips(passed), passedConfidence: confRange(passed), held: held.length, heldClips: nClips(held), heldConfidence: confRange(held) }; };
+  return { omissionOnly: part(errs.filter((r) => r.wrong.length === 0)), wrongStatement: part(errs.filter((r) => r.wrong.length > 0)) };
+}
+const eh = byErrorType(["heldout"]), ea = byErrorType(["heldout", "clean", "avatar"]);
+results.gate_by_error_type = { heldout: eh, heldout_tuning_avatar: ea };
+const clipWord = (n: number) => (n === 1 ? "1 clip" : `${n} clips`);
+const heldPart = (x: { held: number; heldClips: number; heldConfidence: string }) => (x.held ? `held ${x.held} (from ${clipWord(x.heldClips)}, confidence ${x.heldConfidence})` : "held none");
+P(`**What the gate holds and what it passes.** When IRIS 5 writes something that is wrong in kind (\`x04\`: "If you notice the color of your food changing, do not eat it" for "color is not a reliable indicator of doneness"), confidence drops and the gate holds it. Counting both tiers on the held-out clips: of the ${eh.wrongStatement.runs} error runs that contain a wrong statement (a swapped day or number, or garbled text), the gate ${heldPart(eh.wrongStatement)} and passed ${eh.wrongStatement.passed} (from ${clipWord(eh.wrongStatement.passedClips)}, confidence ${eh.wrongStatement.passedConfidence}). Of the ${eh.omissionOnly.runs} error runs that only leave a detail out, it ${heldPart(eh.omissionOnly)} and passed ${eh.omissionOnly.passed} (confidence ${eh.omissionOnly.passedConfidence}). Over all graded clips (held-out, tuning and avatar; the thresholds were chosen on the tuning clips): wrong statement, ${frac(ea.wrongStatement.passed, ea.wrongStatement.runs)} passed (confidence ${ea.wrongStatement.passedConfidence}); omission only, ${frac(ea.omissionOnly.passed, ea.omissionOnly.runs)} passed (confidence ${ea.omissionOnly.passedConfidence}). So low confidence is a useful warning when it appears, and high confidence says little about whether a detail is missing or swapped. A threshold cannot fix that: the errors and the correct runs overlap.`);
 P();
 // separability
 const scored = [...sel("heldout", "iris.5.gaze"), ...sel("heldout", "iris.5.glance")].filter((r) => r.text && r.confidence !== null);
