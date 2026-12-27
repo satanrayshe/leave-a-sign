@@ -1,0 +1,76 @@
+{
+ "id": "i3",
+ "try": 1,
+ "text": "This is not for emergencies. For an emergency, text 911.",
+ "facts": [
+  "(not|no|never|don'?t|isn'?t|can'?t|cannot)\\b[^.]*emergenc",
+  "911|nine[- ]one[- ]one"
+ ],
+ "lost": [],
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798410260,
+  "created_at": 1798410255,
+  "error": null,
+  "id": "slggen_b0399841247d408b8a189335d525b335",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 3.425,
+   "expires_at": 1798413862,
+   "file_id": "file_3fa3341575ee49928abae3ac3748af2a",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 3.425,
+    "id": "seg_911591777788404d84e36b00f232e6e9",
+    "start": 0,
+    "text": "This is not for emergencies. For an emergency, text 911."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798410255,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 3.425
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798410292,
+  "confidence": 0.9858215951449372,
+  "created_at": 1798410271,
+  "error": null,
+  "id": "slrtx_cdf4cca615fe4c5cbdc3578d29528c87",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.gaze",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 1.6,
+    "id": "seg_046d7739f23546628f69fde29a965ac2",
+    "start": 0.3,
+    "text": "This is not for emergencies."
+   },
+   {
+    "end": 3.333,
+    "id": "seg_92b077230c71466f905bf2b4979fd36f",
+    "start": 1.767,
+    "text": "For emergencies, text 911."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798410272,
+  "status": "completed",
+  "text": "This is not for emergencies. For emergencies, text 911.",
+  "usage": {
+   "input_seconds": 3.433
+  }
+ }
+}

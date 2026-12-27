@@ -7,12 +7,22 @@ licence, and each change made to it. The machine-readable version is `eval/manif
 
 | Source video | Publisher | Licence | Page |
 |---|---|---|---|
-| "(ASL) - What is E. coli?" | U.S. Department of Agriculture, Food Safety and Inspection Service | Public domain: a work of the U.S. federal government (17 U.S.C. 105) | https://commons.wikimedia.org/wiki/File:(ASL)_-_What_is_E._coli.webm |
-| "(ASL) - Campylobacter" (2011) | U.S. Department of Agriculture, Food Safety and Inspection Service | Public domain: a work of the U.S. federal government (17 U.S.C. 105) | https://commons.wikimedia.org/wiki/File:(ASL)_-_Campylobacter_2011.webm |
+| "(ASL) - What is E. coli?" (2011) | U.S. Department of Agriculture, Food Safety and Inspection Service | Listed as public domain on Wikimedia Commons, as a work of the U.S. federal government (17 U.S.C. 105) | https://commons.wikimedia.org/wiki/File:(ASL)_-_What_is_E._coli.webm |
+| "(ASL) - Campylobacter" (2011) | U.S. Department of Agriculture, Food Safety and Inspection Service | Listed as public domain on Wikimedia Commons, as a work of the U.S. federal government (17 U.S.C. 105) | https://commons.wikimedia.org/wiki/File:(ASL)_-_Campylobacter_2011.webm |
 
 The signers are presenters in official public-information videos. They are not customers of
 anyone, they did not take part in this project, and nothing here should be read as their
 endorsement of it.
+
+Both files are on Wikimedia Commons, copied there from the USDAFoodSafety YouTube channel,
+and Commons lists them as public domain (checked on 28 December 2026). That is the basis for
+using them here. I have not confirmed the status with USDA. I do not know who the presenters
+are, or whether they are USDA staff or were hired for the videos, and they were not asked
+whether their signing may be used to test or show this project. Public domain covers
+copyright; the presenters' consent is a separate matter, and I do not have it.
+
+For that reason the home page and the signed instructions use avatar clips only. The USDA
+clips are used for testing and as labelled samples.
 
 What was changed:
 
@@ -36,6 +46,11 @@ five `v..` clips were made for this project: I wrote a short English message and
 API (`POST /v1/sign/generations`, model `slg.3.md`) to sign it. They are computer-generated.
 No person appears in them. The scripts and generation ids are in `eval/manifest.json`, and
 the app shows the script next to each of these clips.
+
+The three instruction clips on the signer's page (`public/instructions/`) were made the same
+way, from the English shown beside them. Scripts, the facts each had to carry and the IRIS 5
+read-backs are in `eval/manifest.json` and `eval/instructions/`. No fluent signer has checked
+them, and the page says so.
 
 An avatar is not a Deaf signer. Results on these clips say how IRIS 5 reads the avatar, and
 nothing about how it reads a person signing the same message.

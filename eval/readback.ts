@@ -1,6 +1,6 @@
 /**
  * Read-back test for replies: English reply -> Sign-Speak avatar video -> IRIS 5 -> English.
- * Stores every response in eval/readback/. Paid: about 0.2 credits per reply.
+ * Stores every response in eval/readback/. Every call is paid.
  *
  *   SIGN_SPEAK_API_KEY=... npx tsx eval/readback.ts
  */

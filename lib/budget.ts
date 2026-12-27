@@ -1,8 +1,8 @@
 /**
  * The demo runs on a fixed prepaid Sign-Speak credit. Before every billable call the
  * server asks Sign-Speak's own usage endpoint how much has been spent, and refuses new
- * live work once today's or the overall allowance is used. Counting requests alone was
- * not enough: IRIS 5 Gaze costs six times what Glimpse does per minute of video.
+ * live work once today's or the overall allowance is used. Counting requests alone is
+ * not enough, because what a call costs depends on the model and the length of the video.
  */
 import type { SignSpeak } from "./signspeak";
 

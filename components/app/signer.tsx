@@ -17,6 +17,7 @@ import { api, ApiProblem, clock, putWithProgress, steadyLink } from "@/lib/clien
 import { enlargeIfSmall } from "@/lib/enlarge";
 import { useWatch } from "@/lib/watch";
 import { SampleCredit } from "@/components/app/sample-credit";
+import { SignedInstructions } from "@/components/app/signed-instructions";
 import { showsEmergencyNotice, signerScreen } from "@/lib/signer-view";
 import type { Sample } from "@/lib/samples";
 import type { SignerThread } from "@/lib/service";
@@ -241,6 +242,8 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
             })}
           </ol>
 
+          <SignedInstructions className="mt-5" />
+
           {storageOff && (
             <p className="mt-6 flex items-start gap-2 rounded-xl border border-flag bg-flag-wash px-4 py-3 text-flag-ink" role="status">
               <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
@@ -268,7 +271,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
               </span>
             </button>
 
-            <input ref={fileRef} type="file" accept="video/webm,video/mp4,video/quicktime" className="sr-only" tabIndex={-1} onChange={(e) => onFile(e.target.files?.[0])} />
+            <input ref={fileRef} type="file" accept="video/webm,video/mp4,video/quicktime" className="sr-only" tabIndex={-1} aria-label="Upload a video you already recorded" onChange={(e) => onFile(e.target.files?.[0])} />
             <Button variant="outline" disabled={busy || !agreed || storageOff} className="h-14 justify-start gap-3 rounded-2xl bg-card px-4 text-base" onClick={() => fileRef.current?.click()}>
               <Upload aria-hidden className="size-5" />
               {enlarging !== null && enlarging > 0 ? `Enlarging a small video so it can be read: ${Math.round(enlarging * 100)}%` : "Upload a video you already recorded"}
@@ -298,7 +301,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
                 <div key={kind} className="mt-4">
                   <h3 className="text-sm font-semibold">{kind === "avatar" ? "Everyday messages" : "Real signers"}</h3>
                   <p className="text-xs text-muted-foreground">
-                    {kind === "avatar" ? "Written for this demo and signed by the Sign-Speak avatar. No person appears in these." : "From public-domain USDA food-safety videos. Three were darkened, cropped or blurred by us."}
+                    {kind === "avatar" ? "Written for this demo and signed by the Sign-Speak avatar. No person appears in these." : "From public-domain USDA food-safety videos. Three were darkened, cropped or blurred for this demo."}
                   </p>
                   <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {line.samples

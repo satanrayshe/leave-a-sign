@@ -74,7 +74,7 @@ export default function About() {
         <section aria-labelledby="p4">
           <h2 id="p4" className="text-2xl font-bold">Sample clips</h2>
           <p className="mt-3">
-            <strong>Real signers.</strong> Cut from ASL videos published by the U.S. Department of Agriculture. Works of the U.S. federal government are in the public domain. The burned-in English captions are covered, so the model reads only the signing. Three clips were also darkened, cropped or blurred for this demo to show what happens with a poor recording. The signers are USDA presenters; they are not customers of anyone and have nothing to do with this project.
+            <strong>Real signers.</strong> Cut from ASL videos published by the U.S. Department of Agriculture. Wikimedia Commons lists them as public domain, as works of the U.S. federal government. I have not confirmed that with USDA, and the presenters were not asked about this use. The burned-in English captions are covered, so the model reads only the signing. Three clips were also darkened, cropped or blurred for this demo to show what happens with a poor recording. The signers are USDA presenters; they are not customers of anyone and have nothing to do with this project.
           </p>
           <ul className="mt-3 list-disc space-y-2 pl-6">
             {sources.map((s) => (
@@ -89,7 +89,7 @@ export default function About() {
           <p className="mt-3">
             <strong>Everyday messages.</strong> I could not find openly licensed videos of people signing things like &ldquo;please move my appointment&rdquo;. So I wrote five such messages in English and had the Sign-Speak avatar sign them. No person appears in those clips, and the interface says so wherever one is shown.
           </p>
-          <p className="mt-3">The ASL reply videos are also signed by the Sign-Speak avatar.</p>
+          <p className="mt-3">The ASL reply videos and the three instruction clips on the signer&apos;s page are also signed by the Sign-Speak avatar. No fluent signer has checked the instruction clips yet, and the English is always shown beside them.</p>
         </section>
       </main>
     </div>

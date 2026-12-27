@@ -1,0 +1,78 @@
+{
+ "id": "i2",
+ "try": 2,
+ "text": "Check the English first. If it is wrong, fix a word or sign again. Then send.",
+ "facts": [
+  "english",
+  "before|first",
+  "wrong|mistake|incorrect|not right|error",
+  "fix|correct|change|again|re-?sign|redo"
+ ],
+ "lost": [],
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798410215,
+  "created_at": 1798410209,
+  "error": null,
+  "id": "slggen_ae35bf72b18e456b94933ab818a0bc45",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 5.15,
+   "expires_at": 1798413815,
+   "file_id": "file_d304743b7a6b428a8d95dd99b9e29bcb",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 5.15,
+    "id": "seg_7ec175d3468c47b4bcb98f0e7ed1c9d0",
+    "start": 0,
+    "text": "Check the English first. If it is wrong, fix a word or sign again. Then send."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798410209,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 5.15
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798410251,
+  "confidence": 0.9688228304217348,
+  "created_at": 1798410224,
+  "error": null,
+  "id": "slrtx_7feb0e4dbe0c4092a3c8e1ffc2ab5e73",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.gaze",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 1.6,
+    "id": "seg_62dc6723d6fa40428496089af1dc8be4",
+    "start": 0.3,
+    "text": "Check the English first."
+   },
+   {
+    "end": 5.067,
+    "id": "seg_f7660f309c2749c1bc5d5b804a383e0e",
+    "start": 1.767,
+    "text": "If you make a mistake, fix the wording or post it again, then send it."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798410225,
+  "status": "completed",
+  "text": "Check the English first. If you make a mistake, fix the wording or post it again, then send it.",
+  "usage": {
+   "input_seconds": 5.167
+  }
+ }
+}

@@ -20,10 +20,10 @@ export interface Desk {
 }
 
 export const MODELS = [
-  { id: "iris.5.gaze", label: "IRIS 5 Gaze", note: "kept the most detail in our tests" },
-  { id: "iris.5.view", label: "IRIS 5 View", note: "not in our tests" },
-  { id: "iris.5.glance", label: "IRIS 5 Glance", note: "dropped more detail, costs less" },
-  { id: "iris.5.glimpse", label: "IRIS 5 Glimpse", note: "lowest cost, most errors in our tests" },
+  { id: "iris.5.gaze", label: "IRIS 5 Gaze", note: "kept the most detail in the tests here" },
+  { id: "iris.5.view", label: "IRIS 5 View", note: "not tested here" },
+  { id: "iris.5.glance", label: "IRIS 5 Glance", note: "dropped more detail" },
+  { id: "iris.5.glimpse", label: "IRIS 5 Glimpse", note: "most errors in the tests here" },
 ] as const;
 
 export const AVATARS = [
@@ -32,7 +32,7 @@ export const AVATARS = [
   { id: "v2-subject-3", label: "Signer 3" },
 ] as const;
 
-/** Gaze made fewer strict errors than Glance on our held-out clips (eval/RESULTS.md). */
+/** Gaze made fewer strict errors than Glance on the held-out clips (eval/RESULTS.md). */
 export const DEFAULT_MODEL = "iris.5.gaze";
 /** Read-back of avatar replies: clean studio signing, where the cheaper tier is enough. */
 export const READBACK_MODEL = "iris.5.glance";

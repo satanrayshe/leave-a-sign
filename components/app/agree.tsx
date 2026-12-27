@@ -1,31 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+import { AGREED_KEY, createAgreedStore } from "@/lib/agreed";
 import { SIGN_SPEAK_EULA, SIGN_SPEAK_PRIVACY } from "@/lib/terms";
 import { cn } from "@/lib/utils";
 
-const KEY = "las:agreed";
+type AgreedStore = ReturnType<typeof createAgreedStore>;
+let store: AgreedStore | null = null;
+/** One store per page, made in the browser on first use. */
+function agreedStore(): AgreedStore {
+  if (!store) {
+    let storage: Storage | null = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      /* storage refused */
+    }
+    store = createAgreedStore(storage);
+    const s = store;
+    window.addEventListener("storage", (e) => {
+      if (e.key === null || e.key === AGREED_KEY) s.refresh();
+    });
+  }
+  return store;
+}
+const subscribe = (fn: () => void) => agreedStore().subscribe(fn);
+const snapshot = () => agreedStore().get();
+const serverSnapshot = () => false;
 
-/** Remembers on this device that the visitor agreed, so they are asked once. */
+/** Remembers on this device that the visitor agreed, so they are asked once. Every box on the page shares it. */
 export function useAgreed(): [boolean, (v: boolean) => void] {
-  const [agreed, setAgreed] = useState(false);
-  useEffect(() => {
-    try {
-      setAgreed(localStorage.getItem(KEY) === "1");
-    } catch {
-      /* private mode */
-    }
-  }, []);
-  const set = (v: boolean) => {
-    setAgreed(v);
-    try {
-      if (v) localStorage.setItem(KEY, "1");
-      else localStorage.removeItem(KEY);
-    } catch {
-      /* private mode */
-    }
-  };
-  return [agreed, set];
+  const agreed = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  return [agreed, (v: boolean) => agreedStore().set(v)];
 }
 
 /** The agreement Sign-Speak asks of everyone whose video or text goes through its API. */

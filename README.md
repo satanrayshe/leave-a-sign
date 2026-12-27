@@ -25,7 +25,7 @@ Leave a Sign takes over one whole job from the front desk: **receive a signed me
 | 5 | Staff | Read it, correct a sentence if the video says otherwise (the correction goes to Sign-Speak as feedback), add notes, reply. |
 | 6 | IRIS 5 | Reads the ASL reply video back before the customer is shown it. If a day or a number did not survive, staff and the customer are both told which one. |
 | 7 | Customer | Gets the written reply within a few seconds on the open page, and the ASL video once it has been checked. The page asks every 6 seconds for the first minute, then less often, and after ten minutes it stops and shows a "Check for a reply" button. |
-| 8 | Desk | History for every message, export (text, captions, CSV, JSON), hold-to-delete, usage and spend. |
+| 8 | Desk | History for every message, export (text, captions, CSV, JSON), hold-to-delete, and a usage meter. |
 
 ## What was measured
 
@@ -35,15 +35,15 @@ All numbers come from `eval/RESULTS.md`, which is generated from the raw API res
 
 | Situation | Naive | Leave a Sign | Runs |
 |---|---|---|---|
-| Video from a low-resolution camera (480 or 640 px wide) | Text came back in 5 of 30 runs; strictly correct in 0 of 30 | Enlarged in the browser first: text in 30 of 30; strictly correct in 12 of 30 | 6 clips x 5 repeats |
+| Video from a low-resolution camera (480 or 640 px wide), read by IRIS 5 Glance | Text came back in 5 of 30 runs; strictly correct in 0 of 30 | Enlarged in the browser first: text in 30 of 30; strictly correct in 12 of 30 | Glance, 6 clips x 5 repeats |
 | Clean video, held-out clips | IRIS 5 Glance: strictly correct in 28 of 60 (5 to 6 of 12 per repeat) | IRIS 5 Gaze by default: 35 of 60 (6 to 8 of 12 per repeat) | 12 clips x 5 repeats |
 | Translation with a missing or wrong detail, held-out clips | Shown as it is: 24 of 24 with no warning | Confidence gate holds 5 of 24. The other 19 score as high as correct runs, so every message also goes back to the signer for approval, with details marked | Gaze, 12 clips x 5 |
 | Unreadable recording (dark, blurred, far away, frozen, 4 frames a second) | Empty text or a failed job, 5 of 5 clips | Nothing is sent; the signer gets lighting and framing advice and can sign again or type | 5 clips x 5 repeats |
-| ASL reply signed by the avatar | Sent unchecked: 4 of 6 replies lost or changed a day, a time or a number | All 4 flagged with the detail named, to staff and to the customer, before the video is shown; the written reply is never held | 6 replies x 1 |
+| ASL reply signed by the avatar, read back by IRIS 5 Glance | Sent unchecked: 4 of 6 replies came back missing a day, a time or a number | All 4 flagged with the detail named, to staff and to the customer, before the video is shown; the written reply is never held. A fifth reply (`r03`) also lost "AM" and was not flagged: the check passes a time whose numbers came back | 6 replies x 1 |
 
 Three findings shaped the product:
 
-1. **Confidence finds few omissions.** On held-out clips, taking both tiers together (Gaze and Glance, 120 runs), the median confidence of runs with a strict error was 0.989, and of correct runs 0.980. Of the 41 error runs that only left a detail out, the gate held 1; of the 15 with a wrong statement it held 9, all from one garbled clip (section 2 of the results). Catching garbled output is all the gate is used for. Review by the signer, marked details and the video beside the text do the rest, and marking has a limit of its own: of the 42 Gaze and avatar runs with a strict error, 29 only leave something out, and a mark cannot point at what is not there. How many errors signers catch at that step is not measured here: that needs Deaf participants.
+1. **Confidence finds few omissions.** On held-out clips, taking both tiers together (Gaze and Glance, 120 runs), the median confidence of runs with a strict error was 0.987, and of correct runs 0.980. Of the 41 error runs that only left a detail out, the gate held 1; of the 15 with a wrong statement it held 9, all from one garbled clip (section 2 of the results). Catching garbled output is all the gate is used for. Review by the signer, marked details and the video beside the text do the rest, and marking has a limit of its own: of the 42 Gaze and avatar runs with a strict error, 29 only leave something out, and a mark cannot point at what is not there. How many errors signers catch at that step is not measured here: that needs Deaf participants.
 2. **Frame size decides whether anything comes back.** The same clips that returned nothing at 480 px wide translated once enlarged to 1280. The recorder and the uploader do this in the browser.
 3. **Browser recordings are rejected as they are.** Chrome's MediaRecorder writes WebM with no duration, and the API answers `unsupported_media`. The recorder writes the duration into the file before upload (`lib/webm.ts`).
 
@@ -58,7 +58,7 @@ Things I tried and removed because they did not hold up (a second reading, a cro
 | `iris.5.glance` | One retry when a Gaze job fails for a reason that is not about the file, and the read-back of ASL replies. | `lib/pipeline/ladder.ts`, `lib/pipeline/readback.ts` |
 | `POST /v1/sign/generations` with `slg.3.md` | ASL replies, and "watch it signed back" for the signer. | `lib/service.ts` |
 | `POST /v1/feedback` | A staff correction to a sentence is sent back against that segment. | `lib/service.ts` (`correctSentence`) |
-| `GET /v1/usage` | Spend meter in the desk, and the spending cap that stops live calls. | `lib/budget.ts` |
+| `GET /v1/usage` | Usage meter in the desk, and the spending cap that stops live calls. | `lib/budget.ts` |
 
 Every billable `POST` (translations and generations) carries an idempotency key, so a retry cannot bill twice. 429, 500 and 503 are retried with backoff; file errors are not. The API key stays on the server.
 
@@ -67,9 +67,9 @@ Every billable `POST` (translations and generations) carries an idempotency key,
 | Criterion | Evidence | Where |
 |---|---|---|
 | Impact on the Deaf community (30%) | The signer approves the English before anything is sent, can sign again, gets replies in ASL that were checked first, and their video always travels with the text. An unsent recording is deleted. Need cited above. | `components/app/signer.tsx`, `lib/pipeline/triage.ts`, `/about` on the live site |
-| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log with versioned writes; 125 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
+| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log with versioned writes; 151 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
 | Innovation (20%) | Read-back of ASL replies through IRIS 5; enlarging small videos; a confidence gate whose limits are measured instead of assumed. | `lib/pipeline/readback.ts`, `lib/enlarge.ts`, `lib/pipeline/gate.ts`, `eval/RESULTS.md` |
-| Accessibility and UX (15%) | No sound anywhere; videos shown whole, never cropped; Atkinson Hyperlegible; large targets; keyboard operable including hold-to-delete; animations off and no autoplay under reduced motion; phone and desktop layouts. | `app/globals.css`, `components/app/hold-button.tsx`, `components/app/recorder.tsx`, `components/app/quiet-video.tsx` |
+| Accessibility and UX (15%) | The three main instructions are signed in ASL on the signer's page, with the English beside each (`lib/instructions.ts`; read-back in section 8 of the results); no sound anywhere; videos shown whole, never cropped; Atkinson Hyperlegible; large targets; keyboard operable including hold-to-delete; animations off and no autoplay under reduced motion; phone and desktop layouts. | `components/app/signed-instructions.tsx`, `app/globals.css`, `components/app/hold-button.tsx`, `components/app/recorder.tsx`, `components/app/quiet-video.tsx` |
 | Demonstration (10%) | A full live run on the deployed site, recorded as the message's own history; video linked from the submission. | `docs/live-run.json` |
 
 ## Run it
@@ -93,7 +93,7 @@ npm run dev
 Checks:
 
 ```bash
-npm test             # 125 tests: pipeline, exports, API client, the whole job against a scripted API
+npm test             # 151 tests: pipeline, exports, API client, the whole job against a scripted API
 npm run lint
 npm run typecheck
 npm run eval:score   # rebuilds eval/RESULTS.md from eval/runs
@@ -112,13 +112,13 @@ Requires Node 20.9 or newer (CI runs on 22).
 
 ## Cost and limits on the demo
 
-Measured from `GET /v1/usage`: Gaze 1.2 credits per minute of video, Glance 0.5, avatar 1.6 per minute of output. A 20-second message with a signed reply and its read-back costs about 0.6 credits.
+Spend is read from `GET /v1/usage` before every paid call.
 
 The public demo runs on a fixed prepaid credit, so: sample clips answer with recorded responses unless you tick "run live"; each visitor gets 8 live translations and 8 ASL videos a day; the server stops making paid calls after at most 4 credits a day, and shares what is left over the days until judging ends (`lib/budget.ts`). Recordings and uploads are limited to 45 seconds and 20 MB, and the server reads the length from the file before any paid call.
 
 ## Limits
 
-- The signer's page is in written English. The steps are short and have icons, and the message itself is signed, but the instructions are not signed yet. Signed instruction clips need a fluent signer to make or check them.
+- Three instructions on the signer's page are signed (how to record, check the English before sending, not for emergencies). The avatar signs them, and no fluent signer has checked the clips yet; the page says so, and the English is always shown beside them. IRIS 5 read all three back with their facts intact (section 8 of the results), which says the model can read them, and nothing about how natural they look to a Deaf signer. The rest of the page is in written English.
 - Emergency detection is a word list. It is wide on purpose and it will still miss some. The signer's page says at the top that the line is not for emergencies.
 - No Deaf signer has tested this yet. It was built by a hearing developer who does not sign, from published research and from measurements. That testing is the first thing it needs, and the signer's side of the design should change with what it finds.
 - The real-signer test clips are two signers in studio lighting, on one topic (food safety). The everyday messages are signed by an avatar. Numbers for home lighting, other signers and other topics are not known.
@@ -129,4 +129,4 @@ The public demo runs on a fixed prepaid credit, so: sample clips answer with rec
 
 ## Clips and licences
 
-Code: MIT (`LICENSE`). Video clips: public-domain USDA videos and clips generated with the Sign-Speak avatar; sources, licences and every change made are in [`CLIPS.md`](CLIPS.md). Nobody connected with this project appears in any clip.
+Code: MIT (`LICENSE`). Video clips: USDA videos listed as public domain on Wikimedia Commons, and clips generated with the Sign-Speak avatar; sources, licences, every change made and what is not known about the USDA clips are in [`CLIPS.md`](CLIPS.md). Nobody connected with this project appears in any clip.

@@ -1,0 +1,84 @@
+{
+ "id": "i1",
+ "try": 1,
+ "text": "Show your face and your hands. Use bright light. You have 45 seconds.",
+ "facts": [
+  "face",
+  "hands?",
+  "light|bright",
+  "45|forty[- ]five"
+ ],
+ "lost": [],
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798410125,
+  "created_at": 1798410119,
+  "error": null,
+  "id": "slggen_f4ab11bd997e4a47a343866a57ae8d31",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 4.75,
+   "expires_at": 1798413726,
+   "file_id": "file_53033073f25b4ee6863d9fa7e3f859b5",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 4.75,
+    "id": "seg_5caf6fdbfb8b4dea947e2f44c90330e9",
+    "start": 0,
+    "text": "Show your face and your hands. Use bright light. You have 45 seconds."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798410119,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 4.75
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798410161,
+  "confidence": 0.962903549590686,
+  "created_at": 1798410135,
+  "error": null,
+  "id": "slrtx_862f9e8d10384c7d934040d193b52c47",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.gaze",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 2.133,
+    "id": "seg_29fa1f84813f4518b64b064e09a71aec",
+    "start": 0.3,
+    "text": "Show your face and your hands."
+   },
+   {
+    "end": 3.467,
+    "id": "seg_1547cc34f25e46848d1a3b7d544f57d6",
+    "start": 2.433,
+    "text": "Use bright light."
+   },
+   {
+    "end": 4.667,
+    "id": "seg_6282852ae2cc47858b5e05205f1632c6",
+    "start": 3.633,
+    "text": "You have 45 seconds."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798410135,
+  "status": "completed",
+  "text": "Show your face and your hands. Use bright light. You have 45 seconds.",
+  "usage": {
+   "input_seconds": 4.767
+  }
+ }
+}

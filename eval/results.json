@@ -293,7 +293,7 @@
  "confidence_overlap": {
   "errors": {
    "n": 56,
-   "median": 0.9887581692411656,
+   "median": 0.9870684900656318,
    "min": 0.7054967086736134,
    "max": 0.9985622450184952
   },
@@ -485,5 +485,49 @@
    "okSpread": "one repeat",
    "conf": 0.9226363378946866
   }
+ },
+ "signed_instructions": {
+  "instructions": 3,
+  "kept": 3,
+  "tries": [
+   {
+    "id": "i1",
+    "about": "How to record",
+    "try": 1,
+    "text": "Show your face and your hands. Use bright light. You have 45 seconds.",
+    "back": "Show your face and your hands. Use bright light. You have 45 seconds.",
+    "confidence": 0.962903549590686,
+    "lost": []
+   },
+   {
+    "id": "i2",
+    "about": "Check the English before sending",
+    "try": 1,
+    "text": "Read the English before you send. If it is wrong, fix it or sign again.",
+    "back": "Read the email before you send it. If you make a mistake, fix it or sign again.",
+    "confidence": 0.9722804661128456,
+    "lost": [
+     "english"
+    ]
+   },
+   {
+    "id": "i2",
+    "about": "Check the English before sending",
+    "try": 2,
+    "text": "Check the English first. If it is wrong, fix a word or sign again. Then send.",
+    "back": "Check the English first. If you make a mistake, fix the wording or post it again, then send it.",
+    "confidence": 0.9688228304217348,
+    "lost": []
+   },
+   {
+    "id": "i3",
+    "about": "Not for emergencies",
+    "try": 1,
+    "text": "This is not for emergencies. For an emergency, text 911.",
+    "back": "This is not for emergencies. For emergencies, text 911.",
+    "confidence": 0.9858215951449372,
+    "lost": []
+   }
+  ]
  }
 }

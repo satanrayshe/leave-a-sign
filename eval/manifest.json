@@ -821,5 +821,50 @@
       "avatar": "v2-subject-2",
       "text": "Yes. Live chat is open Monday to Friday from 10 AM to 4 PM. The hotline number is 1-888-674-6854."
     }
+  ],
+  "instructions": [
+    {
+      "id": "i1",
+      "avatar": "v2-subject-2",
+      "about": "How to record",
+      "texts": [
+        "Show your face and your hands. Use bright light. You have 45 seconds.",
+        "The camera must see your face and your hands. Sit in bright light. The limit is 45 seconds."
+      ],
+      "facts": [
+        "face",
+        "hands?",
+        "light|bright",
+        "45|forty[- ]five"
+      ]
+    },
+    {
+      "id": "i2",
+      "avatar": "v2-subject-2",
+      "about": "Check the English before sending",
+      "texts": [
+        "Read the English before you send. If it is wrong, fix it or sign again.",
+        "Check the English first. If it is wrong, fix a word or sign again. Then send."
+      ],
+      "facts": [
+        "english",
+        "before|first",
+        "wrong|mistake|incorrect|not right|error",
+        "fix|correct|change|again|re-?sign|redo"
+      ]
+    },
+    {
+      "id": "i3",
+      "avatar": "v2-subject-2",
+      "about": "Not for emergencies",
+      "texts": [
+        "This is not for emergencies. For an emergency, text 911.",
+        "Do not use this for an emergency. For an emergency, text 911."
+      ],
+      "facts": [
+        "(not|no|never|don'?t|isn'?t|can'?t|cannot)\\b[^.]*emergenc",
+        "911|nine[- ]one[- ]one"
+      ]
+    }
   ]
 }

@@ -36,7 +36,7 @@ interface Usage {
   replay: boolean;
   you: { translate: number; generate: number; limits: { translate: number; generate: number } };
   everyone: { translate: number; generate: number; limits: { translate: number; generate: number } };
-  credits: { today: number; total: number; dailyLimit: number; totalLimit: number } | null;
+  credits: { today: number; dailyLimit: number } | null;
   quota: { usedSeconds: number; limitSeconds: number | null; period: string } | null;
 }
 
@@ -510,7 +510,6 @@ function UsageDialog({ open, onClose, deskId }: { open: boolean; onClose: () => 
         ) : (
           <div className="enter space-y-4">
             {usage.credits && <Meter label="Sign-Speak credits spent today" used={usage.credits.today} limit={usage.credits.dailyLimit} digits={2} />}
-            {usage.credits && <Meter label="Credits spent in 30 days, tests included" used={usage.credits.total} limit={usage.credits.totalLimit} digits={1} />}
             <Meter label="Your translations today" used={usage.you.translate} limit={usage.you.limits.translate} />
             <Meter label="Your ASL videos today" used={usage.you.generate} limit={usage.you.limits.generate} />
             <Meter label="All visitors: translations today" used={usage.everyone.translate} limit={usage.everyone.limits.translate} />

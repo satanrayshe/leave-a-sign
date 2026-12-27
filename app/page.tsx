@@ -43,7 +43,7 @@ function Marked({ text, marks }: { text: string; marks: string[] }) {
 }
 
 export default function Home() {
-  const clear = specimen("e10");
+  const clear = specimen("v02");
   const wrong = specimen("v01");
 
   return (
@@ -79,17 +79,20 @@ export default function Home() {
           {/* The product's own output, not an illustration: a bundled clip and what IRIS 5 returned for it. */}
           {clear && (
             <figure className="enter-2 rounded-2xl border bg-card p-3 shadow-[0_2.8px_2.2px_rgba(0,_0,_0,_0.034),_0_6.7px_5.3px_rgba(0,_0,_0,_0.048),_0_12.5px_10px_rgba(0,_0,_0,_0.06),_0_22.3px_17.9px_rgba(0,_0,_0,_0.072),_0_41.8px_33.4px_rgba(0,_0,_0,_0.086),_0_100px_80px_rgba(0,_0,_0,_0.12)]">
-              <QuietVideo src="/samples/e10.mp4#t=2" className="aspect-[16/9] w-full rounded-xl bg-foreground object-contain" label="A signer giving hotline hours and a phone number in ASL" />
+              <QuietVideo src="/samples/v02.mp4" className="aspect-[16/9] w-full rounded-xl bg-foreground object-contain" label="The Sign-Speak avatar signing a message about a bill" />
               <div className="px-2 pb-1 pt-3">
-                <p className="text-lg leading-relaxed">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What the avatar was asked to sign</p>
+                <p className="mt-0.5 leading-relaxed text-muted-foreground">{clear.script}</p>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What IRIS 5 Gaze read</p>
+                <p className="mt-0.5 text-lg leading-relaxed">
                   <Marked text={clear.text} marks={clear.details.map((d) => d.text)} />
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-sm">
                   <Confidence value={clear.confidence} />
-                  <span className="text-muted-foreground">{clear.details.length} details to verify</span>
+                  <span className="text-muted-foreground">{clear.details.length === 1 ? "1 detail" : `${clear.details.length} details`} to verify</span>
                 </div>
               </div>
-              <figcaption className="px-2 pb-1 pt-2 text-xs text-muted-foreground">Recorded output of IRIS 5 Gaze for a public-domain USDA video. The yellow parts are what the signer and staff are asked to check.</figcaption>
+              <figcaption className="px-2 pb-1 pt-2 text-xs text-muted-foreground">Recorded output of IRIS 5 Gaze for a clip signed by the Sign-Speak avatar, a computer-generated signer. No person appears in it. The yellow parts are what the signer and staff are asked to check.</figcaption>
             </figure>
           )}
         </section>
@@ -118,9 +121,9 @@ export default function Home() {
         {wrong && (
           <section className="grid gap-10 border-t py-14 lg:grid-cols-[1fr_27rem]" aria-labelledby="doubt-h">
             <div>
-              <h2 id="doubt-h" className="max-w-xl text-3xl font-bold tracking-tight">IRIS 5 was {Math.round((wrong.confidence ?? 0) * 100)}% confident. The day was still wrong.</h2>
+              <h2 id="doubt-h" className="max-w-xl text-3xl font-bold tracking-tight">The signer has the last word.</h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                On the right, the avatar was asked to sign <strong className="text-foreground">Friday</strong>. IRIS 5 read <strong className="text-foreground">Wednesday</strong>. The confidence score was tested on real signers too:
+                On the right, the avatar was asked to sign <strong className="text-foreground">Friday</strong>. IRIS 5 read <strong className="text-foreground">Wednesday</strong>, at {Math.round((wrong.confidence ?? 0) * 100)}% confidence. The confidence score was tested on real signers too:
                 {heldOut && (
                   <>
                     {" "}

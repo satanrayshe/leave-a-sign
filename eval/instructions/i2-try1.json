@@ -1,0 +1,80 @@
+{
+ "id": "i2",
+ "try": 1,
+ "text": "Read the English before you send. If it is wrong, fix it or sign again.",
+ "facts": [
+  "english",
+  "before|first",
+  "wrong|mistake|incorrect|not right|error",
+  "fix|correct|change|again|re-?sign|redo"
+ ],
+ "lost": [
+  "english"
+ ],
+ "generation": {
+  "avatar": "v2-subject-2",
+  "background": "original",
+  "background_color": null,
+  "completed_at": 1798410171,
+  "created_at": 1798410162,
+  "error": null,
+  "id": "slggen_606e67faa0e647f1b839791ba791cb54",
+  "metadata": null,
+  "model": "slg.3.md",
+  "object": "sign.generation",
+  "output": {
+   "duration_sec": 4.6,
+   "expires_at": 1798413772,
+   "file_id": "file_ebde6703a9c84853acc3eaebbfa728e0",
+   "mime_type": "video/mp4",
+   "url": "(expired link removed)"
+  },
+  "segments": [
+   {
+    "end": 4.6,
+    "id": "seg_8b3a74b4cece427da7c3d7e8aa9bfa7d",
+    "start": 0,
+    "text": "Read the English before you send. If it is wrong, fix it or sign again."
+   }
+  ],
+  "size": "720p",
+  "started_at": 1798410163,
+  "status": "completed",
+  "usage": {
+   "input_seconds": 4.6
+  }
+ },
+ "translation": {
+  "caption_file": null,
+  "completed_at": 1798410207,
+  "confidence": 0.9722804661128456,
+  "created_at": 1798410181,
+  "error": null,
+  "id": "slrtx_94a76ed04cc943168ac819901ae67b2e",
+  "language": "en",
+  "metadata": null,
+  "model": "iris.5.gaze",
+  "object": "sign.translation",
+  "segments": [
+   {
+    "end": 2,
+    "id": "seg_41a3b30dc460451daecf57def0aa4573",
+    "start": 0.3,
+    "text": "Read the email before you send it."
+   },
+   {
+    "end": 4.533,
+    "id": "seg_be7ad662ee8d4a66b8653bebfc6337fd",
+    "start": 2.167,
+    "text": "If you make a mistake, fix it or sign again."
+   }
+  ],
+  "sign_language": "ase",
+  "started_at": 1798410181,
+  "status": "completed",
+  "text": "Read the email before you send it. If you make a mistake, fix it or sign again.",
+  "usage": {
+   "input_seconds": 4.6
+  }
+ }
+}
