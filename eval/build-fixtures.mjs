@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
-const SAMPLES = ["v01", "v02", "v03", "v04", "v05", "e10", "x04", "e09", "e01", "h02-hands-cut", "h01-dark", "h05-blur"];
+const SAMPLES = ["v01", "v02", "v03", "v04", "v05", "v05-hands-cut", "v03-dark"];
 const MODELS = ["iris.5.glance", "iris.5.gaze", "iris.5.glimpse"];
 
 rmSync(join(root, "public", "samples"), { recursive: true, force: true });

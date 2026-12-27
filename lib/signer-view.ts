@@ -13,3 +13,13 @@ export function signerScreen(s: { upload: number | null; thread: { stage: string
 export function showsEmergencyNotice(screen: SignerScreen, needsLiveHelp: boolean): boolean {
   return needsLiveHelp && (screen === "review" || screen === "sent");
 }
+
+/** One name per screen of the signer's page. A message's screens differ by stage. */
+export function screenKey(view: string, screen: SignerScreen | null): string {
+  return view === "thread" && screen ? `thread:${screen}` : view;
+}
+
+/** Whether keyboard focus should go to the new screen's heading. */
+export function movesFocus(previous: string | null, next: string): boolean {
+  return previous !== null && previous !== next;
+}

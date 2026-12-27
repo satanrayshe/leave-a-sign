@@ -8,11 +8,11 @@
 
 **Try it:** https://leave-a-sign.vercel.app (no sign-up; open a demo desk, or send a sample clip if you have no camera or do not sign)
 
-Built for the IRIS 5 Hackathon, 25 to 30 December 2026. Everything in this repository was written in that period.
+Built for the IRIS 5 Hackathon (submission period 16 to 31 December 2026). The repository was started on 25 December 2026 and everything in it was written after that.
 
 ## The job
 
-A clinic, a landlord or a pharmacy can be reached by phone or in written English. Getting through is not the same as getting served: in a call audit of 445 Idaho clinics, simulated patients who could hear were offered a new-patient appointment 64.4% of the time and simulated patients who were deaf 49.1%. The deaf callers also asked for an ASL interpreter at the visit, and 48.2% of their unsuccessful requests were tied to that ([Schniedewind, Lindsay and Snow, JAMA Network Open, 2021](https://doi.org/10.1001/jamanetworkopen.2020.32207)). The study measures access to appointments. It does not test relay calls or message lines. A voicemail left through a relay interpreter is in someone else's words. Signed video mail works between people who sign. A front desk that does not sign is left with email and web forms, which ask the customer to write in English.
+A clinic, a landlord or a pharmacy can be reached by phone or in written English. Getting through is not the same as getting served: in a call audit of 445 Idaho clinics, simulated patients who could hear were offered a new-patient appointment 64.4% of the time and simulated patients who were deaf 49.1%. The deaf callers also asked for an ASL interpreter at the visit, and 48.2% of their unsuccessful requests were tied to that ([Schniedewind, Lindsay and Snow, JAMA Network Open, 2021](https://doi.org/10.1001/jamanetworkopen.2020.32207)). The study measures access to appointments. It does not test relay calls or message lines. A voicemail left through a relay interpreter is in someone else's words. Signed video mail works between people who sign. A front desk that does not sign usually has no way to take a signed message; what is left is email and web forms, which ask the customer to write in English.
 
 Leave a Sign takes over one whole job from the front desk: **receive a signed message, make sure it was understood, get it to the right person, and answer it in ASL.**
 
@@ -29,7 +29,7 @@ Leave a Sign takes over one whole job from the front desk: **receive a signed me
 
 ## What was measured
 
-All numbers come from `eval/RESULTS.md`, which is generated from the raw API responses in `eval/runs/` by `npm run eval:score`. CI fails if the file and the runs disagree. Grading is strict: a run counts as correct only if every fact a member of staff would act on is present and nothing contradicts it. The misses are listed run by run at the end of that file.
+All numbers come from `eval/RESULTS.md`, which is generated from the raw API responses in `eval/runs/` by `npm run eval:score`. CI fails if the file and the runs disagree. The held-out, tuning, small-frame and damaged-recording rows were measured on clips cut from two USDA ASL videos. Those clips are not in this repository or on the site, because the presenters were not asked ([`CLIPS.md`](CLIPS.md)); the raw responses are, so every number can still be recomputed, and `node eval/make-clips.mjs` rebuilds the clips from the sources. Grading is strict: a run counts as correct only if every fact a member of staff would act on is present and nothing contradicts it. The misses are listed run by run at the end of that file.
 
 "Naive" is the obvious integration: send the video to IRIS 5 once and show what comes back.
 
@@ -67,7 +67,7 @@ Every billable `POST` (translations and generations) carries an idempotency key,
 | Criterion | Evidence | Where |
 |---|---|---|
 | Impact on the Deaf community (30%) | The signer approves the English before anything is sent, can sign again, gets replies in ASL that were checked first, and their video always travels with the text. An unsent recording is deleted. Need cited above. | `components/app/signer.tsx`, `lib/pipeline/triage.ts`, `/about` on the live site |
-| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log with versioned writes; 151 tests; CI on Linux; raw responses for 426 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
+| Technical implementation (25%) | Live site on the real API; typed client with retries and idempotency; append-only event log with versioned writes; 159 tests; CI on Linux; raw responses for 428 evaluation runs. | `lib/signspeak.ts`, `lib/threads.ts`, `tests/`, `.github/workflows/ci.yml`, `eval/runs/` |
 | Innovation (20%) | Read-back of ASL replies through IRIS 5; enlarging small videos; a confidence gate whose limits are measured instead of assumed. | `lib/pipeline/readback.ts`, `lib/enlarge.ts`, `lib/pipeline/gate.ts`, `eval/RESULTS.md` |
 | Accessibility and UX (15%) | The three main instructions are signed in ASL on the signer's page, with the English beside each (`lib/instructions.ts`; read-back in section 8 of the results); no sound anywhere; videos shown whole, never cropped; Atkinson Hyperlegible; large targets; keyboard operable including hold-to-delete; animations off and no autoplay under reduced motion; phone and desktop layouts. | `components/app/signed-instructions.tsx`, `app/globals.css`, `components/app/hold-button.tsx`, `components/app/recorder.tsx`, `components/app/quiet-video.tsx` |
 | Demonstration (10%) | A full live run on the deployed site, recorded as the message's own history; video linked from the submission. | `docs/live-run.json` |
@@ -93,7 +93,7 @@ npm run dev
 Checks:
 
 ```bash
-npm test             # 151 tests: pipeline, exports, API client, the whole job against a scripted API
+npm test             # 159 tests: pipeline, exports, API client, the whole job against a scripted API
 npm run lint
 npm run typecheck
 npm run eval:score   # rebuilds eval/RESULTS.md from eval/runs
@@ -121,12 +121,12 @@ The public demo runs on a fixed prepaid credit, so: sample clips answer with rec
 - Three instructions on the signer's page are signed (how to record, check the English before sending, not for emergencies). The avatar signs them, and no fluent signer has checked the clips yet; the page says so, and the English is always shown beside them. IRIS 5 read all three back with their facts intact (section 8 of the results), which says the model can read them, and nothing about how natural they look to a Deaf signer. The rest of the page is in written English.
 - Emergency detection is a word list. It is wide on purpose and it will still miss some. The signer's page says at the top that the line is not for emergencies.
 - No Deaf signer has tested this yet. It was built by a hearing developer who does not sign, from published research and from measurements. That testing is the first thing it needs, and the signer's side of the design should change with what it finds.
-- The real-signer test clips are two signers in studio lighting, on one topic (food safety). The everyday messages are signed by an avatar. Numbers for home lighting, other signers and other topics are not known.
-- References for the real-signer clips come from the videos' English voiceover, which is not a word-for-word match for the ASL. This makes the grading harsher, equally for every method compared.
+- The human-signer test clips are two presenters in studio lighting, on one topic (food safety). The clips themselves are not shown or committed, because the presenters were not asked; only the responses IRIS 5 gave for them are. The everyday messages, and every clip on the site, are signed by an avatar. Numbers for home lighting, other signers and other topics are not known.
+- References for the human-signer clips come from the videos' English voiceover, which is not a word-for-word match for the ASL. This makes the grading harsher, equally for every method compared.
 - IRIS 5 output changes between runs of the same video. Every headline number uses 5 repeats; the read-back table and a few noted rows use one.
 - The demo's desk link is a secret URL and has no login. A real deployment needs staff accounts.
 - It is for routine messages. It does not replace an interpreter for a medical, legal or urgent conversation, and it says so when it sees one.
 
 ## Clips and licences
 
-Code: MIT (`LICENSE`). Video clips: USDA videos listed as public domain on Wikimedia Commons, and clips generated with the Sign-Speak avatar; sources, licences, every change made and what is not known about the USDA clips are in [`CLIPS.md`](CLIPS.md). Nobody connected with this project appears in any clip.
+Code: MIT (`LICENSE`). Every video clip in this repository, on the site and in the demo video is signed by the Sign-Speak avatar. The accuracy tests also used clips from two USDA ASL videos that Wikimedia Commons lists as public domain. The presenters were not asked, so those clips are not shown or committed. [`CLIPS.md`](CLIPS.md) has the sources, every change made, and how to rebuild them.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { showsEmergencyNotice, signerScreen } from "@/lib/signer-view";
+import { movesFocus, screenKey, showsEmergencyNotice, signerScreen } from "@/lib/signer-view";
 
 describe("signerScreen", () => {
   it("shows a neutral opening screen for a saved link whose message has not loaded yet", () => {
@@ -44,5 +44,22 @@ describe("showsEmergencyNotice", () => {
   it("shows no notice before the words are known", () => {
     expect(showsEmergencyNotice("translating", true)).toBe(false);
     expect(showsEmergencyNotice("opening", true)).toBe(false);
+  });
+});
+
+describe("moving keyboard focus when the signer's page changes screen", () => {
+  it("leaves focus alone when the page first opens", () => {
+    expect(movesFocus(null, "home")).toBe(false);
+  });
+  it("moves focus to the new heading when the screen changes", () => {
+    expect(movesFocus("home", "camera")).toBe(true);
+    expect(movesFocus("thread:translating", "thread:review")).toBe(true);
+  });
+  it("leaves focus alone while the same screen is redrawn", () => {
+    expect(movesFocus("thread:review", "thread:review")).toBe(false);
+  });
+  it("names a message's screen by its stage, so translating and review are different screens", () => {
+    expect(screenKey("thread", "translating")).not.toBe(screenKey("thread", "review"));
+    expect(screenKey("home", "translating")).toBe(screenKey("home", "review"));
   });
 });

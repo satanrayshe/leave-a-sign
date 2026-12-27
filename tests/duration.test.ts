@@ -7,7 +7,7 @@ const clip = (name: string) => readFileSync(join(import.meta.dirname, "..", "pub
 
 describe("reading a video's length from its header", () => {
   it("reads MP4 length", () => {
-    expect(videoSeconds(clip("e10.mp4"))).toBeCloseTo(19, 0);
+    expect(videoSeconds(clip("v02.mp4"))).toBeCloseTo(5, 0);
     expect(videoSeconds(clip("v01.mp4"))).toBeCloseTo(4.4, 0);
   });
 

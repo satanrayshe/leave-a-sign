@@ -18,7 +18,7 @@ import { enlargeIfSmall } from "@/lib/enlarge";
 import { useWatch } from "@/lib/watch";
 import { SampleCredit } from "@/components/app/sample-credit";
 import { SignedInstructions } from "@/components/app/signed-instructions";
-import { showsEmergencyNotice, signerScreen } from "@/lib/signer-view";
+import { movesFocus, screenKey, showsEmergencyNotice, signerScreen } from "@/lib/signer-view";
 import type { Sample } from "@/lib/samples";
 import type { SignerThread } from "@/lib/service";
 import { cn } from "@/lib/utils";
@@ -203,6 +203,8 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       .finally(() => setEnlarging(null));
   };
 
+  useHeadingFocus(view === "thread" ? "thread" : view);
+
   if (missing) {
     return (
       <Shell title="Leave a Sign">
@@ -221,7 +223,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
     <Shell title={line?.name ?? ""} onBack={view === "home" ? undefined : () => (view === "preview" ? setView("camera") : leave())}>
       {view === "home" && (
         <div className="enter">
-          <h1 className="text-balance text-3xl font-bold leading-tight sm:text-4xl">
+          <h1 tabIndex={-1} className="outline-none text-balance text-3xl font-bold leading-tight sm:text-4xl">
             Sign your message{line ? <> to {line.name}</> : null}.
           </h1>
           <ol className="mt-4 grid gap-2 text-lg">
@@ -297,30 +299,23 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
                   Run the sample on the live API instead (uses the demo&apos;s daily allowance)
                 </label>
               )}
-              {(["avatar", "person"] as const).map((kind) => (
-                <div key={kind} className="mt-4">
-                  <h3 className="text-sm font-semibold">{kind === "avatar" ? "Everyday messages" : "Real signers"}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {kind === "avatar" ? "Written for this demo and signed by the Sign-Speak avatar. No person appears in these." : "From public-domain USDA food-safety videos. Three were darkened, cropped or blurred for this demo."}
-                  </p>
-                  <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {line.samples
-                      .filter((s) => (s.signer ?? "person") === kind)
-                      .map((s) => (
-                        <li key={s.id}>
-                          <button type="button" disabled={busy || !agreed} onClick={() => start("sample", { sampleId: s.id })} className="group block w-full rounded-xl text-left transition-transform duration-[var(--t-press)] active:scale-[0.98] disabled:opacity-60">
-                            <span className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-muted ring-1 ring-border">
-                              <video src={`/samples/${s.id}.mp4#t=${kind === "avatar" ? 1 : 2}`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden tabIndex={-1} />
-                              <span className="tabular absolute bottom-1 right-1 rounded bg-foreground/80 px-1.5 py-0.5 text-[0.7rem] font-medium text-primary-foreground">{s.seconds}s</span>
-                            </span>
-                            <span className="mt-1.5 block text-sm font-semibold leading-snug group-hover:underline">{s.title}</span>
-                            <span className="block text-xs leading-snug text-muted-foreground">{s.shows}</span>
-                          </button>
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
+              <div className="mt-4">
+                <p className="text-xs text-muted-foreground">Written for this demo and signed by the Sign-Speak avatar. No person appears in these. Two were darkened or cropped to show a poor recording.</p>
+                <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {line.samples.map((s) => (
+                    <li key={s.id}>
+                      <button type="button" disabled={busy || !agreed} onClick={() => start("sample", { sampleId: s.id })} className="group block w-full rounded-xl text-left transition-transform duration-[var(--t-press)] active:scale-[0.98] disabled:opacity-60">
+                        <span className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-muted ring-1 ring-border">
+                          <video src={`/samples/${s.id}.mp4#t=1`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden tabIndex={-1} />
+                          <span className="tabular absolute bottom-1 right-1 rounded bg-foreground/80 px-1.5 py-0.5 text-[0.7rem] font-medium text-primary-foreground">{s.seconds}s</span>
+                        </span>
+                        <span className="mt-1.5 block text-sm font-semibold leading-snug group-hover:underline">{s.title}</span>
+                        <span className="block text-xs leading-snug text-muted-foreground">{s.shows}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </section>
           )}
 
@@ -345,6 +340,11 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       )}
 
       {view === "camera" && line && (
+        <h1 tabIndex={-1} className="sr-only outline-none">
+          Record your message
+        </h1>
+      )}
+      {view === "camera" && line && (
         <Recorder
           maxSeconds={line.maxSeconds}
           onCancel={() => setView("home")}
@@ -357,7 +357,7 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
 
       {view === "preview" && recording && previewUrl && (
         <div className="enter">
-          <h1 className="text-2xl font-bold">Is this the video you want to send?</h1>
+          <h1 tabIndex={-1} className="outline-none text-2xl font-bold">Is this the video you want to send?</h1>
           <video src={previewUrl} controls playsInline muted className="mt-4 aspect-[4/3] w-full max-w-md rounded-2xl bg-foreground object-contain" />
           {(recording.tooDark || recording.littleMovement || recording.seconds < 2) && (
             <Notice tone="flag" className="mt-4" title="This video may be hard to read">
@@ -384,6 +384,19 @@ export function Signer({ lineId, initialThread }: { lineId: string; initialThrea
       )}
     </Shell>
   );
+}
+
+/**
+ * When the page changes screen, keyboard and screen-reader focus goes to the new screen's
+ * heading, so the next Tab starts there and not at a control that has gone.
+ */
+function useHeadingFocus(key: string) {
+  const previous = useRef<string | null>(null);
+  useEffect(() => {
+    const move = movesFocus(previous.current, key);
+    previous.current = key;
+    if (move) document.querySelector<HTMLElement>("#main h1")?.focus({ preventScroll: false });
+  }, [key]);
 }
 
 function Shell({ title, onBack, children }: { title: string; onBack?: () => void; children: React.ReactNode }) {
@@ -435,6 +448,7 @@ function ThreadView({ lineId, thread, upload, fresh, onThread, onAgain, deskName
   const [busy, setBusy] = useState(false);
   const [waited, setWaited] = useState(0);
   const screen = signerScreen({ upload, thread, startedHere: fresh });
+  useHeadingFocus(screenKey("thread", screen));
   const translating = screen === "translating";
 
   useEffect(() => {
@@ -485,7 +499,7 @@ function ThreadView({ lineId, thread, upload, fresh, onThread, onAgain, deskName
     const fraction = upload !== null ? upload * 0.25 : 0.25 + 0.7 * Math.min(1, waited / 35);
     return (
       <div className="enter">
-        <h1 className="text-2xl font-bold">Translating your message</h1>
+        <h1 tabIndex={-1} className="outline-none text-2xl font-bold">Translating your message</h1>
         <div className="mt-5 overflow-hidden rounded-xl bg-primary text-primary-foreground" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-label={label}>
           <div className="relative h-12">
             <div className="absolute inset-y-0 left-0 bg-teal/45" style={{ width: `${fraction * 100}%`, transition: "width 600ms linear" }} />
@@ -530,7 +544,7 @@ function ThreadView({ lineId, thread, upload, fresh, onThread, onAgain, deskName
   if (!thread) {
     return (
       <div className="enter" role="status">
-        <h1 className="text-2xl font-bold">Opening your message</h1>
+        <h1 tabIndex={-1} className="outline-none text-2xl font-bold">Opening your message</h1>
         <div className="mt-6 space-y-3" aria-hidden>
           <div className="shimmer h-7 w-11/12 rounded-md" />
           <div className="shimmer h-7 w-full rounded-md" />
@@ -555,7 +569,7 @@ function ThreadView({ lineId, thread, upload, fresh, onThread, onAgain, deskName
             </p>
           </Notice>
         )}
-        <h1 className="mt-3 text-2xl font-bold">Your message</h1>
+        <h1 tabIndex={-1} className="outline-none mt-3 text-2xl font-bold">Your message</h1>
         <div className="mt-3 grid gap-4 sm:grid-cols-[11rem_1fr]">
           <video src={thread.media} controls playsInline muted className="aspect-[4/3] w-full rounded-xl bg-foreground object-contain" />
           <div>
@@ -635,7 +649,7 @@ function ThreadView({ lineId, thread, upload, fresh, onThread, onAgain, deskName
   if (verdict === "resign" || !translation) {
     return (
       <div className="enter">
-        <h1 className="text-2xl font-bold">We could not read this video</h1>
+        <h1 tabIndex={-1} className="outline-none text-2xl font-bold">We could not read this video</h1>
         <p className="mt-2 text-lg text-muted-foreground">
           {thread.gate?.reasons[0]?.message ?? "No signing was recognized."} Nothing was sent.
         </p>
@@ -682,7 +696,7 @@ function ThreadView({ lineId, thread, upload, fresh, onThread, onAgain, deskName
   const weak = thread.gate?.reasons.some((r) => r.code === "low_confidence" || r.code === "partial_coverage") ?? false;
   return (
     <div className="enter">
-      <h1 className="text-2xl font-bold">This is what we understood</h1>
+      <h1 tabIndex={-1} className="outline-none text-2xl font-bold">This is what we understood</h1>
       <p className="mt-1 text-muted-foreground">Nothing has been sent yet. Check it first.</p>
 
       <video src={thread.media} controls playsInline muted className="mt-4 aspect-[16/9] w-full max-w-sm rounded-xl bg-foreground object-contain" aria-label="Your recording" />

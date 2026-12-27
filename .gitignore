@@ -53,3 +53,7 @@ AGENTS.md
 .e2e-cam.mjs
 
 !.env.example
+
+# Clips of human presenters are rebuilt by eval/make-clips.mjs and are not committed (see CLIPS.md).
+/eval/clips/*
+!/eval/clips/v0*.mp4

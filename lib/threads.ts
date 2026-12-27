@@ -25,7 +25,7 @@ export interface SampleInfo {
   licence: string;
   page: string;
   note?: string;
-  /** "avatar": computer-generated signing from a script we wrote. "person": a real signer. */
+  /** "avatar": computer-generated signing from a written script. Every current sample is one; "person" remains for messages stored by earlier versions. */
   signer?: "avatar" | "person";
   /** The English script an avatar clip was generated from. */
   script?: string;

@@ -1,4 +1,5 @@
-// Cuts the eval clips from the public-domain source videos listed in manifest.json.
+// Cuts the eval clips from the two USDA source videos listed in manifest.json (Wikimedia Commons lists
+// them as public domain). The clips are not committed: the presenters were not asked. See CLIPS.md.
 // Needs ffmpeg on PATH. Usage: node eval/make-clips.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

@@ -5,7 +5,7 @@
   "minCoverage": 0.5,
   "coverageMinDuration": 4
  },
- "generatedFrom": "426 stored runs",
+ "generatedFrom": "428 stored runs",
  "models": [
   {
    "kind": "heldout",
@@ -394,6 +394,20 @@
    "verdicts": [
     "clear"
    ]
+  }
+ ],
+ "avatar_hard": [
+  {
+   "clip": "v03-dark",
+   "text": "",
+   "confidence": null,
+   "verdict": "resign"
+  },
+  {
+   "clip": "v05-hands-cut",
+   "text": "I'll see you tomorrow at NTID.",
+   "confidence": 0.8157637455484001,
+   "verdict": "check"
   }
  ],
  "readback": {

@@ -787,6 +787,24 @@
         "refill",
         "oak street"
       ]
+    },
+    {
+      "id": "v03-dark",
+      "source": "avatar",
+      "kind": "avatar-hard",
+      "from": "v03",
+      "filter": "eq=brightness=-0.55:contrast=0.5",
+      "note": "Very dark room (avatar clip v03 darkened, same filter as h01-dark)",
+      "reference": "The heater in my apartment is broken. It has been cold for two days. Please send someone."
+    },
+    {
+      "id": "v05-hands-cut",
+      "source": "avatar",
+      "kind": "avatar-hard",
+      "from": "v05",
+      "filter": "crop=iw:ih*0.42:0:0,pad=iw:ih/0.42:0:0:black",
+      "note": "Camera too high: only the head is in frame (avatar clip v05 cropped, same filter as h02-hands-cut)",
+      "reference": "My medicine will run out tomorrow. I need a refill. My pharmacy is on Oak Street."
     }
   ],
   "grading": "A run is graded correct only if every pattern in `facts` appears in the output (case-insensitive) and no pattern in `wrong` does. Facts are the names, numbers, instructions and warnings a member of staff would act on, written by hand from the reference before grading.",

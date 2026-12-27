@@ -123,7 +123,7 @@ export default function Home() {
             <div>
               <h2 id="doubt-h" className="max-w-xl text-3xl font-bold tracking-tight">The signer has the last word.</h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-                On the right, the avatar was asked to sign <strong className="text-foreground">Friday</strong>. IRIS 5 read <strong className="text-foreground">Wednesday</strong>, at {Math.round((wrong.confidence ?? 0) * 100)}% confidence. The confidence score was tested on real signers too:
+                On the right, the avatar was asked to sign <strong className="text-foreground">Friday</strong>. IRIS 5 read <strong className="text-foreground">Wednesday</strong>, at {Math.round((wrong.confidence ?? 0) * 100)}% confidence. The confidence score was also tested on clips of human signers (not shown here, see Privacy and limits):
                 {heldOut && (
                   <>
                     {" "}
@@ -191,7 +191,7 @@ export default function Home() {
               </a>
             </p>
             <p className="text-lg leading-relaxed text-muted-foreground">
-              Leaving a voicemail through a relay interpreter puts the message in someone else&apos;s words. Signed video mail works between people who sign. A front desk that does not sign is left with email and web forms, which ask the customer to write in English. Here the customer signs, checks what was understood, and decides what is sent.
+              Leaving a voicemail through a relay interpreter puts the message in someone else&apos;s words. Signed video mail works between people who sign. A front desk that does not sign usually has no way to take a signed message. What is left is email and web forms, which ask the customer to write in English. Here the customer signs, checks what was understood, and decides what is sent.
             </p>
           </div>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed">

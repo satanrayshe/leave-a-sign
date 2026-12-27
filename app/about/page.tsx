@@ -4,12 +4,10 @@ import type { Metadata } from "next";
 import { Hand } from "lucide-react";
 import { BUDGET } from "@/lib/budget";
 import { LIMITS } from "@/lib/limits";
-import { SAMPLES } from "@/lib/samples";
 
 export const metadata: Metadata = { title: "Privacy and limits" };
 
 export default function About() {
-  const sources = [...new Map(SAMPLES.filter((s) => s.signer === "person").map((s) => [s.page, s])).values()];
   return (
     <div className="mx-auto w-full max-w-2xl flex-1 px-5 pb-20 sm:px-8">
       <header className="flex h-16 items-center">
@@ -74,20 +72,18 @@ export default function About() {
         <section aria-labelledby="p4">
           <h2 id="p4" className="text-2xl font-bold">Sample clips</h2>
           <p className="mt-3">
-            <strong>Real signers.</strong> Cut from ASL videos published by the U.S. Department of Agriculture. Wikimedia Commons lists them as public domain, as works of the U.S. federal government. I have not confirmed that with USDA, and the presenters were not asked about this use. The burned-in English captions are covered, so the model reads only the signing. Three clips were also darkened, cropped or blurred for this demo to show what happens with a poor recording. The signers are USDA presenters; they are not customers of anyone and have nothing to do with this project.
+            <strong>Every clip on this site is signed by the Sign-Speak avatar.</strong> No person appears in any of them.
           </p>
-          <ul className="mt-3 list-disc space-y-2 pl-6">
-            {sources.map((s) => (
-              <li key={s.page}>
-                <a href={s.page} className="underline underline-offset-4">
-                  {s.page.split("File:")[1]?.replace(/_/g, " ")}
-                </a>
-                , {s.publisher}. {s.licence}.
-              </li>
-            ))}
-          </ul>
           <p className="mt-3">
             <strong>Everyday messages.</strong> I could not find openly licensed videos of people signing things like &ldquo;please move my appointment&rdquo;. So I wrote five such messages in English and had the Sign-Speak avatar sign them. No person appears in those clips, and the interface says so wherever one is shown.
+          </p>
+          <p className="mt-3">Two of the samples are avatar clips that were darkened or cropped for this demo, to show what happens with a poor recording.</p>
+          <p className="mt-3">
+            <strong>Clips that are not shown.</strong> The accuracy tests behind the numbers on this site also used short clips cut from two ASL videos published by the U.S. Department of Agriculture, which Wikimedia Commons lists as public domain. The presenters in them were not asked about this use, so those clips are not on this site or in the repository. The answers IRIS 5 gave for them are in the repository, so the numbers can be checked, and{" "}
+            <a href="https://github.com/satanrayshe/leave-a-sign/blob/main/CLIPS.md" className="underline underline-offset-4">
+              CLIPS.md
+            </a>{" "}
+            names the sources and says how to rebuild the clips.
           </p>
           <p className="mt-3">The ASL reply videos and the three instruction clips on the signer&apos;s page are also signed by the Sign-Speak avatar. No fluent signer has checked the instruction clips yet, and the English is always shown beside them.</p>
         </section>
