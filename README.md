@@ -4,7 +4,7 @@
 
 ![The desk inbox with a signed message open: the signer's video, the English with details marked, and the reply box](docs/screenshot.png)
 
-<img src="docs/signer.png" alt="The customer's page on a phone: three steps, the camera button and a notice that the line is not for emergencies; and the review screen, where the English is shown with the days and times to check before anything is sent" width="560">
+<img src="docs/signer.png" alt="The customer's page on a phone: three steps, the instructions signed in ASL with the English beside each, the agreement and the camera button; and the review screen, where the English is shown with the days and times to check before anything is sent" width="560">
 
 **Try it:** https://leave-a-sign.vercel.app (no sign-up; open a demo desk, or send a sample clip if you have no camera or do not sign)
 
